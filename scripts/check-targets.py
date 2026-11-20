@@ -33,10 +33,13 @@ def main():
     parser.add_argument('--check', dest='check_mode', action='store_true')
     parser.add_argument('--diff', action='store_true')
     parser.add_argument('--list-hosts', action='store_true', help='Resolve only; no remote connection')
+    parser.add_argument('--structured', action='store_true', help='Report structured accelerator observations')
     parser.add_argument('-v', action='count', default=0)
     parser.add_argument('-e', '--extra-vars', action='append', default=[], choices=(
         'show_processes=true', 'show_processes=false', 'full_output=true', 'full_output=false'))
     args = parser.parse_args()
+    if args.structured and args.check != 'accelerator-check':
+        parser.error('--structured is only available for accelerator-check')
     env = dict(os.environ, ANSIBLE_HOME=str(ROOT / '.ansible'), ANSIBLE_CONFIG=str(ROOT / 'ansible.cfg'))
     try:
         result = subprocess.run([str(ROOT / '.venv/bin/ansible-inventory'), '-i', str(ROOT / 'inventory/hosts.yml'), '--list'],
@@ -52,6 +55,8 @@ def main():
             extra.append('--diff')
         if args.v:
             extra.append('-' + 'v' * args.v)
+        if args.structured:
+            extra.extend(['-e', 'structured_accelerator_status=true'])
         for value in args.extra_vars:
             extra.extend(['-e', value])
         for alias in aliases:

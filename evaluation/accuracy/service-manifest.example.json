@@ -13,6 +13,9 @@
   "flaggems_vllm_installed": null,
   "flaggems_vllm_sha256": null,
   "runtime_evidence_sha256": "",
+  "runtime_evidence_files": {
+    "/external/case/runtime-evidence.json": ""
+  },
   "launch_config": {
     "enable_prefix_caching": true,
     "launch_args": [

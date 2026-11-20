@@ -17,6 +17,7 @@
 - [AGENTS.md](AGENTS.md)：明确 Agent 的职责、授权范围、远端操作边界和必须遵守的约束。
 - [性能优化 SOP](docs/performance-optimization-sop.md)：组织从目标预检、基线、诊断到实验、验收和复盘的完整流程。
 - [Agent 执行说明](docs/agent-execution.md)：具体执行委派、主 Agent 直接执行例外、任务观察、恢复和验收分工。
+- [控制记录、运行证据与启动核对](docs/control-observation.md)提供短状态、原生日志进度、设备/PID 取证和单 Host 启动登记入口。
 
 ### 执行任务：按阶段查阅
 

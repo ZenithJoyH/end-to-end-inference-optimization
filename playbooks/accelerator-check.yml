@@ -42,6 +42,12 @@
           - >-
             stderr={{ accelerator_result.stderr_lines | default([])
             if accelerator_result.rc != 0 else [] }}
+      when: not (structured_accelerator_status | default(false) | bool) or full_output | default(false) | bool
+
+    - name: Report device and process observations
+      ansible.builtin.debug:
+        msg: "{{ accelerator_result | accelerator_snapshot(inventory_hostname, accelerator_platform, selected_accelerator_query) }}"
+      when: structured_accelerator_status | default(false) | bool
 
     - name: Require a successful accelerator query
       ansible.builtin.assert:

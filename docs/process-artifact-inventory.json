@@ -6,6 +6,7 @@
   ],
   "public_script_files": [
     "scripts/accelerator-check",
+    "scripts/agent_status.py",
     "scripts/agent_step.py",
     "scripts/ansible",
     "scripts/bootstrap-control-node",
@@ -19,8 +20,10 @@
     "scripts/dsh_recovery.py",
     "scripts/health-check",
     "scripts/inventory",
+    "scripts/launch_receipt.py",
     "scripts/playbook",
     "scripts/project_gates.py",
+    "scripts/runtime_evidence.py",
     "scripts/skill_bundle.py",
     "scripts/syntax-check",
     "scripts/templates/dsh-static-review.README.md",
