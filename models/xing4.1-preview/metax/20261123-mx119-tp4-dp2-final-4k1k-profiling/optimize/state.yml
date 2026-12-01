@@ -1,0 +1,83 @@
+schema_version: 4
+identity:
+  case_id: 20261123-mx119-tp4-dp2-final-4k1k-profiling
+  model: xing4.1-preview
+  platform: metax
+  host: mx-119
+  baseline_id: xing41-mx119-final-service-20261123-01
+  topology: TP4:device0-device3,DP2:device0-3/4-7,EP8
+stage: optimize
+current:
+  status: exploration_completed
+  candidate: null
+  next_action: op-105 A/B/A 中 candidate +1.75% throughput、TTFT -17.4%（baseline/revert 紧合），待第二次重复与 blacklist 二分确认；之后 op-106 fused_moe 调优'
+experiments:
+  - experiment_id: profile-001
+    document: profile-001.md
+    scenario_id: p4096-d1024-c64-n64
+    status: completed
+    direction: diagnostic
+    evidence: /public-flash/jinghao/xing4.1-preview/09-profiling-mx119/xing41-mx119-tp4-dp2-4k1k-prof-20261123-01
+  - experiment_id: op-101
+    document: op-101-sparse-mla-h32-h64.md
+    scenario_id: p4096-d1024-c64-n64
+    status: rejected_no_win
+    direction: operator/improve
+    variable: sparse MLA prefill H32 vs H64 physical heads
+    decision: rejected_no_available_implementation
+    evidence: /public-flash/jinghao/xing4.1-preview/09-profiling-mx119/xing41-mx119-tp4-dp2-4k1k-prof-20261123-01/analysis/mb_sparse_prefill.out
+  - experiment_id: op-102
+    document: op-102-indexer-microbench-plan.md
+    scenario_id: p4096-d1024-c64-n64
+    status: closed_trace_verified
+    direction: operator/improve
+    variable: DSA indexer prefill backend triton vs maca_c
+    decision: kernel_swapped_but_only_5.6pct_in_production_layout_direction_closed
+    evidence: /public-flash/jinghao/xing4.1-preview/09-profiling-mx119/xing41-mx119-tp4-dp2-4k1k-prof-20261123-01/analysis/dp0-triton.txt
+  - experiment_id: op-103
+    document: op-103-ep-comm-overlap.md
+    scenario_id: p4096-d1024-c64-n128
+    status: blocked_infeasible
+    direction: framework/communication
+    variable: all2all backend deepep
+    decision: blocked_deep_ep_version_and_w8a8_format
+    evidence: /public-flash/jinghao/xing4.1-preview/09-profiling-mx119/xing41-mx119-tp4-dp2-4k1k-prof-20261123-01/service5-candidate.log
+  - experiment_id: op-105
+    document: op-105-host-copy-quant-blacklist.md
+    scenario_id: p4096-d1024-c64-n128
+    status: candidate_retained_pending_repeat
+    direction: framework/op-selection
+    variable: FlagGems blacklist append round,true_divide,stack,to_copy
+    decision: ab_a_plus_1.75pct_ttft_minus_17pct_pending_repeat
+    evidence: /public-flash/jinghao/xing4.1-preview/09-profiling-mx119/xing41-mx119-tp4-dp2-4k1k-prof-20261123-01/bench-105-candidate.out
+metrics:
+  - scenario_id: p4096-d1024-c64-n64
+    role: baseline
+    metric: output_throughput
+    value: 426.79
+    unit: tokens/s
+    scope: 4k1k-c64-d1024
+  - scenario_id: p4096-d1024-c64-n64
+    role: candidate:op-102-triton
+    metric: output_throughput
+    value: 428.22
+    unit: tokens/s
+    scope: 4k1k-c64-d1024
+  - scenario_id: p4096-d64-c64-n64
+    role: baseline
+    metric: output_throughput
+    value: 43.13
+    unit: tokens/s
+    scope: 4k1k-c64-d64
+  - scenario_id: p4096-d64-c64-n64
+    role: candidate:op-102-triton
+    metric: output_throughput
+    value: 42.32
+    unit: tokens/s
+    scope: 4k1k-c64-d64
+  - scenario_id: p4096-d1024-c64-n128
+    role: baseline
+    metric: output_throughput
+    value: 412.33
+    unit: tokens/s
+    scope: 4k1k-c64-d1024

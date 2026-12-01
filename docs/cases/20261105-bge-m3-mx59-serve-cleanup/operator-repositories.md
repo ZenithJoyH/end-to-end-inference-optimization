@@ -119,6 +119,6 @@ FGV恢复出的`AGENTS.md`与`workflow.md`已完整读取；后者引用的`opti
 
 四组最终JUnit、原pre-commit日志与各自SHA见最终JSON。备份在`contract-fix/before`和`contract-fix-002/before`，恢复资产清单与原始源码快照在`fg/`、`fgv/`；所有失败结果、普通/优化解释器安全复现、受控before/current/revert、真实batch日志与原生测试JSON保留在外部证据根。回退脚本只供需要撤销时使用，不曾执行，且都先检查没有后续人工漂移。
 
-三库补丁与小型验证包：[bgem3-three-repos-20261105-delivery.tar.gz](/tmp/bgem3-three-repos-20261105-delivery.tar.gz)。其中`README.md`写明三个精确基线、FGV全量patch不可重复叠加到特性头、跨仓库发布限制和依赖容器原备份的回退边界。临时目录产物需在回收容器/清理临时文件前另行归档。
+三库补丁与小型验证包：bgem3-three-repos-20261105-delivery.tar.gz（原路径：`/tmp/bgem3-three-repos-20261105-delivery.tar.gz`；[HP05：原包未恢复，已核验组件](../../historical-artifact-path-review-20261201.md#hp05)）。其中`README.md`写明三个精确基线、FGV全量patch不可重复叠加到特性头、跨仓库发布限制和依赖容器原备份的回退边界。临时目录产物需在回收容器/清理临时文件前另行归档。
 
 交付包46959 bytes，SHA256 `3a46afcb12921046ace767d1efa44fbe6dc4da81a13319e9768611790849275c`；已从本地取回包重新校验三份patch与最终回执SHA，均一致。未把大体积源树、完整服务日志、模型输出或权重放入包或当前仓库。

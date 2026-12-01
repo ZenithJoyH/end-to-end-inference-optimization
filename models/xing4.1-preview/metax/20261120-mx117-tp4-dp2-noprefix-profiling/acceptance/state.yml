@@ -1,0 +1,57 @@
+schema_version: 4
+identity:
+  case_id: 20261120-mx117-tp4-dp2-noprefix-profiling
+  model: xing4.1-preview
+  platform: metax
+  host: mx-117
+  baseline_id: xing41-mx117-tp4-dp2-service-20261120-01
+  topology: TP4:device0-device3,DP2:device0-3/4-7,EP8
+stage: acceptance
+current:
+  status: accuracy_complete_not_gated
+  candidate: op-005-w8a8-fused-qkv-a
+  next_action: '60K+thinking 完整 198 题已跑：strict=90.50%（162/179 非 timeout；timeout=19，按 198 计为 81.82%）。未签发正式 gate（缺 image_lineage/mount_parity 与预冻结 threshold）；下一步按正式验收容器和阈值补 gate，或优化 19 个 timeout 长题'
+experiments: []
+metrics:
+  - scenario_id: gpqa_diamond_generative_cot-c32
+    role: candidate:op-005
+    metric: exact_match_strict
+    value: 0.6767676767676768
+    unit: ratio
+    scope: full_198_30k
+  - scenario_id: gpqa_diamond_generative_cot-c32
+    role: candidate:op-005
+    metric: exact_match_flexible
+    value: 0.3080808080808081
+    unit: ratio
+    scope: full_198_30k
+  - scenario_id: gpqa_diamond_generative_cot-c32-60k
+    role: candidate:op-005
+    metric: exact_match_strict
+    value: 0.9050279329608939
+    unit: ratio
+    scope: full_198_60k_timeout_excluded_179
+  - scenario_id: gpqa_diamond_generative_cot-c32-60k
+    role: candidate:op-005
+    metric: exact_match_flexible
+    value: 0.46368715083798884
+    unit: ratio
+    scope: full_198_60k_timeout_excluded_179
+  - scenario_id: gpqa_diamond_generative_cot-c32-60k
+    role: candidate:op-005
+    metric: exact_match_strict_timeout_as_wrong
+    value: 0.8181818181818182
+    unit: ratio
+    scope: full_198_60k
+  - scenario_id: gpqa_diamond_generative_cot-c32-60k
+    role: candidate:op-005
+    metric: completed_samples
+    value: 198
+    unit: samples
+    scope: full_198_60k
+  - scenario_id: gpqa_diamond_generative_cot-c32-60k
+    role: candidate:op-005
+    metric: timeout_samples
+    value: 19
+    unit: samples
+    scope: full_198_60k

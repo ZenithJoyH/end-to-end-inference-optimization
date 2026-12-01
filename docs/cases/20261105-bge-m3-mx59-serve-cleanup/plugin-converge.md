@@ -39,4 +39,4 @@
 
 本轮最初候选部署曾被自动审批以共享源码风险拒绝；只读挂载/文件系统取证证明/workspace私有后，同一候选命令获准执行，最终没有待批准动作或阻塞事项。
 
-本地取回交付包并校验SHA一致：[/tmp/bgem3-plugin-slim-20261105-delivery.tar.gz](/tmp/bgem3-plugin-slim-20261105-delivery.tar.gz)；[完整补丁](/tmp/bgem3-plugin-slim-20261105-delivery/plugin-full.patch)。最新本地schema、三阶段身份与两份实验文档链接检查通过。未重复项目级全局检查（此前其他模型/既有过程材料已有无关失败，未修改这些文件）。
+本地取回交付包并校验SHA一致：/tmp/bgem3-plugin-slim-20261105-delivery.tar.gz（原路径：`/tmp/bgem3-plugin-slim-20261105-delivery.tar.gz`；[HP02：未找到可确认副本](../../historical-artifact-path-review-20261201.md#hp02)）；完整补丁（原路径：`/tmp/bgem3-plugin-slim-20261105-delivery/plugin-full.patch`；[HP03：未找到可确认副本](../../historical-artifact-path-review-20261201.md#hp03)）。最新本地schema、三阶段身份与两份实验文档链接检查通过。未重复项目级全局检查（此前其他模型/既有过程材料已有无关失败，未修改这些文件）。

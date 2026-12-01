@@ -6,11 +6,13 @@
 
 | Case | 状态 | 匹配键 | 主要知识差量 | 证据等级 |
 |---|---|---|---|---|
+| [20261027-hy4-ppu03-e2e](../../../../../docs/cases/20261027-hy4-ppu03-e2e/README.md) | op008 existingFGV HQ4 replacement rejected；native kept | sparse prefill；SQ2048/H4/DQK576/DV512/topk2048；BF16/F32sink；PPU TP16 | exactshape guard与数值/graph通过不保证快于native；完整调用与indices分布先于backend工程 | `reproduced`（仅算子微基准） |
 | [20260914-hy4-preview-ppu-e2e](../../../../../docs/cases/20260914-hy4-preview-ppu-e2e/README.md) | SQ2048 精确 tile kept；后续 tile/Split-K rejected；Indexer row-range candidate 待端到端复测 | sparse MLA；SQ2048/H4；DQK576/DV512；topk2048；BF16；PPU；TP16；blocked prefill Indexer | 单 kernel grid 已充足时 Split-K 的 merge/workspace 会反噬；Indexer 可直接用 row-range TopK 去掉 dense causal mask | `reproduced`（MLA），Indexer 仅 `microbenchmark` |
 | [20260911-glm53-flash-ppu-e2e](../../../../../docs/cases/20260911-glm53-flash-ppu-e2e/README.md) | sparse-index candidate rejected；原 native MLA kept | sparse prefill；H4；DQK512/DV512；topk2048；BF16；PPU；TP16 | 辅助索引 kernel 的 3.55x–4.54x 不足以预测端到端收益；必须测完整服务关键路径 | `reproduced`，限当前模型/平台/shape |
 | [20260904-xing4-ppu-isolated-e2e](../../../../../docs/cases/20260904-xing4-ppu-isolated-e2e/README.md) | kept；正式模型精度暂缓 | dense decode；per-rank H8；DQK576/DV512；BF16；page16/64；PPU；graph | tile 判断必须使用 TP 后每 rank 有效 head 数；先检查 head padding ratio | `reproduced`，限当前模型/平台/shape |
 | [20260903-imported-deepseek-v4-flash-w8a8](../../../../../docs/cases/20260903-imported-deepseek-v4-flash-w8a8/README.md) | 原案例 kept；本项目未复测 | sparse prefill HKV1；sparse decode low-grid；KV FP8；MetaX；TP8 | Prefill 的 KV 重读与 Decode 的 grid 不足是不同机制；split 数必须包含 merge 和服务成本 | `observation` |
 | [20260903-imported-glm-5-2-w8a8](../../../../../docs/cases/20260903-imported-glm-5-2-w8a8/README.md) | 原案例 kept；本项目未复测 | mixed prefill；per-rank H4；TP16；节点内 8 rank packing；MetaX | low-grid 时通信换计算粒度可能有净收益，但阈值由拓扑、M 和完整通信成本共同决定 | `observation` |
+
 
 ## Case：20260914-hy4-preview-ppu-e2e
 
@@ -205,3 +207,28 @@ baseline/acceptance 尚未完整闭环。Indexer 目前只有算子微基准和�
 - `revised_belief`：当 TP 后每 rank head/grid 过小时，节点内聚合可能以可控通信换取更大的计算粒度；是否成立取决于拓扑带宽、同步、M bucket、层数和两次重排的完整成本。
 - `future_first_check`：先排除无通信的小 tile 或 sequence split 能否解决 low-grid，再用单一 M bucket 比较 `原路径` 与 `pack → Sparse MLA → restore` 的完整调用，并从实测交点推导 guard。
 - `contradicted_or_unproven`：通信一定是负优化这一先验被原案例削弱，但尚不足以形成通用结论；H32、8 rank 与 M≥512 均只能作为历史候选点。
+
+## Case：20261027-hy4-ppu03-e2e
+
+- 事实主记录：[op-008](../../../../../models/Hy4/ppu/20261027-hy4-ppu03-e2e/optimize/op-008.md)、[state](../../../../../models/Hy4/ppu/20261027-hy4-ppu03-e2e/optimize/state.yml)；状态not-retained，evidence_level=reproduced，仅隔离完整调用微基准。
+- 环境：Hy4，PPU-03/ZW810E TP16，当前源码树SHA见主记录；FGV THead公开函数SHA38d1f5e5…，native接口c188dfd9…/extension a58fbde5…；BF16 Q/KV、FP32 sink、int32 topk_length/indices；Q[SQ,4,576]/KV[K,1,576]contiguous，DV512/topk2048/scale.0625。主shape SQ2048/K16K32K，另4K守护。数值eager和fresh-input graph均覆盖，正式model没有切换该候选。
+- 瓶颈证据：当前16K/32K C4N4 D2/D128共68trace；worker阶段partial/unknown，native稀疏MLA约为代表rank非图Prefill/Mixed活动累计28–32%，不是关键路径/CPUself/利用率或E2E占比。
+- 单变量operator/replace：现有native `flash_mla.flash_mla_sparse_fwd` 对比FGV公开THead HQ4分支；完整分配/分类/调用计时，不改服务/源码。4数值case、输入不改、真实helper命中4次、2graphcase各2freshreplay通过；全部warm与measure稳态规则通过。
+- 结果：selected打散indices K16K/32K候选耗时分别增加8.78%/9.52%，mixed indices分别降1.33%/增1.30%；未达原5%主门槛，不晋级。4K时间增8.57%在10%守护内。全部原始组与SHA见主记录。无模型E2E或候选正式198，当前保留op007的184/198不属于op008。
+- 知识差量refined：历史HQ4 BK32相对旧generic的收益不可外推为当前native替换收益。先证明真实每卡shape（外层[2048,1024]是输出buffer，不是topk）和library命中，再测完整调用与不同indices分布；如果未达门槛就不做Plugin工程，也不通过强开TLE/headpadding绕过。
+- 限制：合成因果/打散indices、单进程/device0/同源库微基准；不声称生产分布、持续容量、全硬件或E2E退化。完整模型保留组合仍无profiler且未改。
+
+### op011 补充：Indexer 两 query 复用仍须完整 Mixed 证伪
+
+- 主记录：[op-011](../../../../../models/Hy4/ppu/20261027-hy4-ppu03-e2e/optimize/op-011.md)。PPU TP16，已有融合QK内tiling，仅R128/H32/E128、contiguous BF16、8192≤K≤32768，两query共享key tile，保留原BF16屏障和归约顺序；公开159测试、独立模型全16rank目标调用及graph/minimum通过。
+- `outcome=refined`，完整P16384/D1024/C64/N128 B/C/R均各一fullwarm+一observed：局部固定offset kernel约13%缩时，整轮吞吐1281.36→1289.16→1283.88token/s，候选仅+0.60868%<5%，不保留；四P99及B/R漂移护栏通过，六原轮独立CPU复核有效。
+- `future_first_check`：先核实生产guard命中分布及该片段可移除的绝对Mixed成本，再投入更深tiling；实际all16命中与局部提速仍不保证整轮收益。短trace设备活动并集不能当完整场景墙时或全局Amdahl权重。
+- 限制：单observed/role不是正式稳态显著性，P32效应未知，旧正式精度不自动绑定新source。不得将局部加速与历史优化相加，也不能据此宣称整个Indexer没有优化价值。
+
+
+### op012 补充：完整父场景Mixed与短样本核时间分开
+
+- 主记录：[op-012](../../../../../models/Hy4/ppu/20261027-hy4-ppu03-e2e/optimize/op-012.md)，`evidence_level=reproduced`，diagnostic only。完整P16384/D1024/C64/N128 warm1+observed1原轮有效，全16rank各14672step，真实SchedulerOutput/Event与native短trace接线、六hook恢复及原始结果独立CPU复核闭合。
+- `outcome=refined`：两轮中Mixed2056步承载4161536个Prefill token；同rank current-stream span中Mixed前向中位67.35%、纯Decode30.62%，不能把纯Prefill0.52%误判为Prefill成本可忽略。Event envelope含hostfeed/TP等待、sampling不含其他streamD2H；不是全局墙时/关键路径/HBM或收益。
+- `future_first_check`：短窗必须匹配完整父场景的主Mixed上下文。本次新窗口仅3个早期Mixed，首新前缀nativeSparse18.1ms，后两缓存步432.8ms；设备活动并集中nativeSparse约30%、wholeMLA约34%，不能将样本百分比乘完整span份额。当前实际日志与grouped kernel显示FGV cached-prefill hybrid，单读Thead静态类不能覆盖Mixed调用链。
+- 限制：无新numeric实现/保留/无profiler收益，P32完整阶段权重尚未测；旧HQ4 selected完整调用慢8.8–9.5%反例仍有效。若没有可移除机制继续归因，不能凭热点名重复backend/tile扫描。

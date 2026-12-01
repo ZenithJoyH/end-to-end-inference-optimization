@@ -1,0 +1,44 @@
+schema_version: 4
+remote_policy_version: 2
+identity:
+  case_id: 20261123-qwen38-mx60-qsa-prefill-opt-01
+  model: Qwen3.8-Flash-Next
+  platform: metax
+  host: mx-60
+  baseline_id: qwen38-mx60-tp8-bn32-default-20261123-01
+  topology: TP8:device0-device7
+stage: optimize
+current:
+  status: in_progress
+  candidate: null
+  next_action: op-002 packed prefill 收敛中；后续见案例 README 的下一步候选
+experiments: []
+metrics: []
+remote_scope: remote
+remote_work_root: /public-flash/jinghao/qwen3.8-flash
+remote_authorized_by: user
+remote_authorized_at: '2026-11-23'
+remote_case_dir: /public-flash/jinghao/qwen3.8-flash/09-qsa-prefill-opt-20261123
+remote_root_verified: true
+remote_case_verified: true
+remote_verified_at: '2026-11-23'
+remote_verify_scope: ssh 只读：hostname / stat owner+mode / readlink -f / df -h / ls
+  顶层
+remote_case_dir_matches_case_id: false
+remote_storage: nfs 192.168.2.161:/zion0/nfsdir -> /public-flash 350T used 13%
+remote_shared_across_hosts: true
+remote_verify_host: mx-60
+local_process_artifact_archive:
+  date: '2026-12-01'
+  scope: local_archive_only_not_remote_reverification
+  archive_root: /Users/baai/Documents/ChatGPT/端到端推理优化/.cache/model-record-archives/20261201-record-audit-01/files/models/Qwen3.8-Flash-Next/metax/20261123-qwen38-mx60-qsa-prefill-opt-01
+  manifest: /Users/baai/Documents/ChatGPT/端到端推理优化/.cache/model-record-archives/20261201-record-audit-01/migration-manifest.json
+  manifest_sha256: 05bb9a617aa730c3bf6df918f6bd6b20d21bbcb64cc893638004a363ed427bbd
+  process_archive_sha256: eb6110dc9e219e104d63cca7b08433b6dbfbfa0dac965314d18b9ac12ae050dd
+  record_backup_sha256: c502884d2fe55f7a56e084c73110f301db7521ac330f43e63b0ce63d37e8fade
+  process_archive: /Users/baai/Documents/ChatGPT/端到端推理优化/.cache/model-record-archives/20261201-record-audit-01/process-artifacts.zip
+  file_count: 30
+  original_paths: See per-file original_relative_path/original_absolute_path in the
+    manifest; historical commands and raw embedded paths are unchanged.
+  restoration: Verify manifest SHA, restore selected files to a new directory for review,
+    then explicitly resolve current task/import bindings before any execution.

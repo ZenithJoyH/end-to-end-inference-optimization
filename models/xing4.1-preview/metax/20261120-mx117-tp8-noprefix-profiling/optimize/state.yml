@@ -1,0 +1,15 @@
+schema_version: 4
+identity:
+  case_id: 20261120-mx117-tp8-noprefix-profiling
+  model: xing4.1-preview
+  platform: metax
+  host: mx-117
+  baseline_id: xing41-mx117-tp8-service-20261120-01
+  topology: TP8:device0-device7
+stage: optimize
+current:
+  status: superseded
+  candidate: null
+  next_action: '目标拓扑实为 TP4/DP2；本 TP8 采样仅作误采样保留，使用 ../20261120-mx117-tp4-dp2-noprefix-profiling'
+experiments: []
+metrics: []

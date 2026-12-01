@@ -1,5 +1,24 @@
 # Flash Attention 证据卡
 
+## MiniMax-H3 / C550：dense D32通过不能覆盖实际D128
+
+- case_id：20261117-h3-mx104-non-gemm-gems；[主记录](../../../../../models/MiniMax-H3/metax/20261117-h3-mx104-non-gemm-gems/optimize/op-002.md)。status：not-proven / 当前D128未接入；evidence_level：observation。
+- environment：mx-104、8×C550、LightX2V t2av、eager；目标容器保留Torch2.10.0+metax3.9.0.8、FlagGems-vllm0.3.0.dev1及其既有源码。源码身份和实际API绑定见主记录外部SHA索引，非当前upstream main能力声明。
+- operator_path：既有Plugin attention BHSD→FGV公开flash_attention_forward BSHD适配；BF16小序列D32样本过，D128小样本失败后，按当前已运行请求packed日志和TP4/SP2代码推导完整rank BSHD `[1,19304,7,128]`，随机输入一次公开API仍在编译资源门禁失败：shared196608B>65536B。当前DiT继续vendor flash_attn，未修改tile/编译器；未捕获服务QKV。
+- bottleneck_evidence：无阶段关键路径/性能证据，只为算子接入尝试；change：operator/replace，变量为公开provider与真实head维。guard：当前候选D128前置不选FGV，禁止异常后重试其他backend。
+- results：D32通过不外推D128；无整模生成/音视频质量/graph/E2E结果。测试共享空闲源设备，只作正确性，不作性能结论。
+- 最新版复测：独立容器实际editable更新官方af184e5731c814883659f2e855209e14c349383d、依赖不变、使用新缓存，完整BSHD `[1,19304,7,128]` BF16仍shared196608B>65536B；已提交[issue1288](https://github.com/flagos-ai/FlagGems-vllm/issues/1288)。仅证明该固定stack/revision资源失败，未尝试tile/stage修复，也未重验其他候选算子。
+- knowledge_delta：refined。下一次先闭合全局head数、TP/SP通信前后每rank heads、完整S、D与dtype，再以实际shape编译并核shared需求/硬件上限；只匹配D不算实际shape验证。公开API/厂商目录及较小head通过均不等于目标shape可运行。升级/换tile或平台后须重验，不能据此断言所有D128算法不支持C550。
+
+## MiniMax-H3 / C550：FP16 SDPA实际shape可运行不等于数值域通过
+
+- case_id：20261117-h3-mx104-non-gemm-gems；[op-003](../../../../../models/MiniMax-H3/metax/20261117-h3-mx104-non-gemm-gems/optimize/op-003-video-fp16-sdpa.md)。status：rejected_under_frozen_tolerance；evidence_level：observation。
+- environment/path：当前FlagGems5.5.0.dev0+g63d484c8c.d20261106，C550/Torch2.10.0+metax3.9.0.8/Triton3.6.0；公开`flag_gems.scaled_dot_product_attention`来源attention.py SHA8d7b3fe…。当前视频VAE F124/H544/W960/B1、默认tiling，源码/meta实证105完整tile唯一BHSD `[1,32,1797,64]` FP16、stride `[3680256,64,2048,1]`，无mask/dropout/noncausal/defaultscale。
+- result：真实shape/layout公共API普通/合成norm-RoPE/zero共5项过，未norm幅度压力1项失败；真实MiniMaxH3VideoAttention类（随机权重/输入，真实非affine QK norm＋R48）2/3通过，hidden×8压力模块对native maxabs0.00048828125/4110元素超过预冻结rtol1e-3/atol1e-4。输入QKV逐位相同、API恰1hit、Linear4→4。native对独立分块FP32参考也超差，保留共同counterevidence，不能据此声称真实模型数据或媒体质量失败。
+- decision/limits：shape-only与来源限域两候选均拒绝关闭，integration不变，视频FP16原路；不改容差，不启动整模/graph/perf，不把源码/meta视为live tensor捕获。源健康/queue0、worker退出，测试共享空闲源设备，不报告性能提升。
+- knowledge_delta：refined。单位RMS的QK来源约束并不足以从普通样本推导SDPA完整数值域，V/输入幅度、真实caller和消费端输出仍需对照。首个实验优先真实模块/实际layout及native＋独立reference交叉检查；保留baseline自己超差和模型权重/质量未验边界。
+- 后续安全集成：[integration-002](../../../../../models/MiniMax-H3/metax/20261117-h3-mx104-non-gemm-gems/optimize/integration-002-safe-operators.md)追加BF16文本GQA当前shape Q[1,8,20,128]/KV[1,1,20,128]、causalTrue三合成样本，均未达.016/1e-4，对独立FP32参考maxabs0.0078125/0.015625/0.0078125；本轮native交叉未测，不推断源模型故障/GQA唯一根因。安全候选移除全部SDPA，旧BF16小shape通过不再外推。norm/FFN融合/embedding/pointwise与已闭合SP2 RoPE正常纳入，模型质量未验。
+
 ## Qwen3-VL / MetaX main.py 对比：先区分 native 与库内 Triton
 
 - 后续性能证据：[op-007](../../../../../models/Qwen3-VL-30B-A3B-Instruct/metax/20261021-qwen3vl-metax-p1k-opt9/optimize/op-007-fa-main-native-micro.md)，micro reproduced/negative，18/18 shape数值与36次变化Q graph检查通过。C550物理GPU2、BF16、Q16/KV2/D128、page16；torch2.8.0+metax3.7.0.7/Triton3.6.0，candidate SHA e2f78d3。native Prefill走varlen、Decode走with_kvcache，比较完整API graph设备时间。9轮native→candidate→native保留全部；12个Decode候选为原生2.02–3.07倍耗时，4个等长Prefill为2.09–3.28倍；B64/KV1K为native66.195/main133.750μs。最大原生前后漂移0.425%，原生各角色散差≤1.38%、候选≤1.06%。候选未部署、GPU2已释放，无E2E或模型精度gate。知识差量contradicted/refined：机制和历史aggregate注释不能替代与现行native的完整调用对照；下述not_run指先前analysis-006阶段。

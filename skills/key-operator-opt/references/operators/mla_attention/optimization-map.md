@@ -21,6 +21,15 @@
   `BK32/BH4/4 warps/1 stage` 路径。
 - 来源：[Hy4-preview/PPU case card](case-index.md#case20260914-hy4-preview-ppu-e2e)。
 
+
+### Sparse Prefill：精确 HQ4 特化也要先与当前 native 比完整调用
+
+- 匹配键：PPU/BF16、SQ2048/HQ4/DQK576/DV512/topk2048、FP32 sink/int32 length，native versus FGV THead公开HQ4路径，不能混同历史generic基线。
+- 信号/首查：native稀疏MLA为关联Prefill/Mixed热点时，从实际模型config、absorbedQ/KV和outer custom-op签名区分indices与output buffer，再证明公开library实际helper命中；不因支持shape就先切全backend。
+- 首个实验：包含分配/group分类在内完整公开调用，分别覆盖selected打散、full-prefix/mixed indices，保留sink/topk_length/invalid语义；对称预冻warm与全部measure，数值/输入不改/freshgraph先行。
+- 停止条件：未达预冻净收益则不集成、不反复扫描同label。Hy4 op008 exactHQ4路径虽数值/graph通过，K16K/32K selected仍慢8.8–9.5%，mixed也无一致优势；保持native。不能以旧generic比较或活动累计占比预测当前E2E收益。
+- 证据等级reproduced仅限该完整调用微基准；模型E2E未运行此候选，索引分布迁移未证。来源：[HY4-testing op008卡](case-index.md#case20261027-hy4-ppu03-e2e)。
+
 ### Sparse Prefill：辅助索引转换局部提速但端到端无收益
 
 - 证据等级：`reproduced`，限 GLM5.3-Flash/PPU/BF16/TP16/H4/DQK512/
@@ -92,6 +101,13 @@
 - 停止条件：实际未命中、padding ratio 接近 1、小 tile 增加其他维度浪费、数值或 graph 失败、局部收益未兑现到服务阶段。
 - 已知反例：共享内存下降不代表 occupancy 必然提高；xing4 案例中 registers 和估计 occupancy 未变。不能用 microbenchmark 加速倍数预测端到端加速。
 - 来源：[xing4/PPU case card](case-index.md#case20260904-xing4-ppu-isolated-e2e)。
+
+### Indexer 融合内 tiling：命中证明后仍检查完整 Mixed 成本
+
+- 匹配键：Hy4/PPU TP16，R128/H32/E128、BF16、K8K..32K，现有融合QK的两query复用；不是跨算子融合或算法替换。
+- 第一检查：确认实际guard命中分布、绝对可移除成本及父场景阶段权重；公开数值、all16模型调用和graph通过仍不确定端到端净收益。
+- 反例：op011固定offset kernel约13%缩时，但完整P16 B/C/R早期checkpoint仅+0.60868%<5%，不保留，P32未知。应重新排序更大的可移除成本，不能继续仅扫tile或把短trace设备并集当全局墙时比例。
+- 首个验证/停止：最小正确性后尽早同配置无profiler完整Mixed B/C/R；低于原门槛时不放宽门槛、不叠加孤立收益。来源：[Hy4案例补充](case-index.md#op011-补充indexer-两-query-复用仍须完整-mixed-证伪)。
 
 ## 开放假设
 

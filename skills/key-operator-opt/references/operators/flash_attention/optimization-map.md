@@ -4,6 +4,8 @@
 
 | 信号 / 匹配键 | 机制与首个实验 | 通过证据 / 停止条件 | 等级 |
 |---|---|---|---|
+| H3视频FP16/D64，BHSD `[1,32,1797,64]`非连续转置，普通样本过但幅度压力超差 | 首先按真实Attention类/非affine QK norm/R48/实际caller和V幅度对照native＋分块FP32 reference，固定容差并同时比较SDPA和消费端模块输出；仅匹配shape或QK来源不够 | 任何已冻结有效域样本失败即保留原路/拒绝候选；native自己也超差须单列，不能放宽门槛或把随机压力样例称为模型质量失败 | observation：[H3 op003证据卡](case-index.md)，两个候选拒绝，无整模/性能结论 |
+| LightX2V H3 dense Attention已有小head样本通过，但当前C550实际head=D128 | 先按实际head调用公开API并核编译shared需求；布局适配和小shape通过不能替代目标资源准入 | shared196608B>65536B时停止该已装provider的当前shape接入，保留vendor；换实现/tile后独立验证，不能推为硬件数学上不支持D128 | observation：[H3非GEMM接入](case-index.md)，无模型质量/性能结论 |
 | GQA打包/转置/Split-KV候选宣称更快；C550/BF16/Q16-KV2-D128/page16 | 固定每rank输入，native Prefill varlen与Decode kvcache分别对完整候选API测graph；保留merge、全部轮次及native回测 | 数值、变化输入replay、稳态通过后仍慢即不部署；不能用历史aggregate或主kernel局部计时覆盖负结果 | micro reproduced：[Qwen3-VL op007](case-index.md)，18shape全部负收益，E2E未测 |
 | 已安装FlagGems但trace出现mcFlashAttn；Qwen3-VL/D128/GQA8 | 先分清native varlen Prefill、native kvcache Decode与库内Triton；检查ABI，再做native/库内/候选三路完整API对照 | 无真实命中或paged长度元数据不兼容即停止；packed heads与token tile一起计算，未测不得归因8倍KV收益 | observation：[Qwen3-VL分析006](case-index.md)；候选GPU未测 |
 | paged KV 日志页长与候选 guard 命中不一致；需核对 engine/backend revision | 从运行 tensor shape、block table、kernel block size 和 reshape 反向区分逻辑/物理页；按真实映射生成 micro 输入 | 双 rank 实际 dispatch、grid、threads 命中；未命中即停止模型性能比较 | reproduced：本案784→49×16 |

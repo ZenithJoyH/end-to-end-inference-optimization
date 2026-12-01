@@ -1,0 +1,167 @@
+schema_version: 4
+identity:
+  case_id: 20261117-h3-mx104-non-gemm-gems
+  model: MiniMax-H3
+  platform: metax
+  host: mx-104
+  baseline_id: h3-adapted-anchor-001
+  topology: DiT-TP4-SP2;text-TP8;devices0-7
+stage: baseline
+current:
+  status: fullsafe_parent_confirmation_steady_incomplete_all_six_bound
+  candidate: null
+  next_action: preserve_all_samples_no_precise_parent_speedup_claim
+  source_container: minimaxH3
+  model_path: /public-flash/models/MiniMax-H3
+  engine: LightX2V
+  served_task: t2av
+  workload:
+    height: 544
+    width: 960
+    num_frames: 124
+    steps: 29
+    fps: 24
+    concurrency: 1
+  source_config_sha256: 5121fc6e3841c56d2391905f03f53d0914a32265a7a86ad9affa00ecf76a9c93
+  formal_accuracy: not_run
+  formal_performance: not_run
+  text_four_scenarios: not_applicable_audio_video_workload
+  image_lineage: verified
+  mount_parity: passed
+  optimization_container: minimaxH3-gems-20261117
+  image_id: sha256:c646df1d3f2558a080da2997c3368e0a2ff1c817bbff909dd3e0f76f9ffe9bcb
+  protected_manifest_sha256: e08159fc9b5fa1ae8eb7ac42bf4cf7665fe7a7a8575a067f82b5aa09738b2938
+  service_baseline: full_integration002_Gems_FGV_parent_config29278_original_adaptation_path_reference_only
+  scenario_entry_parent: integration002_full_Gems_FGV_safe
+  scenario_entry_config_sha256: 29278a00ccf633510905e3f7253619803d09cd467f3e8b9dd8048588e0b97994
+  anchor_reference: original_adaptation_path_separate_reference_not_current_optimization_parent
+  optimization_parent_id: h3-fullsafe-integration002-29278
+  case_anchor_identity_boundary: historical_h3_adapted_anchor_is_source_lineage_not_opt004_optimization_parent
+experiments:
+- experiment_id: integration-004-B-confirmation
+  document: perf-004-fullsafe-confirmation.md
+  status: incomplete_sample_CV6.0789_percent_exceeds5_all_six_media_passed
+  executor: /root/h3_environment
+  independent_reviewer: /root/h3_current_operator_source
+  contract_sha256: 113913d5283a016a7fce0aff5c0379c17c37363fe6edcce67f8c5a452c0a032d
+  baseline_parent: exact_B0_source_dictionary_integration_safe_FGVaf_Gems63d_config29278
+  warmup: 2
+  minimal_regression: 1
+  steady_measured_planned: 3
+  all_measured_retained: true
+  sample_CV_percent_max: 5
+  pre_measured_warm2_over_warm1_max: 1.5
+  formal: false
+  historical_B0_reclassified: false
+  steady_measured: 3
+  measured_values_s:
+  - 70.134034508
+  - 76.500231535
+  - 68.175034947
+  median_s: 70.134034508
+  sample_cv_percent: 6.078901545
+  exact_speedup_claim: false
+  all_six_media_sanity: true
+  native_terminal: exit0_all_six_complete_statistical_steady_incomplete_independently_verified
+  numeric_projection_sha256: b3f18ef5e31eb5956169e30c386b331f3fbecd5619177358cbc349a1b6df98f3
+  source_identity_sha256: b3d5432846e293ecd9c1ff6faf5d41f2cf44790b391fdc725168d536ca096161
+  source_equal_B0: true
+- experiment_id: integration-004-B
+  document: perf-004-fullsafe-baseline.md
+  status: complete_budgeted_diagnostic_two_media_passed_no_steady_speedup
+  executor: /root/h3_environment
+  run_id: opt004-20261118T021550Z-7cf66a
+  contract_sha256: 98162ba42ceb649cc25e963b46a530a6998b4d65af78563e0668d9366e867662
+  baseline_parent: integration-safe_full_Gems_FGV
+  warmup: 1
+  diagnostic: 1
+  steady_measured: 0
+  formal: false
+  exact_speedup_claim: false
+  client_seconds:
+    warmup: 97.061006424
+    diagnostic: 73.207815131
+  sample_CV: not_established_one_diagnostic
+  numeric_projection_sha256_prefix: 00b6c901
+  identity_sha256: 960796099e633e4086441392a86c65c03aa8785eafb52677382938b349302398
+  launch_sha256: d82a0361c8c9398b82263eb4a9eb484587a527ef0a5362ddbdc6e88e5f42c69a
+  source_identity_sha256: b3d5432846e293ecd9c1ff6faf5d41f2cf44790b391fdc725168d536ca096161
+  media_sanity: two_completed_full_CPU_video_audio_decode_passed_not_formal_quality
+- experiment_id: integration-003-B
+  document: perf-003-baseline.md
+  status: diagnostic_baseline_and_revert_complete
+  executor: /root/h3_environment
+  independent_reviewer: /root/h3_current_operator_source
+  run_id: opt003-20261117T140639Z
+  workload: existing_HTTP003_redball_example_seed42_T20_C1
+  minimal_regression:
+    n: 1
+    prompt: A blue ball rolls.
+    text_tokens: 5
+    measured: false
+  warmup:
+    n: 2
+    measured: false
+  measured:
+    n: 3
+    values_seconds:
+    - 52.588612415
+    - 52.542939595
+    - 52.604911017
+    median_seconds: 52.588612415
+    sample_cv: 0.0006109881602612069
+  primary_metric: host_monotonic_POST_to_completed_status_seconds
+  media_sanity: all_six_passed_full_CPU_video_audio_decode_not_formal_quality
+  numeric_projection_sha256: 7e11606775c9203fa34f76a33848adcfd8c9401d8926aadcd9c9bbb69eab1ecb
+  original_record_and_log_bytes_local_verified: false
+  raw_root: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/results/opt003-20261117T140639Z/perf-batch-001/baseline
+  acceptance_boundary: fixed_native_B_C_R_diagnostic_complete_formal_media_quality_not_run
+  revert_measured_seconds:
+  - 53.034829854
+  - 53.087888417
+  - 53.069434663
+  revert_median_seconds: 53.069434663
+  baseline_revert_drift_percent: 0.91431
+- experiment_id: perf-001-B
+  document: perf-001-baseline.md
+  status: diagnostic_baseline_complete
+  executor: /root/h3_environment
+  independent_reviewer: /root/h3_current_operator_source
+  run_id: perf001-20261117T120706Z
+  workload: existing_HTTP003_redball_example_seed42_T20_not_original_business_request
+  warmup:
+    n: 1
+    seconds: 62.049306733
+    measured: false
+  measured:
+    n: 3
+    values_seconds:
+    - 53.114913776
+    - 53.072897667
+    - 53.158089854
+    median_seconds: 53.114913776
+    sample_cv: 0.0008019800189819809
+  primary_metric: host_monotonic_POST_to_completed_status_seconds
+  media_sanity: all_passed_full_CPU_video_audio_decode_not_formal_quality
+  raw_index: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/results/perf001-20261117T120706Z/baseline/raw-index-all.json
+  raw_index_sha256: 35ede612060474d03bfc5a6776bfeb18ec7d941f9068ad6b9c66a5f837812403
+  validated_raw_files: 54
+  revert_measured_seconds:
+  - 52.719200499
+  - 52.653949775
+  - 52.70079296
+  revert_median_seconds: 52.70079296
+  acceptance_boundary: diagnostic_B_and_R_complete_C_steady_state_failed_formal_not_run
+metrics:
+- scenario_id: native_T20_544x960_F124_S29_C1_eager
+  role: fullsafe_parent
+  metric: median_client_e2e
+  value: 70.134034508
+  unit: s
+  scope: three_all_retained_steady_incomplete_CV6.0789_percent
+- scenario_id: native_T20_544x960_F124_S29_C1_eager
+  role: original_M_reference
+  metric: median_client_e2e
+  value: 53.056904029
+  unit: s
+  scope: separate_same_day_reference_not_optimization_parent

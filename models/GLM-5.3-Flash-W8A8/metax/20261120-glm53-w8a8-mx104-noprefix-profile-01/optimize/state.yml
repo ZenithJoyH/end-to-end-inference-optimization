@@ -1,0 +1,30 @@
+schema_version: 4
+remote_policy_version: 2
+identity:
+  case_id: 20261120-glm53-w8a8-mx104-noprefix-profile-01
+  model: GLM-5.3-Flash-W8A8
+  platform: metax
+  host: mx-104
+  baseline_id: glm53-w8a8-mx104-tp8-noprefix-service-20261120-01
+  topology: TP8:device0-device7
+stage: optimize
+current:
+  status: profiling_completed
+  candidate: null
+  next_action: 热点已归因（mccl AllReduce 不均衡 / zero_ 缓冲清零 / 小算子 launch-bound）
+experiments: []
+metrics: []
+remote_scope: remote
+remote_work_root: /public-flash/jinghao/glm5.3-flash
+remote_authorized_by: user
+remote_authorized_at: '2026-11-23'
+remote_case_dir: /public-flash/jinghao/glm5.3-flash/08-profiling
+remote_root_verified: true
+remote_case_verified: true
+remote_verified_at: '2026-11-23'
+remote_verify_scope: ssh 只读：hostname / stat owner+mode / readlink -f / df -h / ls
+  顶层
+remote_case_dir_matches_case_id: false
+remote_storage: nfs 192.168.2.161:/zion0/nfsdir -> /public-flash 350T used 13%
+remote_shared_across_hosts: true
+remote_verify_host: mx-104

@@ -1,0 +1,139 @@
+schema_version: 4
+identity:
+  case_id: 20261120-mx117-tp4-dp2-noprefix-profiling
+  model: xing4.1-preview
+  platform: metax
+  host: mx-117
+  baseline_id: xing41-mx117-tp4-dp2-service-20261120-01
+  topology: TP4:device0-device3,DP2:device0-3/4-7,EP8
+stage: optimize
+current:
+  status: optimization_in_progress
+  candidate: op-005-w8a8-fused-qkv-a
+  next_action: 'op-005 保留（待正式精度）；下一步 op-006 decode 通信 overlap（ReduceScatter FC4/FC8、Broadcast int8）与正式精度'
+experiments:
+  - experiment_id: profile-001
+    document: profile-001.md
+    scenario_id: p1024-d1024-c64-n64
+    status: completed
+    direction: diagnostic
+    evidence: /public-flash/jinghao/xing4.1-preview/08-profiling/xing41-mx117-tp4-dp2-noprefix-prof-20261120-01
+  - experiment_id: op-001
+    document: op-001-bmm-out-blacklist.md
+    scenario_id: p1024-d1024-c64-n64
+    status: inconclusive
+    direction: operator/replace
+    variable: VLLM_FL_FLAGOS_BLACKLIST_APPEND=bmm_out
+    decision: not_retained_due_to_run_drift
+    evidence: /public-flash/jinghao/xing4.1-preview/08-profiling/xing41-mx117-tp4-dp2-noprefix-opt-20261120-01
+  - experiment_id: op-002
+    document: op-002-w8a8-native-coverage.md
+    scenario_id: p1024-d1024-c64-n64
+    status: candidate_retained_pending_accuracy
+    direction: operator/replace
+    variable: metax w8a8_linear native ScaledGEMM shape coverage
+    decision: performance_candidate_retained
+    evidence: /public-flash/jinghao/xing4.1-preview/08-profiling/xing41-mx117-tp4-dp2-noprefix-opt-20261120-01
+  - experiment_id: op-003
+    document: op-003-prefill-chunk-8192.md
+    scenario_id: p1024-d1024-c64-n64
+    status: failed
+    direction: framework
+    variable: max_num_batched_tokens=8192
+    decision: rejected_engine_failure
+    evidence: /public-flash/jinghao/xing4.1-preview/08-profiling/xing41-mx117-tp4-dp2-noprefix-opt-20261120-01
+  - experiment_id: op-004
+    document: op-004-indexer-backend.md
+    scenario_id: p1024-d1024-c64-n64
+    status: rejected_no_win
+    direction: operator/replace
+    variable: deep_gemm fp8_mqa_logits backend maca_c vs tilelang/triton
+    decision: rejected_no_win
+    evidence: /public-flash/jinghao/xing4.1-preview/08-profiling/xing41-mx117-tp4-dp2-noprefix-opt-20261120-01
+  - experiment_id: op-005
+    document: op-005-w8a8-fused-qkv-a.md
+    scenario_id: p1024-d1024-c64-n64
+    status: candidate_retained_pending_accuracy
+    direction: operator/replace
+    variable: metax w8a8 native shape adds (2112,4096) fused qkv_a
+    decision: performance_candidate_retained
+    evidence: /public-flash/jinghao/xing4.1-preview/08-profiling/xing41-mx117-tp4-dp2-op002-prof-20261121-02
+metrics:
+  - scenario_id: p1024-d1024-c64-n64
+    role: diagnostic
+    metric: total_kernel_ms
+    value: 22853.394
+    unit: ms
+    scope: diagnostic
+  - scenario_id: p1024-d1024-c64-n64
+    role: diagnostic
+    metric: mixed_kernel_ms
+    value: 18068.189
+    unit: ms
+    scope: diagnostic
+  - scenario_id: p1024-d1024-c64-n64
+    role: diagnostic
+    metric: decode_kernel_ms
+    value: 4210.488
+    unit: ms
+    scope: diagnostic
+  - scenario_id: p1024-d1024-c64-n64
+    role: warmup
+    metric: output_throughput
+    value: 478.017
+    unit: token/s
+    scope: diagnostic
+  - scenario_id: p1024-d1024-c64-n64
+    role: candidate:op-002
+    metric: output_throughput
+    value: 635.96
+    unit: token/s
+    scope: diagnostic
+  - scenario_id: p1024-d1024-c64-n64
+    role: candidate:op-002
+    metric: median_ttft_ms
+    value: 15034.2
+    unit: ms
+    scope: diagnostic
+  - scenario_id: p1024-d1024-c64-n64
+    role: candidate:op-002
+    metric: median_tpot_ms
+    value: 85.78
+    unit: ms
+    scope: diagnostic
+  - scenario_id: p1024-d1024-c64-n64
+    role: revert2
+    metric: output_throughput
+    value: 523.63
+    unit: token/s
+    scope: diagnostic
+  - scenario_id: p1024-d1024-c64-n64
+    role: revert2
+    metric: median_tpot_ms
+    value: 101.06
+    unit: ms
+    scope: diagnostic
+  - scenario_id: p1024-d1024-c64-n64
+    role: candidate:op-005
+    metric: output_throughput
+    value: 672.90
+    unit: token/s
+    scope: diagnostic
+  - scenario_id: p1024-d1024-c64-n64
+    role: candidate:op-005
+    metric: median_ttft_ms
+    value: 14315.4
+    unit: ms
+    scope: diagnostic
+  - scenario_id: p1024-d1024-c64-n64
+    role: candidate:op-005
+    metric: median_tpot_ms
+    value: 80.97
+    unit: ms
+    scope: diagnostic
+  - scenario_id: p1024-d1024-c64-n64
+    role: candidate:op-005
+    metric: median_itl_ms
+    value: 76.13
+    unit: ms
+    scope: diagnostic

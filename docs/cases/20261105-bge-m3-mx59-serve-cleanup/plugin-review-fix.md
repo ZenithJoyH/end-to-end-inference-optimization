@@ -86,6 +86,6 @@ deploy-004 已部署：最终 Plugin 为34 files/+2089/-3，patch SHA `146758d97
 
 先前失败回执、三路逐位一致诊断、旧兼容性回执、完整服务日志及 `deploy-001` 至 `deploy-004` 原文备份全部保留于同一独占目录。收尾只见原有两个 Bash 进程，GPU2无进程；本轮任务服务均已退出，未重启其他服务。
 
-小型可审阅交付包：[bgem3-review-fix-20261105-delivery.tar.gz](/tmp/bgem3-review-fix-20261105-delivery.tar.gz)，SHA256 `59f525ab08e6362a21c954592ea5d42bcf3bb9447ed4a1ec6512010dcc0a7435`。仅含两份补丁、最终摘要和回退脚本，不含权重、数据或完整日志。包和容器证据位于临时目录，长期交付前需另行归档。
+小型可审阅交付包：bgem3-review-fix-20261105-delivery.tar.gz（原路径：`/tmp/bgem3-review-fix-20261105-delivery.tar.gz`；[HP04：原包未恢复，已核验组件](../../historical-artifact-path-review-20261201.md#hp04)），SHA256 `59f525ab08e6362a21c954592ea5d42bcf3bb9447ed4a1ec6512010dcc0a7435`。仅含两份补丁、最终摘要和回退脚本，不含权重、数据或完整日志。包和容器证据位于临时目录，长期交付前需另行归档。
 
 回退工具已保存并做语法核验，**未执行回退**。必要时在确认本轮修复需撤销后运行 `ssh mx-59 'docker exec BGE-M3 /flagos/bin/python /tmp/bge-m3-review-fix-20261105.9La1x0/commands/bgem3-rollback-review-fix-v2-20261105.py'`：先核对没有后续源码漂移，再从四轮备份恢复各路径最早原文/权限；新文件移除，Git index 保留供核对，不触碰其他源码、服务或提交。该脚本依赖容器原备份，交付包中的脚本不替代备份。

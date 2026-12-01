@@ -1,0 +1,15 @@
+schema_version: 4
+identity:
+  case_id: 20261120-mx117-tp4-dp2-noprefix-profiling
+  model: xing4.1-preview
+  platform: metax
+  host: mx-117
+  baseline_id: xing41-mx117-tp4-dp2-service-20261120-01
+  topology: TP4:device0-device3,DP2:device0-3/4-7,EP8
+stage: baseline
+current:
+  status: not_run
+  candidate: null
+  next_action: null
+experiments: []
+metrics: []

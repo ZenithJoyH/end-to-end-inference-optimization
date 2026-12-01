@@ -1,0 +1,1248 @@
+schema_version: 4
+identity:
+  case_id: 20261117-h3-mx104-non-gemm-gems
+  model: MiniMax-H3
+  platform: metax
+  host: mx-104
+  baseline_id: h3-adapted-anchor-001
+  topology: DiT-TP4-SP2;text-TP8;devices0-7
+stage: optimize
+current:
+  status: opt004_cycle_complete_fullcoverage_C2_retained_experimental_overall_goal_open
+  candidate: integration004_FWcache_packedSiLU_NormRoPE_fullcoverage_initfix
+  next_action: future_priority_denoise_then_video_complete_call_cost_decomposition_no_new_work_started
+  scope: optimize_integrated_non_gemm_Gems_FGV_preserve_valid_coverage
+  excluded:
+  - linear
+  - mm
+  - addmm
+  - bmm
+  - gemm
+  - quantization_changes
+  - weights
+  - tokenizer
+  source_container: minimaxH3
+  optimization_container_planned: minimaxH3-gems-20261117
+  remote_work_root_user_input: /public-flash/jinghao/minimaxH3
+  remote_case_dir_planned: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems
+  image_lineage: verified
+  mount_parity: passed
+  optimization_container: minimaxH3-gems-20261117
+  current_fgv_revision: af184e5731c814883659f2e855209e14c349383d
+  current_fgv_installation: /opt/h3-nongemm/opt004-20261118T021550Z-7cf66a/FGV-combined/src
+  current_fgv_validation_scope: task_private_packed_and_NormRoPE_delta_fullsafe_generic_and_other_domains_preserved
+  optimization_snapshot_image: sha256:c646df1d3f2558a080da2997c3368e0a2ff1c817bbff909dd3e0f76f9ffe9bcb
+  protected_manifest_sha256: e08159fc9b5fa1ae8eb7ac42bf4cf7665fe7a7a8575a067f82b5aa09738b2938
+  private_plugin_paths:
+    base: /opt/h3-nongemm/base
+    norm: /opt/h3-nongemm/branches/norm
+    dense: /opt/h3-nongemm/branches/dense
+    integration: /opt/h3-nongemm/integration
+    integration_safe: /opt/h3-nongemm/integration-safe
+    opt003_selected: /opt/h3-nongemm/opt003/integration-batch-001
+    opt004_initfixed: /opt/h3-nongemm/opt004-20261118T021550Z-7cf66a/integration-initfix
+  default_plugin_distribution: lightx2v-plugin-fl==0.1.0
+  default_plugin_installation: /opt/h3-nongemm/integration-safe
+  active_config: /opt/h3-nongemm/opt004-20261118T021550Z-7cf66a/candidate-fullsafe-optimized.json
+  active_config_sha256: 39bdde3aabddcaa7b73f00101dcda9c13930c84eaf1417b13827dac97237a090
+  active_launcher: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/results/opt004-20261118T021550Z-7cf66a/commands/initfix-final-service-control.py
+  environment_evidence:
+    canonical_remote_root: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems
+    canonical_summary: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/artifacts/summary.json
+    canonical_summary_sha256: ad0c170a2a64eb845c1829abe0ee9146ee9aedbe61ed83768e260f5c1b5c752d
+    snapshot_receipt: /private/tmp/minimax-h3-operator-review-20261117/env-001-snapshot.json
+    create_receipt: /private/tmp/minimax-h3-operator-review-20261117/env-001-create.json
+    native_mount_verification: /private/tmp/minimax-h3-operator-review-20261117/env-001-main-mount-verification.json
+    runflags: /private/tmp/minimax-h3-operator-review-20261117/env-001-runflags-diff.json
+  current_combined_candidate: integration004_FWcache_packedSiLU_NormRoPE_fullcoverage_initfix
+  batch_under_validation: completed_C2_model_sanity_and_measured_CV_pass_parent_steady_incomplete
+  resource_status: all8_cards_owned_fullcoverage_C2_final_no_further_requests
+  runtime_profile: candidate-final
+  runtime_import_root: /opt/h3-nongemm/opt004-20261118T021550Z-7cf66a/integration-initfix
+  service_ports:
+  - 18000
+  - 18001
+  source_service_stopped: true
+  source_container_preserved: true
+  service_healthy_and_queue_empty: true
+  service_running: true
+  last_runtime_profile: candidate-final
+  candidate_promoted: false
+  retained_production_candidate: null
+  opt003_release_free_mib_each_card: 64678
+  opt003_release_at_utc: 2026-11-17 14:15:52+00:00
+  perf001_final_receipt_sha256: 2851c25574737a17f4f83bdb42b295008de3a1dcd599223357b4a335d3b74a69
+  conclusion_boundary: fullcoverage_fixed_native_C2_measurements_pass_parent_CV_fail_no_precise_speedup_M_faster_formal_quality_not_run
+  diagnostic_001:
+    document: diag-001-step-cost-attribution.md
+    kind: read_only_attribution_plus_bounded_profiler_attempt
+    status: observation_step_and_phase_attribution_obtained_no_kernel_level_trace
+    evidence: opt004_comparison_initfix_measured_1_3_rank0_profile_entries
+    c2_steady_step_s: 1.34
+    m_steady_step_s: 1.38
+    c2_denoise_excess_s: 8.0_to_10.7
+    c2_denoise_excess_composition: first_step_2.8_to_4.9_plus_one_three_step_transient_about_2s_each
+    transient_step_positions: varies_per_run_3_5_9_11_13_15
+    video_vae_c2_s: 14.36_to_14.42
+    video_vae_m_s: 11.77_to_11.78
+    video_vae_excess_s: 2.59_to_2.65
+    text_encoder_c2_s: 0.20_to_0.25
+    text_encoder_m_s: 0.07
+    config_offload_compile_equal_between_c2_and_m: true
+    mctracer_status: rank0_sigsegv_exit_minus_11_no_trace_preserved
+    torch_profiler_status: available_on_metax_but_request_path_not_patched_no_request_trace
+    individual_E2E_contributions: unknown_no_ablation
+    service_instance_changed: true
+    new_instance: torchrun_1761445_ranks_1761521_1761522_1761523_1761524_1761526_1761528_1761530_1761534
+    new_instance_measured: false
+    source_and_config_unchanged: true
+  diagnostic_002_done: true
+  video_rms_norm_off_experiment:
+    document: op-009-video-rms-norm-off.md
+    experiment_id: op-009
+    status: complete_vae_stage_recovered_whole_model_not_formal
+    config: /opt/h3-nongemm/opt006-vae-rmsnorm-off/candidate-vae-rmsnorm-off.json
+    config_sha256: fbdb7052b1fbbaa277a86ed35058908247b6a269d2cecb2510316c41d42526dc
+    config_delta: h3_video_rms_norm_order_flaggems_to_torch
+    runs: warmup_1_measured_3
+    client_e2e_s: [63.122724726, 62.522412231, 69.750650747]
+    client_e2e_median_s: 63.122724726
+    client_sample_cv_percent: 6.08
+    video_vae_s: [11.97, 11.74, 11.87]
+    video_vae_baseline_s: [14.39, 14.42, 14.36]
+    video_vae_recovered_s: 2.5
+    denoise_transient_still_present: true
+    cross_instance_comparison: true
+    formal_accuracy: not_run
+    media_decode: passed
+    service_restored_config_sha256: 39bdde3aabddcaa7b73f00101dcda9c13930c84eaf1417b13827dac97237a090
+    service_restored_pid: 306050
+  diagnostic_002:
+    document: diag-002-vae-decode-ab.md
+    kind: standalone_single_gpu_A_B_vae_decode
+    status: complete_mechanism_identified_host_side_fusion_overhead
+    torch_median_s_T31: 9.974
+    policy_median_s_T31: 11.867
+    delta_s_T31: 1.893
+    torch_median_s_T32: 10.342
+    policy_median_s_T32: 11.806
+    delta_s_T32: 1.464
+    cuda_total_off_s: 9.613
+    cuda_total_on_s: 9.046
+    fused_rms_norm_cpu_ms_per_call_off: 6
+    fused_rms_norm_cpu_ms_per_call_on: 95
+    fused_rms_norm_calls_on: 15
+    extra_dtype_conversion_cpu_s_on: 0.9
+    gemm_and_flash_attention_unchanged: true
+    flagtune_xgboost_missing_retry_observed: true
+    absolute_seconds_not_comparable_to_124_frame_production: true
+    shared_gpu_with_idle_service: true
+    numerical_check: not_run
+  knowledge_delta:
+    outcome: refined
+    evidence_level: observation_fixed_native_prompt_seed_C1
+    finding: coverage_preserved_local_winners_and_model_sanity_do_not_prove_E2E_gain_when_parent_steady_gate_fails;
+      plugin_import_order_can_poison_byvalue_device_bindings
+    individual_E2E_contributions: unknown_no_ablation
+    sop_change: none_single_case_formal_quality_not_run
+  opt003_comparison:
+    requests_completed: 18
+    all_measured_retained: true
+    baseline_median_s: 52.588612415
+    candidate_median_s: 51.714275798
+    revert_median_s: 53.069434663
+    sample_cv_percent:
+      B: 0.061098816
+      C: 0.047054228
+      R: 0.05076
+    B_R_drift_percent: 0.91431
+    candidate_latency_reduction_vs_B_percent: 1.6626
+    candidate_latency_reduction_vs_R_percent: 2.5535
+    formal: false
+  candidate_profile:
+    config: /opt/h3-nongemm/opt004-20261118T021550Z-7cf66a/candidate-fullsafe-optimized.json
+    config_sha256: 39bdde3aabddcaa7b73f00101dcda9c13930c84eaf1417b13827dac97237a090
+    plugin_root: /opt/h3-nongemm/opt004-20261118T021550Z-7cf66a/integration-initfix
+    fgv_root: /opt/h3-nongemm/opt004-20261118T021550Z-7cf66a/FGV-combined/src
+    source_manifest_sha256: 46cc5ff49110011cfa6ce235677a2ee83b76ba776312e00fa333499a7708d730
+  retained_experimental_candidate: integration004_FWcache_packedSiLU_NormRoPE_fullcoverage_initfix
+  historical_pre_source_stop_resource_snapshot:
+    checked_at_utc: '2026-11-17T08:10:56Z'
+    cards: 8
+    memory_used_mib_per_card: 39473
+    memory_total_mib_per_card: 65536
+    free_mib_per_card: 26063
+    utilization_percent: 0
+    source_queue_active: 0
+    source_queue_pending: 0
+    numerical_test_capacity: bounded_small_tests_only_pending_environment_gates
+    performance_measurement_isolation: not_available
+  historical_numerical_test_allocation:
+    norm:
+      physical_device: 0
+      memory_cap_mib: 1024
+      shared_with_idle_source: true
+      performance_claim_allowed: false
+    dense:
+      physical_device: 1
+      memory_cap_mib: 1024
+      shared_with_idle_source: true
+      performance_claim_allowed: false
+    conditions: source_queue_idle_and_free_memory_above_20gib_before_family
+  fgv_patch_vs_frozen_af_sha256: ad6b6ab57fa50b72855b19e803db270463405d1489a8f44338168983fc3fa947
+  plugin_patch_vs_base_sha256: cc5f669be1c87cfe939e1881b6f4dadecbf1d851463b992f4b84a1f479994af0
+  historical_perf001_resident_mib_each_card_not_peak: 39473
+  last_recorded_service_resident_mib_each_card_not_peak: 40447
+  opt003_user_goal_match: failed_scope_mismatch_disabled_integrated_families_results_retained_as_separate_observation
+  opt004_remote_run: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/results/opt004-20261118T021550Z-7cf66a
+  current_service_freshness: final_readback_2026-11-18T04:14:59Z_not_continuous_monitoring
+  historical_opt003_combined_candidate: integration003_FWv2_SiLU_DiT_Video_NormRoPE_rows4_W8
+  historical_opt003_retained_candidate: integration003_FWv2_SiLU_DiT_Video_NormRoPE_rows4_W8
+  last_active_config:
+    path: /opt/h3-nongemm/opt004-20261118T021550Z-7cf66a/candidate-fullsafe-optimized.json
+    sha256: 39bdde3aabddcaa7b73f00101dcda9c13930c84eaf1417b13827dac97237a090
+  historical_opt003_final_readback:
+    origin: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/results/opt003-20261117T140639Z/perf-batch-001/final-readback-nonsecret.json
+    origin_reported_sha256: d0058676ca19935b3103d55288ba80e505483df61f9cfad1aadc03f337f8d6d9
+    same_source_as_measured_C: true
+    new_instance_not_measured: true
+    source_service_stopped_container_preserved: true
+    runtime_effective_mount_parity: true
+    image_lineage_matches_frozen_snapshot: true
+    source_protected_manifest_sha256: e08159fc9b5fa1ae8eb7ac42bf4cf7665fe7a7a8575a067f82b5aa09738b2938
+    original_target_libraries_metadata_manifest_sha256: 1480048d818b3e949ba39060a4ca0cbcbb431e4cdf537f6ba17dad6469b60290
+    finalization_approval_sha256: c323844a2b77005c7b8c3a51cfecca298024c54a0867699b8c284362bfd32398
+    smoke_record_sha256: 100338f02d7ef9d2ca761da0ab3596f210971aa90b8fd39042f9555a0756afc7
+  historical_opt003_final_instance_validation:
+    new_instance: true
+    same_frozen_source_and_config_as_measured_C: true
+    smoke_requests: 1
+    smoke_measured: false
+    smoke_client_e2e_s: 60.619339677
+    media_sanity: full_CPU_video_audio_decode_passed_not_formal_quality
+    queue: idle
+    performance_evidence_belongs_to: original_measured_candidate_instance_not_final_instance
+    budget_minutes: 8
+  historical_opt003_final_independent_review:
+    status: passed
+    review_sha256: e5cb03594cc2a135e3cee5847f0c2bca1e6b0e5ffba8fea99cb9db64e5f84086
+    report_sha256: 51c2d9609f88ce21fc84b89670cdb735e14717b07755c8be6e057a0a12f62101
+    index_sha256: e05522a7f7f781c9a0682af2374d2c84f134ddcd0e3ffb98ed6d76b7bbbddda9
+    original_18_round_statistics_unchanged: true
+    smoke_not_in_original_18_task_set: true
+  historical_opt003_final_delivery:
+    index: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/results/opt003-20261117T140639Z/int003-final-delivery-index.json
+    index_sha256: cd12824a46a7b816ec6db1045b2f34d844f5e96efa9f9d4104c879a44f2d306e
+    operations_document: frozen-candidate-operations.md
+    operations_sha256: 744eef147ac2d71b4511e42ae2c473476580eb0ae700cc285e62306634ca7805
+    rollback_document: rollback-operations.md
+    rollback_sha256: 02068e9c1e077c7eb7f96578f24e75d3631d234fbe82a821cbb9742edd7874f9
+    archive_native_exit_code: 0
+    inflight_tasks: false
+  optimization_parent_id: h3-fullsafe-integration002-29278
+  case_anchor_identity_boundary: historical_h3_adapted_anchor_is_source_lineage_not_opt004_optimization_parent
+  opt004_final_instance:
+    identity_sha256: a17a8a6888cbb3a8967e1c1cec8a0d3f124ab8a700e98d07461b6ad778779210
+    launch_sha256: 21cf6332f0d2890f0d83892d1c16fbc7a841443956a5fdbe26684e6d71b91214
+    new_instance_distinct_from_measured_C2: true
+    same_runtime_source_manifest_and_config: true
+    smoke_requests: 1
+    smoke_measured: false
+    smoke_task: 2YR0-T36W-RSGE-NLLK-7T4U
+    smoke_seconds: 76.336359346
+    media_sanity: true
+    minimal_proof_sha256: 5879890f44f9260eadd446969a2dddb5ea519f633c5c4bcb9fd117e3728863ba
+    smoke_record_sha256: cacaf65cf3024a310ed8c5998d89158781fc654036c03275d4c7165a6d35d0b6
+    pre_post_source_identity_sha256: 8082956d3594d2a460370022756eadf2c06e44f7427c5bb083bdb18b4f755fa3
+    final_readback_origin: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/results/opt004-20261118T021550Z-7cf66a/integration/final-readback-v2.json
+    final_readback_sha256: 450f7669317c2390568f8c4918e3c8332ed15470448ca8a4602ea8b5f4c63eef
+    independent_final_review_sha256: f2a49c1477abb1573b2fdcd21f059a6cd8b5e8b428ea2dc348fec2c7d0425314
+    new_smoke_not_added_to_measured_cohorts: true
+  current_service_readback_sha256: 450f7669317c2390568f8c4918e3c8332ed15470448ca8a4602ea8b5f4c63eef
+  final_protected_source_and_original_libraries_unchanged: true
+  final_image_lineage_verified: true
+  final_five_effective_mounts_parity_passed: true
+  opt004_delivery:
+    Plugin_patch: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/results/opt004-20261118T021550Z-7cf66a/integration/final-initfix-Plugin.patch
+    Plugin_patch_sha256: 9bcb8d3b3f0cd18aea15ee73dd929b26bb4165b97dec60d4e0e1e822275838db
+    FGV_patch: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/results/opt004-20261118T021550Z-7cf66a/integration/final-FGV.patch
+    FGV_patch_sha256: d54ca57731149109ba65b88538164b2654ca79cec3f06ca0de9c6161c3dbfc0c
+    native_reproduction_proof_sha256: e003aece9a3bb79a8c5e601dda9ddff254a146e6f6e9ee4963e4f88ef6dc8946
+    both_native_apply_check_and_scratch_SHA_passed: true
+    restart_and_fullsafe_rollback_instructions: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/results/opt004-20261118T021550Z-7cf66a/integration/native-reuse-and-rollback-v2.md
+    index: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/results/opt004-20261118T021550Z-7cf66a/integration/delivery-index.json
+    index_sha256: 60d83eeec143e788266379e150e0e136077efb122a71c98886ffa465dc75f4ad
+    native_execution_index_sha256: 3826c39bd22c6e79731bb437215f9b2b89be1126de21d73d608871593a54b71b
+    independent_review_index_sha256: 134d940fe9e6ca0e7fd9fee20e8cf1fc53ab80920237958afb5f7d6979dba9c8
+    status: complete_native_upload_exit0_service_retained_eight_GPUs_not_released
+  last_recorded_service_resident_mib_each_card: 40447
+  last_recorded_service_resident_scope: post_final_smoke_readback_not_peak
+  opt004_documentation_checks:
+    git_diff_check: passed
+    project_record_skill_links: passed
+    unrelated_existing_process_artifact_migration_warning: 1
+experiments:
+- experiment_id: perf-004
+  document: perf-004-before-after.md
+  status: C2_three_CV_pass_parent_three_CV_failed_M_faster_no_precise_parent_speedup
+  scenario_id: native_T20_544x960_F124_S29_C1_eager
+  executor: /root/h3_environment
+  independent_reviewer: /root/h3_current_operator_source
+  candidate: integration004_FWcache_packedSiLU_NormRoPE_fullcoverage_initfix
+  all_measured_retained: true
+  formal: false
+- experiment_id: op-008
+  document: op-008-fullsafe-norm-rope.md
+  status: retained_in_fullcoverage_C2_local_numerical_complete_call_passed_real_model_kernel_cache_seen_individual_E2E_unknown
+  executor: /root/h3_fgvllm_feasibility
+  direction: operator/improve
+  parent: integration002_full_Gems_FGV_safe
+  coverage_guard: no_reduction_of_existing_valid_Gems_FGV_domains
+  budget_minutes: 30
+  physical_device: 1
+  cpu_affinity: 40-47
+  numerical_scope: original_Gems_RMS_plus_owned_FGV_RoPE_vs_fused
+  numerical_max_abs: 0.0
+  parent_dense_sha256: da209a530f011209ceb976daeb1fc550b31aae9072f2741604c1a1aef0b83352
+  old_provider_config_keys_preserved: 21
+  unsupported_eps_old_FGV_RoPE_hit: true
+  source_module_sha256: 3d84f07a55d886bee403796f91361a2fcef0d3180d16c9546a26e8e40ace86c8
+  evidence: /private/tmp/h3-opt004/op008/t1-numeric-result.json
+  diagnostic_parent_ms: 1.576587
+  diagnostic_candidate_ms: 1.115483
+  diagnostic_speedup: 1.41336
+  diagnostic_not_promoted_due_to_missing_prefrozen_numeric_thresholds: true
+  confirmatory_contract:
+    warmup_calls: 10
+    outer_ABBA_rounds: 6
+    timed_calls_per_section: 20
+    max_sample_CV_percent: 5
+    max_parent_pre_post_drift_percent: 5
+    all_samples_retained: true
+  confirmed_full_call_ms:
+    parent: 1.576860249042511
+    candidate: 1.115345163270831
+    speedup: 1.41378
+    parent_sample_cv: 0.0006582523164348403
+    candidate_sample_cv: 0.0018621610223170909
+  confirmed_timing_gate_pass: true
+  confirmatory_contract_sha256: 3b29576b6583741b18d69301f111468c6b7562f7f79ed8208d79b6979e794369
+  plugin_patch_sha256: d941d1828ef3394cc213ec6e53535a2810e8b178f59be39bb9ac58ebea0767ef
+  fgv_patch_sha256: 938fdc30cbdbe1a4b4ce2f2138018324c27894869d2714a36e1fec188b38665d
+  report_sha256: df75bb15bc7362f4d49154956d99d3c7b7997c1abd6e3c3d1d45f51501333a17
+- experiment_id: op-007
+  document: op-007-fullsafe-silu.md
+  status: packed_only_retained_local3_domains_faster_T5_perf_incomplete_general_v2_rejected_real_model_seen_individual_E2E_unknown
+  executor: /root/h3_current_operator_source
+  direction: operator/improve
+  parent: integration002_full_Gems_FGV_safe
+  coverage_guard: no_reduction_of_existing_valid_Gems_FGV_domains
+  budget_minutes: 30
+  native_session: 0208d709
+  parent_config_sha256: 29278a00ccf633510905e3f7253619803d09cd467f3e8b9dd8048588e0b97994
+  vendor_source_sha256: 8d4dc07934a2b7a058ade512932c5702750853a8df771a409e325e7d469305b1
+  physical_device: 0
+  cpu_affinity: 32-39
+  checks_passed: 40
+  changed_input_replays: 10
+  numerical_controller_sha256: 386f71fb04e480c03db87831a763fac9776fbdf9706625de4d75b138135a6efb
+  source_module_sha256: 8d4dc07934a2b7a058ade512932c5702750853a8df771a409e325e7d469305b1
+  native_memory_delta_max_mib: 628
+  local_full_call_ms:
+    DiT:
+      parent: 0.2037922541300456
+      candidate: 0.19507805506388345
+      gate: true
+    Refiner:
+      parent: 0.19695758819580078
+      candidate: 0.11606613794962564
+      gate: true
+    Video:
+      parent: 0.21072228749593097
+      candidate: 0.1230478286743164
+      gate: true
+    T5:
+      parent_median_diagnostic: 0.2010067303975423
+      candidate_median_diagnostic: 0.19462108612060547
+      gate: false
+      reason: parent_CV_14.7677percent_drift35.8032percent_all_retained
+    general_FP32:
+      parent: 0.20096699396769208
+      candidate: 0.22342602411905924
+      gate: false
+      reason: correctness_repair_performance_regression_kept_no_Torch_fallback
+  timing_contract_sha256: e9ab15e5acfa394c91a9c7458e507b09ae41e29a081e11e622564fa6656f1d59
+  all_timing_samples_retained: 60
+  overall_performance_gate_pass: false
+  extra_finish_budget_minutes: 6
+  extra_finish_scope: one_small_bit_diagnosis_revert_out_of_model_general_math_selector_fallback_compatibility_no_new_search
+  unsupported_new_domain: FP32_noncontiguous_broadcast_not_actual_H3_FGV_fusion_inputs
+  general_v2_engineering: 11_pass_1_fail_kept_no_tolerance_or_assertion_relaxation
+  candidate_variant: v3_packed_only_original_generic_public_fallback_unchanged
+  whole_v2_40checks_10replays_not_transferable: true
+  packed_patch_sha256: ba88dd4866427698083943ef23ed162ade43c31f6187415655755bdbc1797d3f
+  engineering_tests_passed: 9
+  benchmark_collections: 4
+  valid_reused_numerical_scope: four_actual_packed_domains_8_seed_cases_8_changed_input_replays_no_general_v2_transfer
+  new_general_extension: rejected_not_in_final_math_original_AF_fallback_preserved
+- experiment_id: fw-002
+  document: fw-002-fullsafe-scope.md
+  status: cache_only_retained_CPU_lifetime_and_GPU_API_coverage_passed_model_scope_passed_individual_E2E_unknown
+  executor: /root/h3_environment
+  direction: framework
+  parent: integration002_full_Gems_FGV_safe
+  coverage_guard: no_reduction_of_existing_valid_Gems_FGV_domains
+  budget_minutes: 35
+  native_session: 16cd520f_reported_prefix
+  selected_variant: cache_only_two_dispatch_files_original_dense_norm_owned_unchanged
+  CPU_evidence_scope: toyconfig_weakref_and_wiring_not_wholemodel
+  patch_sha256: c714d5d7451de811530a2d8f5cf1e55bba8fa5cc09d69cea9c85cd4963f73806
+  CPU_actual_H3_scope_and_tensor_released: true
+  stable_signature_cache_hits_preserved: true
+  real_API_fixture_scope: parent_cacheonly_norm3_embedding1_pointwise10x2_SiLU1_same_collective_stub_no_model
+- experiment_id: integration-004
+  document: integration-004-full-gems-coverage.md
+  status: fullcoverage_C2_18_cohort_requests_plus_final_smoke_passed_parent_steady_incomplete_no_precise_gain
+  executor: /root/h3_environment
+  direction: framework_and_operator_integration
+  parent: integration002_full_Gems_FGV_safe
+  coverage_guard: no_reduction_of_existing_valid_Gems_FGV_domains
+  budget_minutes: 30
+  baseline_parent: integration002_full_Gems_FGV_safe
+  baseline_config_sha256: 29278a00ccf633510905e3f7253619803d09cd467f3e8b9dd8048588e0b97994
+- experiment_id: integration-003
+  document: integration-003-local-winners.md
+  status: historical_scope_mismatch_user_target_service_stopped_measurements_preserved
+  direction: framework_and_operator_integration
+  executor: /root/h3_environment
+  inputs: fw001_scope_v2_op005_two_winning_shapes_op006_t6_conditional
+  expected_artifacts: frozen_private_batch_correctness_runtime_identity_and_18_native_BCR_requests
+  dependencies: target_pytest_final_patch_numerical_graph_actual_non_GEMM_call_path_and_GPU_lease_return
+  budget_minutes: 15
+  acceptance: preserve_original_GEMM_and_semantics_stable_fresh_E2E_net_gain_no_false_formal_quality_claim
+  result_document: perf-003-before-after.md
+  requests_completed: 18
+  all_measured_retained: true
+- experiment_id: fw-001
+  document: fw-001-scope-lifecycle.md
+  status: integrated_in_winning_native_diagnostic_combination
+  direction: framework
+  executor: /root/h3_environment
+  inputs: feasibility002_and_perf001_frozen_safe_parent
+  expected_artifacts: isolated_Plugin_fixes_CPU_lifetime_proofs_environment_gates_and_native_service_comparison
+  dependencies: fresh_preflight_exact_target_service_and_resource_handoff
+  budget_minutes: 35
+  overall_cycle_initial_budget_minutes: 120
+  acceptance: correct_scope_lifetime_stable_requests_and_same_condition_E2E_no_false_kernel_gain
+  individual_E2E_contribution: unknown_no_ablation
+- experiment_id: op-005
+  document: op-005-silu-layout.md
+  status: integrated_in_winning_native_diagnostic_combination
+  direction: operator/improve
+  executor: /root/h3_current_operator_source
+  inputs: latest_FGV_af184e5_real_strided_silu_mul_and_native_reference
+  expected_artifacts: private_API_kernel_patch_correctness_graph_complete_call_trials
+  dependencies: fresh_environment_gate_and_owned_physical_GPU0
+  budget_minutes: 40
+  engineering_additional_budget_minutes: 10
+  local_complete_call_speedup:
+    DiT: 1.29448
+    Video: 1.47794
+  rejected_domain: Refiner_M20
+  acceptance: numerically_compatible_stable_actual_complete_call_net_gain_before_batch_integration
+  individual_E2E_contribution: unknown_no_ablation
+- experiment_id: op-006
+  document: op-006-norm-rope.md
+  status: integrated_in_winning_native_diagnostic_combination
+  direction: operator/improve
+  executor: /root/h3_fgvllm_feasibility
+  inputs: safe_actual_QK_norm_partial_RoPE_contract_and_original_Triton_reference
+  expected_artifacts: private_fusion_API_patch_independent_correctness_graph_complete_call_trials
+  dependencies: producer_consumer_legality_and_owned_physical_GPU1
+  budget_minutes: 55
+  engineering_additional_budget_minutes: 10
+  selected_trial: t6_rows4_warps8
+  local_complete_call_speedup: 1.69547
+  independent_reference_revision: v2_explicit_accepted_FP32_tree_old_v1_failures_retained
+  acceptance: preserve_rounding_and_real_layout_complete_call_gain_before_high_risk_service_validation
+  individual_E2E_contribution: unknown_no_ablation
+- experiment_id: perf-001
+  document: perf-001-before-after.md
+  status: complete_diagnostic_candidate_rejected
+  comparison_valid: false
+  steady_state_gate: failed_candidate_CV_above_5_percent
+  direction: operator/replace
+  executor: h3_environment
+  task_path: /root/h3_environment
+  inputs: current_safe_candidate_and_original_path_profiles_user_authorized_source_stop
+  expected_artifacts: exact_lifecycle_receipts_frozen_native_workload_comparable_timings_media_sanity_and_phase_evidence
+  dependencies: lifecycle_preflight_and_native_plan_frozen_before_measurement
+  budget_minutes: 90
+  acceptance: same_workload_completed_outputs_all_admitted_rounds_retained_no_profiler_diagnostic_comparison_only
+  skill:
+    name: inference-performance-evaluation
+    modes:
+    - baseline
+    - targeted
+    test_scope: targeted
+    formal: false
+    engine_native_entry_required: true
+  user_authorization: stop_original_inference_service_keep_container_then_compare_current_vs_previous
+  generation_requests_completed: 12
+  warmup_rounds_per_role: 1
+  measured_rounds_per_role: 3
+  all_admitted_rounds_retained: true
+  baseline_seconds:
+  - 53.114913776
+  - 53.072897667
+  - 53.158089854
+  candidate_seconds:
+  - 108.763120347
+  - 252.010749905
+  - 286.069053029
+  revert_seconds:
+  - 52.719200499
+  - 52.653949775
+  - 52.70079296
+  baseline_median_seconds: 53.114913776
+  candidate_observed_median_seconds_diagnostic_only: 252.010749905
+  candidate_sample_cv: 0.4363797305691533
+  revert_median_seconds: 52.70079296
+  revert_sample_cv_percent: 0.063848
+  baseline_revert_median_drift_percent: 0.77967
+  media_sanity: all_12_passed_CPU_decode_and_specs_not_formal_quality
+  final_service_role: healthy_baseline_revert
+  analysis_report: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/results/perf001-20261117T120706Z/analysis/comparison-report.md
+  analysis_report_sha256: 984649ea0e288274f9f7ed838c55d8bb4bdabb5d9130a3c75bcbaaa2abf71e3b
+  lifecycle_index_sha256: c823733137b6ef20aac1937cb5d5bcf69d99d44d3060f8a66d00dc0d2a524310
+  optional_C_final_request: not_run_candidate_rejected
+  raw_evidence_scope: baseline_raw_and_C1_raw_plus_C2_C3_R_nonsecret_numeric_projections_original_files_retained_remote
+  final_receipt: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/results/perf001-20261117T120706Z/final-readback-nonsecret.json
+  work_units:
+  - unit: lifecycle_preflight_and_execution
+    executor: /root/h3_environment
+    preparation_budget_minutes: 8
+    status: complete_12_requests_baseline_kept_healthy_source_protected
+  - unit: native_workload_and_comparison_plan
+    executor: /root/h3_current_operator_source
+    budget_minutes: 8
+    status: complete_native_diagnostic_contract_frozen
+  - unit: runtime_identity_and_phase_semantics
+    executor: /root/h3_fgvllm_feasibility
+    budget_minutes: 6
+    status: complete_native_phase_semantics_reviewed
+- experiment_id: integration-002
+  document: integration-002-safe-operators.md
+  status: complete
+  actual_state: filtered_candidate_default_installed_combination_verified_full_model_not_started
+  direction: operator/replace
+  executor: h3_environment
+  task_path: /root/h3_environment
+  inputs: verified_parent_integration_and_latest_FGV_with_failed_domains_excluded
+  expected_artifacts: default_private_Plugin_install_safe_config_launcher_and_positive_negative_path_evidence
+  dependencies: safe_actual_coverage_and_rope_sp2_closure_decisions
+  budget_minutes: 20
+  acceptance: only_validated_domains_enabled_failed_or_unproved_domains_native_source_protected
+  work_units:
+  - unit: safe_actual_coverage
+    executor: /root/h3_current_operator_source
+    device: 0
+    budget_minutes: 15
+    status: complete_main_raw_reviewed
+    new_cases_passed: 8
+    new_cases_failed: 3
+    final_SDPA_decision: exclude_all_including_BF16_text
+    gqa_native_crosscheck: unknown_not_measured
+    raw_index: /private/tmp/h3-safe-integration-002/safe-coverage/raw-index.json
+    source_queue:
+    - 0
+    - 0
+    device_released: true
+  - unit: rope_sp2_closure
+    executor: /root/h3_fgvllm_feasibility
+    device: 1
+    budget_minutes: 15
+    status: complete_main_raw_patch_reviewed_API_three_and_logical_rank_paths_passed
+    first_path_guard: native_memory_delta_1087MiB_exceeds_1024MiB_exit143_numerics_preserved
+    low_memory_path_method: same_inputs_shape_kernel_torch_equal_strict_bitexact_no_FP32_diff_tensors
+    maximum_extra_closeout_minutes_if_original_budget_exhausted: 2
+    validated_qk_shape:
+    - 9662
+    - 14
+    - 128
+    dtype: BF16
+    rotary_dim: 96
+    producer_freq_dtype: FP32
+    path_test_method: real_source_preprocess_mock_rank_world_metadata_no_collective_no_model_weights
+    final_path_controller_exit: 0
+    final_path_guard: null
+    native_sampled_increment_mib_not_exact_peak: 719
+    source_queue:
+    - 0
+    - 0
+    device_released: true
+    patch_sha256: 16e19e167fad15fd17806f68ac0f81a528c9d23166e60be3f6786897c7a477a6
+    artifact_index_sha256: e1a3e5f31cb905560c9d7b5d805291f98a9d8711403bb462ee14ed126f5c278a
+  - unit: safe_integration_single_writer
+    executor: /root/h3_environment
+    budget_minutes: 20
+    status: complete_main_diff_manifest_raw_reviewed_default_install_verified
+    allowed_closeout_increment_minutes_if_original_budget_exhausted: 5
+    increment_scope: install_combination_guard_readback_only_no_new_direction
+  domain_decisions:
+    enabled:
+    - Gems_RMSNorm
+    - Gems_LayerNorm
+    - Gems_owned_embedding
+    - Gems_FP32_BF16_pointwise
+    - FGV_SiLU_times_value
+    - FGV_verified_SP2_partial_RoPE
+    retained_original:
+    - all_SDPA_including_BF16_text_FP16_video_FP32
+    - conv1d
+    - conv_transpose1d
+    - FGV_DiT_D128_attention
+    - residual_plus_RMS
+    - unvalidated_FP16_dense
+    BF16_text_GQA_new_evidence: three_actual_shape_synthetic_cases_fail_independent_FP32_reference_native_crosscheck_unknown
+  installation:
+    distribution: lightx2v-plugin-fl==0.1.0
+    editable_root: /opt/h3-nongemm/integration-safe
+    default_import_verified: true
+    distribution_version_diff: {}
+    separate_vllm_plugin_unchanged: true
+    original_source_and_parent_unchanged: true
+    safe_dense_sha256: da209a530f011209ceb976daeb1fc550b31aae9072f2741604c1a1aef0b83352
+    parent_patch_sha256: 1530704cd8cfdadf1a6d5f3ea4d8f0f18fab4867c1e2fff3ca06e6715924ea97
+    exact_authorized_metadata_delta_sha256: 890a17e71b209e9a698072d820241af3b56022750cd4f3f30ead2a904d8fdfda
+    original_metadata_backup: /opt/h3-nongemm/backups/int002-plugin-before/installation-metadata.tar
+  final_validation:
+    CPU_structural_checks: 10
+    GPU_api_hits: 10
+    GPU_reference_outputs: 9
+    max_abs: 4.76837158203125e-07
+    GPU_scope: owned_structural_fixture_not_full_model_embedding_collective_single_rank_no_op
+    GEMM_functions_and_aten_tables_unchanged: true
+    linear_calls:
+      in: 2
+      out: 2
+      video_proj: 1
+    max_torch_reserved_bytes: 404750336
+    native_sampled_increment_mib_not_exact_peak: 725
+    controller_exit: 0
+    guard: null
+    source_queue:
+    - 0
+    - 0
+    target_workers_remaining: 0
+    source_protected_manifest_sha256: e08159fc9b5fa1ae8eb7ac42bf4cf7665fe7a7a8575a067f82b5aa09738b2938
+    original_library_files_equal: 9925
+  active_profile:
+    config: /opt/h3-nongemm/configs/candidate-safe-nongemm.json
+    config_sha256: 29278a00ccf633510905e3f7253619803d09cd467f3e8b9dd8048588e0b97994
+    launcher: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/commands/start-safe-integration.py
+    launcher_sha256: fb91218676bafe0606dba82ecf18fb215a0486eb540452a906f3416ef235b49f
+    candidate_check_only: exit3_insufficient_free_memory_model_not_started
+    baseline_check_only: exit3_insufficient_free_memory_model_not_started
+    free_mib_per_card: 26063
+    required_free_mib_per_card: 49152
+  artifacts:
+    remote_index: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/results/int002-final-index-v2.json
+    local_root: /private/tmp/h3-safe-integration-002/integration
+    final_index_sha256: d65189f8fa496349d03015ca1e359558823b9a58e3ec361c7aa57d861f36e578
+    active_manifest_sha256: aa10c8e8639944b324052304591c1f70b3eda8b6dd0a447f765243611a979b4b
+    combined_result_sha256: 8642b350535a349f99e2172f548630a94c199a7e6fcb62bfc0bd90438332e4a6
+    combined_controller_sha256: 1baeca971aae803924716c5cfaf79454c90b7fcbb09f576f491dd734ee7a1aa1
+  engineering_review:
+    operator_standard:
+      public_api_ownership: executed_passed
+      positive_and_negative_domains: executed_passed
+      numerical_failures_excluded: true
+    plugin_standard:
+      dispatch_guards_and_restore: executed_passed
+      default_install_and_binding: executed_passed
+      original_GEMM_and_source_protection: executed_passed
+    pr_readiness: experimental
+    untested:
+    - full_model_generation
+    - media_quality
+    - real_embedding_collective
+    - service_graph
+    - end_to_end_performance
+    - other_platform_hardware
+  recovery_history:
+  - dsh_argv_period_parse_failure_before_apply_preserved_exact_shell_retry_passed
+  - target_whole_manifest_equality_overstrict_after_authorized_editable_switch_exact_delta_only_accepted
+- experiment_id: op-003
+  document: op-003-video-fp16-sdpa.md
+  status: complete
+  executor: h3_fgvllm_feasibility
+  task_path: /root/h3_fgvllm_feasibility
+  actual_state: two_FP16_candidates_rejected_under_frozen_tolerance_original_integration_unchanged
+  decision: rejected
+  direction: operator/replace
+  inputs: current_video_VAE_FP16_SDPA_contract_and_private_integration_parent
+  expected_artifacts: exact_tile_shape_matrix_guarded_candidate_and_device_correctness_path_evidence
+  dependencies: verified_container_gates_and_current_Gems_FGV_identities
+  budget_minutes: 25
+  acceptance: actual_shapes_numerical_and_dispatch_compatibility_without_unvalidated_global_FP16_enable
+  work_units:
+  - unit: actual_video_shape_audit
+    executor: /root/h3_current_operator_source
+    budget_minutes: 8
+    status: complete_main_raw_reviewed
+    evidence: /private/tmp/h3-video-fp16-sdpa-20261117/shape/meta-result.json
+    evidence_sha256: 023d6993b6c241f2cd52e05c692a990a26cbd9450564bb292333f751d36a784c
+    input_bhsd:
+    - 1
+    - 32
+    - 1797
+    - 64
+    input_stride:
+    - 3680256
+    - 64
+    - 2048
+    - 1
+    dtype: FP16
+    tile_count: 105
+    unique_shapes: 1
+    method: current_config_source_AST_methods_meta_no_cuda_or_weights_not_live_capture
+  - unit: private_candidate_and_validation
+    executor: /root/h3_fgvllm_feasibility
+    budget_minutes: 25
+    device: 1
+    maximum_memory_mib: 1024
+    status: complete_shape_only_candidate_rejected_main_raw_reviewed
+    public_api_cases_passed: 5
+    public_api_cases_failed: 1
+    result_sha256: 7608ffe5f03f57426d329255c14f3fbb83ae1a8a34141cd1ab9263fff37dc9ca
+    first_candidate_failclosed_cpu_checks: 24
+    source_service_unchanged: true
+  - unit: actual_qk_domain_diagnosis
+    executor: /root/h3_current_operator_source
+    budget_minutes: 4
+    status: complete_source_review_preserve_machine_rounding_uncertainty
+    evidence: /private/tmp/h3-video-fp16-sdpa-20261117/shape/qk-domain-diagnostic.md
+  - unit: producer_scoped_candidate_after_shape_only_rejection
+    executor: /root/h3_fgvllm_feasibility
+    status: complete_rejected_real_module_pressure_case_main_raw_reviewed
+    dependency: actual_failed_sample_RMS_and_real_nonaffine_QK_producer_contract
+    acceptance: same_tolerance_real_module_and_origin_guard_raw_unsupported_case_native_before_execution
+  initial_candidate_result: shape_only_rejected_extreme_numerical_failure_native_reference_counterevidence_preserved
+  producer_candidate_results:
+    real_module_cases_passed: 2
+    real_module_cases_failed: 1
+    weights: random_not_model_checkpoint
+    inputs: actual_shape_layout_synthetic_module_input_not_live_capture
+    module_source_sha256: e51b6ae36dc3655b9c18e634411357d69fd1439dd462257b79059700507a6dc8
+    gems_api_sha256: 8d7b3fe346da136648104cc8fc67d289ceb0f75fa7022c5130b850010975edc2
+    tested_candidate_source_sha256: 1af05871c38ebf129d077204074f6d12302145cdd2c4b4f326c2f94a92c765ed
+    result_sha256: b1c3f7308825ff9da2c3242e6611071c1da5750a3405bd551cc6fb98d8506ff4
+    controller_sha256: fa35d6b5cd64d9bc3b77a5bdc3275602b89b23c3db8992d384447c67dc439cb4
+    tolerance:
+      rtol: 0.001
+      atol: 0.0001
+    failing_module_max_abs_vs_native: 0.00048828125
+    failing_module_bad_elements: 4110
+    native_also_exceeds_FP32_oracle_tolerance: true
+    api_hits_per_case: 1
+    linear_calls_baseline_candidate:
+    - 4
+    - 4
+    qkv_identical_between_providers: true
+    max_torch_reserved_bytes: 589299712
+    native_sampled_increment_mib_not_exact_peak: 961
+  final_rejection:
+    integration_parent_all_35_python_files_equal: true
+    integration_dense_module_sha256: 26dc3ae6de42e9a65b2772c1015069646f5b099accd02f43167a46dfe63c7052
+    first_rejected_source_sha256: ba2f494329c9cd40f8a7e0b8e60aeffbd7d13336cd11b7245487382abbbf8370
+    producer_rejected_source_sha256: eaf130ecd663036493eda8ec27d29457ba7621f549020dc8d819bd243fe0065a
+    final_cpu_meta_checks: 11
+    final_cpu_meta_result_sha256: 742d41e2b470b1208bbc77df699bc384b0bb8d49e33427d7e37224801eeaad4f
+    final_gpu_rerun_of_disabled_owner_fix: not_run_rejected_candidate
+    model_quality: not_run
+    graph: not_run_numerical_candidate_rejected
+    performance: not_run_numerical_candidate_rejected
+    full_VAE_or_H3_loaded: false
+    final_native_idle_sha256: 4a64ea373e77a652fc3fae6825806b65e5659d12bce2ff971a6898537bd22dba
+    source_health: ok
+    source_queue:
+    - 0
+    - 0
+    optimization_workers_remaining: 0
+  artifact_index:
+    remote: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/results/op003-artifact-index.json
+    local: /private/tmp/h3-video-fp16-sdpa-20261117/artifact-index.json
+    sha256: 07e02f478043032cc51070c259a28db15ecb2a33ca3e26843396c1489fd12e11
+  engineering_review:
+    operator_standard:
+      public_api_and_ownership: executed_passed
+      independent_numeric_reference: executed_failed
+      kernel_modified: false
+    plugin_standard:
+      scoped_dispatch_and_default_off: executed_passed
+      integration_unchanged: executed_passed
+      graph: not_run_rejected_before_promotion
+    pr_readiness: rejected_experiment_only
+- experiment_id: env-001
+  document: env-001.md
+  status: complete
+  direction: environment
+  executor: h3_environment
+  task_path: /root/h3_environment
+  actual_state: gates_verified_private_sources_ready
+  evidence: /private/tmp/minimax-h3-operator-review-20261117/env-001-finish-v4-stdout.json
+  inputs: mx-104/minimaxH3 source inspect and adapted writable layer
+  expected_artifacts: immutable adapted snapshot, new container, mount diff, private
+    source identities, resource map
+  dependencies: user_remote_work_root_confirmed
+  budget_minutes: 25
+  acceptance: image_lineage verified and mount_parity passed with source unchanged
+- experiment_id: op-001
+  document: op-001.md
+  status: complete
+  direction: operator/replace
+  executor: h3_norm_fusion
+  task_path: /root/h3_current_operator_source
+  actual_state: delivered_cpu_wiring_and_26_gpu_samples_passed
+  status_result: numerical_samples_passed_model_validation_pending
+  numerical_samples:
+    qwen_rms: 12
+    video_rms: 3
+    video_layer_norm: 1
+    silu_mul: 9
+    residual_norm_api_only_not_integrated: 1
+  numerical_evidence: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/commands/op001-final-index.json
+  patch_sha256: d342f892a63c23a44eb47e8cb5ae6faee32d3ed666cd9e3ecef7f34de96e3805
+  source_service_unchanged: true
+  device_released: 0
+  cpu_evidence: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/commands/op001-cpu-result.json
+  cpu_sha256: 126593b138c6339f67589b1c4730ce16c8f1681253e2fa700dd397d51532f04e
+  cpu_scope: wiring_only
+  inputs: current H3 contracts and installed FlagGems/FlagGems-vllm APIs
+  expected_artifacts: scoped norm/SwiGLU/residual adapters and independent correctness/dispatch
+    tests
+  dependencies: env-001 gates for remote implementation and device tests
+  budget_minutes: 35
+  acceptance: public APIs, no GEMM change, correct dtype/state/rounding, supported
+    paths and fallback proved
+  followup_dtype_audit:
+    status: complete_main_evidence_reviewed
+    executor: /root/h3_current_operator_source
+    budget_minutes: 10
+    scope: read_only_current_dtype_flow_no_model_or_device_workload
+    evidence: /private/tmp/h3-dtype-audit-20261117/report.md
+    remote_report: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/results/op001-dtype-audit-report.md
+    report_sha256: 262dce7b2c0e46db5a8c58d4cd5e22f4a6cee65826906be6cb53257c44d7ba73
+    text_weight_header:
+      shards: 14
+      tensors: 1058
+      dtype: BF16
+    dtype_flow:
+      text_sdpa: BF16
+      dit_bulk: BF16_with_FP32_boundaries
+      video_vae_sdpa: FP16
+      video_sensitive_paths: FP32
+      audio_vae_decode: FP32
+    conclusion_scope: current_config_checkpoint_headers_and_source_flow_not_live_tensor_probe
+- experiment_id: op-002
+  document: op-002.md
+  status: complete
+  direction: operator/replace
+  executor: h3_dense_ops
+  task_path: /root/h3_fgvllm_feasibility
+  actual_state: final_cpu_19_passed_device_matrix_complete_failed_paths_guarded
+  final_module_sha256: 26dc3ae6de42e9a65b2772c1015069646f5b099accd02f43167a46dfe63c7052
+  final_patch_sha256: 8e4d5a7ab8f147b687830a7a8b4da4615108fc20be92d4db7c3f367b690fa92d
+  device_results:
+    raw_rows: 47
+    passed: 35
+    numerical_failed: 6
+    resource_failed: 1
+    historical_unsupported: 5
+    historical_alias_unsupported_resolved: 4
+    scope: synthetic_local_trials_and_representative_head_dimensions_not_model_acceptance
+  enabled_domain:
+    sdpa: BF16_only_no_mask_symmetric_causal_or_noncausal
+    rope: producer_verified_full_or_partial_prefix
+    embedding: owned_safe_shard_only
+    pointwise: FP32_BF16_tested_public_overloads
+  retained_original_paths:
+  - FP32_SDPA
+  - dense_FP16_unvalidated
+  - conv1d
+  - conv_transpose1d
+  - current_DiT_D128_attention
+  rejection_reasons:
+    FP32_SDPA: exceeded_frozen_numerical_tolerance
+    convolutions: four_cases_exceeded_frozen_numerical_tolerance
+    FGV_D128_attention: shared_memory_required_196608_bytes_exceeds_65536_bytes
+  final_evidence: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/commands/op-002-final-results-summary.json
+  cpu_initial_result: 12_passed_2_failed_sdpa_not_intercepted
+  cpu_repair: scoped_thread_owned_F_sdpa_hook_with_original_restore
+  cpu_repaired_result_reported: 15_passed_superseded_by_final_19_main_raw_reviewed
+  additional_budget_minutes: 15
+  additional_budget_reason: remaining_device_families_and_receipts_after_detached_executor_lifecycle_failure
+  gpu_initial_result: no_family_results_detached_controller_reaped_no_remaining_worker
+  inputs: current H3 attention/RoPE/conv/embedding/pointwise and library contracts
+  expected_artifacts: bounded adapters and independent correctness/dispatch tests;
+    incompatible paths retained with reasons
+  dependencies: env-001 gates for remote implementation and device tests
+  budget_minutes: 40
+  acceptance: current-shape public API attempt, pre-execution guards, no post-launch
+    fallback, no GEMM change
+  followup_shape_audit:
+    status: complete_main_evidence_reviewed
+    executor: /root/h3_fgvllm_feasibility
+    budget_minutes: 15
+    scope: read_only_current_rank_shapes_no_model_or_device_workload
+    evidence: /private/tmp/h3-shape-audit-20261117/shape-audit-report.md
+    report_sha256: 0a9cda58bcfc634df1dc2cbc99ce05736e3e251e2fd7eece3545234c35a20135
+    native_tools:
+    - glob
+    - grep
+    - read
+    native_calls: 19
+    native_terminal: aborted_disposed_exit130_bounded_fallback_completed_read_only
+    actual_request_tokens:
+      text: 20
+      audio: 414
+      video: 18870
+      total: 19304
+    global_dit_heads: 56
+    tp_local_dit_heads: 14
+    post_ulysses_kernel_heads: 7
+  followup_actual_shape_trial:
+    status: complete_resource_failed_main_raw_reviewed
+    executor: /root/h3_environment
+    budget_minutes: 12
+    device: 1
+    maximum_memory_mib: 1024
+    scope: single_public_FGV_attention_actual_rank_shape_no_model_service
+    kernel_qkv_bhsd:
+    - 1
+    - 7
+    - 19304
+    - 128
+    dtype: BF16
+    shape_source: current_service_existing_request_packed_layout_plus_current_Ulysses_source
+    input_values: synthetic_at_runtime_bound_exact_shape_not_captured_QKV
+    actual_public_api_calls: 1
+    shared_memory_required_bytes: 196608
+    shared_memory_limit_bytes: 65536
+    numerical_reference: not_run_resource_rejected
+    performance: not_run
+    result: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/results/op002-actual-rank-attention-v2-result.json
+    result_sha256: 7a8ec0c56a761788787ddef500ae2c091228d1b95b8fb51ad941a7ae78bb20e9
+    controller_sha256: 52bce2ec0ee2c11442174fa579e03d5ad12031af519105b14f1136432e5a4fbb
+    max_torch_reserved_bytes: 144703488
+    source_queue_before_after: idle
+    worker_exit_verified: true
+    preparation_failure: first_version_wrong_preflight_helper_name_calls_zero_preserved
+  followup_upstream_audit:
+    status: complete_main_diff_and_hash_reviewed
+    executor: /root/h3_fgvllm_feasibility
+    budget_minutes: 10
+    scope: local_read_only_github_current_head_compare_no_environment_change
+    official_repository: flagos-ai/FlagGems-vllm
+    upstream_head: af184e5731c814883659f2e855209e14c349383d
+    upstream_head_commit_time_utc: '2026-11-17T09:13:08Z'
+    result: related_varlen_updates_present_dense_failure_path_unchanged_no_fix_identified
+    merged_related_prs:
+    - 1063
+    - 1131
+    attention_py: same_as_installed
+    dense_mha_fwd: unchanged_from_installed_hash_matched_baseline
+    environment_changed: false
+    latest_head_gpu_retest: not_run
+    evidence: /private/tmp/h3-fgv-upstream-audit-20261117/
+  followup_latest_upgrade_retest:
+    status: complete_updated_and_resource_failure_reproduced_main_raw_reviewed
+    executor: /root/h3_environment
+    budget_minutes: 15
+    target_revision: af184e5731c814883659f2e855209e14c349383d
+    container: minimaxH3-gems-20261117
+    device: 1
+    maximum_memory_mib: 1024
+    scope: isolated_FGV_upgrade_no_other_dependencies_single_actual_shape_public_API
+    installed_default_python: /opt/conda/bin/python
+    actual_source: /opt/h3-nongemm/FlagGems-vllm-latest-af184e5
+    source_clean: true
+    package_version: 0.3.0.dev1
+    dependency_distribution_version_diff: {}
+    actual_public_api_calls: 1
+    result: OutOfResources_shared_required_196608_limit_65536
+    result_sha256: ab2f1bf50d504f2db6ed68a153dc5d8947d294f02fd37253529e8b8be627ddf7
+    install_sha256: cba77c6c93d475dfc744d75a2836db687575805cc70b638bc69af33133119608
+    controller_sha256: 339a13411a740d105c4ec27a69334bb40b9ac1027ce830970ad43d399322c8d2
+    source_manifest_unchanged: true
+    plugin_six_files_unchanged: true
+    final_worker_state: exited_target_idle_source_healthy_queue_zero
+    numerical_reference: not_run_resource_failure
+    preparation_failure: setup_py_absent_after_clone_success_recovered_from_checkpoint
+    original_installation_retained: /opt/FlagGems-vllm
+    original_metadata_backup: /opt/h3-nongemm/backups/fgv-before-af184e5
+  followup_issue_preparation:
+    status: complete_published_by_parent_and_readback_verified
+    executor: /root/h3_fgvllm_feasibility
+    budget_minutes: 6
+    scope: local_template_duplicate_search_and_sanitized_draft_only
+    publish_condition: same_error_confirmed_on_newly_installed_latest_revision
+    publish_authorization: user_explicit_current_turn
+    issue_url: https://github.com/flagos-ai/FlagGems-vllm/issues/1288
+    issue_state_at_publish: open
+    issue_created_at_utc: '2026-11-17T10:34:38Z'
+    reviewed_body_sha256: a13e764f4e4cea6f32f23de1710b0593d5f6945dde0f4e388e690272a2c51609
+    readback_body_matches_submitted: true
+- experiment_id: integration-001
+  document: integration-001.md
+  status: complete
+  direction: operator/replace
+  executor: h3_environment
+  task_path: /root/h3_environment
+  actual_state: frozen_candidate_delivered_cpu_import_small_gpu_verified_full_model_not_started
+  additional_budget_minutes: 10
+  additional_budget_scope: final_configs_guarded_launcher_source_protection_and_delivery_only
+  cpu_combination_checks: 9
+  final_dense_cpu_checks: 19
+  real_public_import: passed
+  gemm_function_identity_and_aten_tables: unchanged
+  combined_gpu_reported:
+    status: passed_main_raw_reviewed
+    selected_api_hits: 9
+    reference_checks: 8
+    max_absolute_error: 4.76837158203125e-07
+    scope: norm_fusion_add_silu_owned_fixture_not_model_service
+    evidence: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/commands/integration-combined-small-result.json
+  public_import_evidence: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/results/integration-import-result.json
+  candidate_config:
+    path: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/configs/candidate-nongemm.json
+    sha256: 83c1c30616bec69d497eb2af47367ac90bd626cf1ac22d74240fa6a59780773f
+    selection: experimental_tested_domains_with_pre_execution_fallback
+  consolidated_patch:
+    path: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/patches/integration-final.patch
+    sha256: 1a7cd4db3b08eab28c036c09aff7067290ff079cb94f85096c1fcb266ca40f08
+    native_dry_run: passed
+    main_git_apply_check: passed
+  launcher:
+    path: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/commands/start-integration-v2.py
+    sha256: bf0466af69a20853b23973e4e3ea5450dfe756ae3bca2aeda800e7ab6236c0cb
+    ports:
+    - 18000
+    - 18001
+    minimum_free_mib_per_device: 49152
+    safe_check_only: rejected_insufficient_memory_no_model_started
+    final_check_receipt: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/results/integration-launch-v2-guard-result.json
+    final_check_receipt_sha256: 53b66c85ecc21dcce9842c2aa76f38bdac7332237a32e6d586f1522239442b87
+  delivery_index:
+    path: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/results/integration-delivery-final-index.json
+    sha256: e415cd3362384d95c5cb77f4e6a91092f58f9d3fa806c25cea41d002b4353155
+  final_source_protection:
+    source_running_unpaused: true
+    original_protected_manifest_sha256: e08159fc9b5fa1ae8eb7ac42bf4cf7665fe7a7a8575a067f82b5aa09738b2938
+    original_file_count: 9925
+    original_distribution_count: 293
+    plugin_gemm_file_equal: true
+    optimization_container_processes: idle_sleep_only
+  documentation_checks:
+    project_record_skill_links: passed
+    git_diff_check: passed
+    historical_process_artifact_warning_unrelated: 1
+  model_service: not_started_insufficient_free_memory_with_source_preserved
+  formal_model_quality: not_run
+  graph: not_run_current_eager_config
+  performance: not_run
+  engineering_review:
+    status: pending_full_production_validation
+    operator_standard: docs/operator-development-standard.md
+    plugin_standard: docs/plugin-development-standard-v1.md
+    evidence_types:
+    - static_diff_review
+    - cpu_structural_fixture
+    - real_gpu_operator_samples
+    - real_public_import
+    ownership:
+    - FlagGems_ATen_public_APIs
+    - FlagGems_vllm_existing_fusion_public_APIs
+    - Plugin_scoped_dispatch_adapters
+    pr_readiness: experimental
+    untested_scope:
+    - full_model_generation
+    - media_quality
+    - graph_capture_replay
+    - end_to_end_performance
+    - other_platform_hardware
+    - full_production_shape_matrix
+  work_units:
+  - unit: merge_cpu_import_and_launcher
+    executor: /root/h3_environment
+    device: 2_import_only
+    budget_minutes: 35
+  - unit: combined_small_gpu_numerical
+    executor: /root/h3_current_operator_source
+    device: 0
+    budget_minutes: 12
+    dependencies: frozen_integration_code_cpu_pass_and_enabled_family_sample_results
+    scope: actual_dispatch_and_both_scopes_on_small_owned_fixture_not_model_service
+    acceptance: independent_reference_numerical_and_no_double_interception_or_gemm_replacement
+  inputs: env-001 and op-001/op-002 frozen deliverables
+  expected_artifacts: integrated private plugin, candidate configuration, coverage
+    matrix, source/GEMM invariance and smoke receipts
+  dependencies: branch correctness and resource isolation
+  budget_minutes: 35
+  acceptance: per-family accurate pass/fail/unsupported status; integrated service
+    test only on safe resources
+metrics:
+- scenario_id: native_T20_544x960_F124_S29_C1_eager
+  role: fullsafe_parent
+  metric: median_client_e2e
+  value: 70.134034508
+  unit: s
+  scope: diagnostic_steady_incomplete_CV6.0789_percent
+- scenario_id: native_T20_544x960_F124_S29_C1_eager
+  role: C2_fullcoverage
+  metric: median_client_e2e
+  value: 68.949636173
+  unit: s
+  scope: fixed_native_three_all_retained_no_precise_parent_gain
+- scenario_id: native_T20_544x960_F124_S29_C1_eager
+  role: original_M_reference
+  metric: median_client_e2e
+  value: 53.056904029
+  unit: s
+  scope: separate_reference_not_optimization_parent
+- scenario_id: native_T20_544x960_F124_S29_C1_eager
+  role: C2_fullcoverage
+  metric: sample_CV
+  value: 2.00862268
+  unit: '%'
+  scope: three_measured_pass_threshold5
+- scenario_id: native_T20_544x960_F124_S29_C1_eager
+  role: fullsafe_parent
+  metric: sample_CV
+  value: 6.078901545
+  unit: '%'
+  scope: three_measured_failed_threshold5
+planning_review:
+  review_id: opt004_user_scope_correction
+  status: cycle_complete_coverage_target_matched_overall_speed_goal_open
+  baseline_parent: integration002_full_Gems_FGV_safe
+  coverage_constraint: all_previously_enabled_valid_Gems_FGV_domains_preserved_or_equivalently_fused_no_native_disable_for_speed
+  cycle_initial_budget_minutes: 100
+  selected:
+  - fw-002_fullsafe_scope_lifetime
+  - op-007_fullsafe_strided_SiLU
+  - op-008_fullsafe_norm_rope_fusion
+  other_hosts_authorized: false
+  resource_owner: retained_C2_service_no_GPU_release
+  next_review_trigger: new_optimization_cycle_with_measured_denoise_or_video_cost_hypothesis
+  cycle_tracking_start_utc: '2026-11-18T02:11:25Z'
+  cycle_initial_review_deadline_utc: '2026-11-18T03:51:25Z'
+  remote_run_id: opt004-20261118T021550Z-7cf66a
+  actual_parallel_scope: CPU_preparation_complete_or_running_two_independent_GPU_numerical_GO_complete_call_timing_coordinated_serial
+  environment_native_session: 5992fff3_reported_prefix
+  resource_allocation:
+    owner: h3_environment
+    op007_preferred_GPU: 0
+    op008_preferred_GPU: 1
+    same_host_alternatives:
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    GPU_status: pending_exact_opt003_Cfinal_stop_and_fresh_idle_gate
+  environment_stop_native_session: 3433eeed_reported_prefix
+  local_timing_gate:
+    sample_CV_percent_max: 5
+    ABBA_parent_pre_post_drift_percent_max: 5
+    provider_parent_is: fullsafe_Gems_FGV_not_Torch_native
+    candidate_median_must_be_lower: true
+    unfrozen_old_raw: diagnostic_only_preserved_single_same_protocol_confirmation_no_numerical_rerun
+  FW_incremental_minutes: 10
+  FW_incremental_scope: actual_API_coverage_final_diff_compatible_merge_service_contract_no_new_direction_no_cycle_reset
+  baseline_probe:
+    contract_sha256: 98162ba42ceb649cc25e963b46a530a6998b4d65af78563e0668d9366e867662
+    ready_native_session: 859849a0_reported_prefix
+    rounds:
+      warmup: 1
+      diagnostic: 1
+      steady_measured: 0
+    probe_max_seconds_including_load: 900
+    stop_before_next_request_free_GPU_mib: 16384
+    stop_before_next_request_host_avail_kib: 134217728
+    exact_speedup_allowed: false
+    start_window_utc: '2026-11-18T02:55:16.742Z'
+    end_window_utc: '2026-11-18T03:10:16.742Z'
+  execution_window_extension_minutes: 25
+  execution_window_end_utc: '2026-11-18T04:31:25Z'
+  extension_scope: initialization_incident_rootcause_minimal_private_Plugin_fix_same_T5_regression_and_original_C2_M12_plus_finalization_no_gate_relaxation_no_old_sample_reclassification
+  second_extension_minutes: 15
+  second_extension_scope: independent_fullsafe_parent_steady_confirmation_then_C2_finalization_no_new_math_or_reclassification
+  stage_executor_deliveries: env004_fw002_op007_op008_source_review_complete_rejected_generic_and_failed_first_C_preserved
+accuracy_diagnosis:
+  skill: inference-accuracy-diagnosis
+  issue_id: H3-OPT004-CPU-EMBED-001
+  trigger: required_T5_minimal_regression_failed
+  classification: confirmed_import_initialization_device_contract
+  gate_blocking: false
+  performance_may_resume: true
+  failing_task: C6EG-IF8U-4SMI-DUM4-MD3P
+  error: 'RuntimeError: No backend type associated with device type cpu'
+  observed_window_shanghai: 2026-11-18 11:14:23.774 to11:14:28.583
+  source_manifest_prefix: 607b90cb
+  config_sha256: 39bdde3aabddcaa7b73f00101dcda9c13930c84eaf1417b13827dac97237a090
+  known_good: fullsafe_B_T20_passed_but_T5_not_tested_same_parent; prior_opt003_T5_passed_different_coverage_not_causal_reference
+  first_failing_boundary: qwen3vl_embedding_original_apply_to_dist_all_reduce_output_CPU_before_DiT
+  root_cause_confidence: confirmed_import_initialization_fault_by_baseline_candidate_and_fixed_fresh_metadata
+  candidate_hypotheses:
+  - early_register_ops_import_of_minimax_networks_before_device_environment_initialization_poisoned_device_defaults
+  - inherited_fullsafe_T5_owned_embedding_fallback_or_actual_text_weight_placement
+  evidence: /private/tmp/h3-opt004/integration/short-regression-failure-trace.json
+  post_failure_state: same_owned8ranks_health_true_queue0_no_new_requests_or_restarts
+  next_action: preserve_failed_instance_and_fix_with_original_scope_success
+  source_manifest_sha256: 607b90cbee5b0863e91c4142d43643481eb6da4c9e3bf159d13a44ec6c2090bd
+  failed_contract_sha256: 8992f1728de60d33b9e6022cec0ae3604634d058fb89b9be7803a4103f57f4b7
+  failed_freeze_sha256: 2032cc71401c1cf9b6485a93227b02a2fc7d3b22ff6399d84a4f6f7abea6b631
+  failed_plan_sha256: 33535613ea95143948ca4969a2d61f6eb8705a6a8fdf751a13d3a5f104c2d767
+  diagnosis_executor: /root/h3_fgvllm_feasibility
+  initial_diagnosis_budget_minutes: 8
+  static_supported_chain: new_module_triton_ops_imports_common.ops.rope_parent_common.ops_imports_embedding_mm_early_byvalue_AI_DEVICE_None_may_remain_None_after_global_init
+  counterevidence: minimax_h3_package_init_only_docstring_not_the_import_edge
+  failed_service_stopped_exactly: true
+  mechanism: platform_plugin_register_reentrancy_during_init_ai_device_early_triton_ops_imports_common_ops_EmbeddingWeight_and_WeightModule_AI_DEVICE_byvalue_None_then_to_None_leaves_CPU
+  not_cause: not_normrope_or_SiLU_kernel_math_not_minimax_package_docstring_not_device_default_parameter
+  reproducer: /private/tmp/h3-opt004/cpu-embed-audit/probe-results.json
+  fix: new_private_integration_initfix_move_only_triton_ops_type_import_from_top_level_into_eligible
+  fixed_module_sha256: f20980401715da44e0af4524baf1f1a4f665d68df1a7e6f721b9e6d8fcfe398c
+  fixed_metadata: /private/tmp/h3-opt004/cpu-embed-audit/fixed-result.json
+  fixed_metadata_status: pass_both_to_cuda_globals_cuda_auto_registry_21policy_kernel_and_GEMM_unchanged
+  model_resolution: same_T5_new_C2_success_97.242260276s_media_sanity_passed_formal_quality_not_run
+opt004_comparison:
+  contract_sha256: 45c086766ffef160daa627a6c35e68ab6171a26420554baa9da2c27896e86b22
+  candidate_source_manifest_sha256: 46cc5ff49110011cfa6ce235677a2ee83b76ba776312e00fa333499a7708d730
+  candidate_measured_s:
+  - 68.949636173
+  - 66.936561293
+  - 69.567113247
+  candidate_median_s: 68.949636173
+  candidate_sample_cv_percent: 2.00862
+  reference_measured_s:
+  - 53.016631199
+  - 53.18277323
+  - 53.056904029
+  reference_median_s: 53.056904029
+  candidate_all_six_media_passed: true
+  reference_all_six_media_passed: true
+  all_measured_retained: true
+  parent_speedup: not_established_parent_CV_gate_failed_no_percent_claim
+  formal: false
+  independent_review: all18_cohort_requests_and_separate_final_instance_smoke_bound_source_mount_protection_patch_reproduction_passed_parent_steady_failed
+  coverage: all21_old_policy_values_equal_actual_packed_and_fusion_cache_evidence_not_API_counts
+  parent_confirmation_measured_s:
+  - 70.134034508
+  - 76.500231535
+  - 68.175034947
+  parent_confirmation_median_s: 70.134034508
+  parent_confirmation_sample_cv_percent: 6.078901545

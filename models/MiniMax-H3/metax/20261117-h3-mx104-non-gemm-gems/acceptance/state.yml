@@ -1,0 +1,47 @@
+schema_version: 4
+identity:
+  case_id: 20261117-h3-mx104-non-gemm-gems
+  model: MiniMax-H3
+  platform: metax
+  host: mx-104
+  baseline_id: h3-adapted-anchor-001
+  topology: DiT-TP4-SP2;text-TP8;devices0-7
+stage: acceptance
+current:
+  status: opt004_fullcoverage_experimental_C2_final_healthy_no_formal_or_E2E_goal_acceptance
+  candidate: integration004_FWcache_packedSiLU_NormRoPE_fullcoverage_initfix
+  next_action: goal_open_formal_quality_and_reliable_E2E_gain_not_established
+  scope: non_gemm_operator_integration_attempt
+  formal_model_quality: not_run
+  formal_performance: not_run
+  source_service: user_authorized_exact_service_stop_container_preserved
+  model_generation: C2_M_parent_each_six_bound_media_passed_plus_new_final_nonmeasured_smoke_passed
+  retained_production_candidate: null
+  default_plugin_installation: /opt/h3-nongemm/integration-safe
+  active_config: /opt/h3-nongemm/opt004-20261118T021550Z-7cf66a/candidate-fullsafe-optimized.json
+  runtime_role: candidate-final
+  runtime_import_root: /opt/h3-nongemm/opt004-20261118T021550Z-7cf66a/integration-initfix
+  runtime_ports:
+  - 18000
+  - 18001
+  candidate_promoted: false
+  diagnostic_performance: C2_CV2.0086_pass_parent_CV6.0789_fail_no_precise_parent_speedup_M_faster
+  local_install_and_combination: passed_with_failed_domains_excluded
+  evidence_root: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems
+  retained_experimental_candidate: integration004_FWcache_packedSiLU_NormRoPE_fullcoverage_initfix
+  user_goal_match: opt004_correct_full_Gems_FGV_parent_and_coverage_preserved_opt003_scope_mismatch_historical
+  user_goal_satisfied: false
+  optimization_parent_id: h3-fullsafe-integration002-29278
+  case_anchor_identity_boundary: historical_h3_adapted_anchor_is_source_lineage_not_opt004_optimization_parent
+  source_manifest_sha256: 46cc5ff49110011cfa6ce235677a2ee83b76ba776312e00fa333499a7708d730
+  config_sha256: 39bdde3aabddcaa7b73f00101dcda9c13930c84eaf1417b13827dac97237a090
+  final_readback_sha256: 450f7669317c2390568f8c4918e3c8332ed15470448ca8a4602ea8b5f4c63eef
+  final_instance_and_smoke_independent_review: passed
+  image_lineage: verified
+  mount_parity: passed
+  source_and_original_libraries: unchanged
+  experimental_retention_reason: matches_required_fullcoverage_with_local_numerical_and_current_model_sanity_CV_pass_not_proven_E2E_gain
+  delivery_index: /public-flash/jinghao/minimaxH3/20261117-h3-mx104-non-gemm-gems/results/opt004-20261118T021550Z-7cf66a/integration/delivery-index.json
+  delivery_index_sha256: 60d83eeec143e788266379e150e0e136077efb122a71c98886ffa465dc75f4ad
+experiments: []
+metrics: []
