@@ -1,18 +1,26 @@
 # 评测入口与验收证据
 
+[项目首页](../README.md) · [文档总导航](../docs/README.md) · [技能索引](../skills/README.md)
+
 正式流程和例外边界由 [SOP](../docs/performance-optimization-sop.md) 管理。配置字段、可比性和记录格式见 [实验契约](../docs/experiment-contract.md)。本页维护实际命令，不重复定义验收政策。
 
-本目录说明中的“执行者”和 Skill 执行步骤，按 [AGENTS.md 第 5.5 节](../AGENTS.md#55-主-agent-协调与-dsh-headless-执行)及 [Skills 项目契约](../docs/skills-project-contract.md#skill-方法与执行归属)分配：具体取证、配置准备、回归、评测、profiling 和统计必须委派给执行子 Agent；主 Agent 负责契约、协调、证据复核和验收，直接操作仅限明确例外。命令示例不扩大执行权限；人工产物仍按同一原生入口验证和复用，身份、安全与验收要求不变。
+当前 Agent 按 [AGENTS.md 第 5.5 节](../AGENTS.md#55-单-agent-执行与恢复)及 [Skills 项目契约](../docs/skills-project-contract.md#skill-方法与执行边界)编写评测配置、取证和定位故障。授权、输入和前置门禁确认后，使用现成评测、profiling 与原生校验工具核验结果。人工产物经相同入口验证后复用。
 
-端到端优化任务通过 [推理精度评测技能](../skills/inference-accuracy-evaluation/SKILL.md) 选择 baseline sanity、最小回归、正式 gate 或 gate check 模式；该 Skill 调用本页工具和命令，本页仍是实际执行接口的唯一维护位置。
+端到端优化任务通过 [推理精度评测技能](../skills/inference-accuracy-evaluation/SKILL.md) 编排服务正确性和精度。模型精度评测统一走 FlagEval API，提交前由用户确认 `base_model_name`、`gen_kwargs` 和数据集范围，使用 `user_id=2714`。[提交、跟踪和结果回收](accuracy/README.md#flageval-api-评测)
 
-当 Skill 实际启动 baseline sanity、最小回归或正式精度进程时，进度监控绑定当前 Agent 任务，默认每 30 分钟通知一次可验证进展，并在完成、失败、取消或提前停止后停用；该监控在长评测需要后台跟进且调度可用时自动启用，无需逐次审批；调度不可用不阻断评测。Codex 环境使用任务 heartbeat/automation，dsh 环境自动创建绑定当前任务的进度定时任务或使用后台 job，同一评测不得重复创建监控。`gate-check` 只核验证据，不创建监控；监控标识、实际频率和清理证据写入实验记录，接口映射见 [执行说明](../docs/agent-execution.md#执行环境适配codex-与-dsh)。
+短评测使用前台进度。长评测按[执行说明](../docs/agent-execution.md#按事件观察)复用一个观察者，优先使用原生事件或现有工具，按用户约定的节奏更新，终态关闭专用监控。记录实际观察入口及清理结果。`gate-check` 只核验证据。
 
 精度评测出现失败、回退或输出异常时，使用 [推理精度问题定位技能](../skills/inference-accuracy-diagnosis/SKILL.md) 冻结失败证据、区分测量/身份问题与真实模型回退，并组织最小复现、改动二分和原范围复测。本页工具提供评测证据，不自动给出代码根因。
 
 无 profiler 性能测量通过 [推理性能评测技能](../skills/inference-performance-evaluation/SKILL.md) 选择 baseline、targeted、checkpoint 或 formal 模式；trace 采集与热点归因通过 [推理 Profiling 技能](../skills/inference-profiling/SKILL.md) 选择 capture、analyze 或 reprofile 模式。二者复用 `evaluation/performance/` 的维护版工具，不复制实现，也不把 profile 数据当作正式性能结果。
 
 ## 正式精度
+
+按 [FlagEval 正式验收](accuracy/README.md#flageval-正式验收) 冻结用户确认的完整范围，提交任务并回收平台回执、数据集样本覆盖和前后服务身份。使用 `acceptance.py issue` 签发正式 gate，再用 `acceptance.py check` 核验当前服务。证据齐全且所有数据集分数达到各自预冻结阈值时通过。
+
+### 既有原生流程与回执
+
+以下命令说明历史原生证据的来源和复核方式。新评测的提交入口使用 `flageval-api`。
 
 在目标机器上的 `harbor.baai.ac.cn/flageval/flageval-llmeval:v1` 评测容器内，部署本项目 `test/Accuracy_test/` 与 `evaluation/accuracy/`，保留相对目录。模型仍运行在独立优化容器中。准备以下外部文件：
 

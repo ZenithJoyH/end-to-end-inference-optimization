@@ -42,7 +42,7 @@ Preserve the failing artifacts and do not overwrite them with retries. Use the c
 4. Repeat enough to separate deterministic divergence from stochastic variance. Do not use temperature or seed changes to make a failing sample disappear.
 5. Do not specialize code to GPQA item IDs, answer strings, prompt text, or evaluation-only paths. Failing benchmark samples are localization evidence, not optimization targets.
 
-When a rerun uses `$inference-accuracy-evaluation`, reuse its case-specific progress monitor (Codex heartbeat or dsh scheduled update/background job). Do not create a duplicate monitor; keep the default 30-minute notifications where requested or needed for the long run and scheduling is available, plus terminal cleanup behavior.
+When a rerun uses `$inference-accuracy-evaluation`, reuse its case-specific observer and follow the [project observation rules](../../docs/agent-execution.md#按事件观察). Honor the agreed cadence and close any dedicated monitor when the run ends.
 
 ## Bisect by risk and execution boundary
 
@@ -66,7 +66,7 @@ Do not attribute the issue to the first change whose removal makes it disappear.
 
 - Invoke `$key-operator-opt` only after the divergence has been isolated to a concrete operator, dispatch, layout, or adjacent fusion path.
 - Invoke `$inference-profiling` only when execution-path or rank/graph-hit evidence is missing; profiler timing is not accuracy evidence.
-- Use `$inference-accuracy-evaluation` `minimal-regression` to validate each candidate fix, and `formal-gate` when the original failure was formal GPQA or when policy requires a new gate.
+- Use `$inference-accuracy-evaluation` `minimal-regression` to validate each candidate fix. Rerun a failed scored scope through `flageval-api` after confirming the submission inputs with the user. Use `formal-gate` when the case also requires a native gate status.
 - Pause `$inference-performance-evaluation` only when the frozen score threshold, required minimal regression, or evidence-validity scope is failing. An output-health-only investigation is non-gating and may run alongside continued performance work.
 - After resolution changes the remaining optimization priorities, include the incident in the next `$inference-optimization-planning` review.
 
@@ -81,11 +81,11 @@ A root cause is `confirmed` only when all applicable evidence exists:
 - the fix passes the reproducer, affected boundary/fallback matrix, graph capture/replay and concurrency/rank coverage as applicable;
 - the original accuracy scope is rerun successfully with the exact fixed service identity.
 
-Otherwise use `suspected`, `not-reproduced`, or `measurement-invalid`. A formal GPQA failure is resolved only by a new valid `formal-gate` for the fixed candidate; a small reproducer pass alone is insufficient.
+Otherwise use `suspected`, `not-reproduced`, or `measurement-invalid`. Resolve a formal score failure with a valid FlagEval rerun on the original scope for the fixed candidate, and report the native gate status separately.
 
 ## Record the incident
 
-Update `models/<model>/<platform>/optimize/state.yml` with the stable issue ID, trigger, classification, failing evidence, last known-good and candidate identities, minimized reproducer, bisection result, root-cause confidence, fix/rollback, revalidation, remaining gaps, remote artifact links, and any superseded-decision summary. Update the correctness/problem section and final decision in every affected `optimize/<experiment-id>.md`, then synchronize the multi-round summary in `optimize/README.md`. Do not create an `optimize/history/` or per-incident directory.
+Resolve the actual active case from its record and the [model artifact contract](../../docs/model-artifact-contract.md): new cases use `models/<model>/<platform>/<case-id>/`, while legacy active layouts remain readable without migration. Update that case's `optimize/state.yml` with the stable issue ID, trigger, classification, failing evidence, last known-good and candidate identities, minimized reproducer, bisection result, root-cause confidence, fix/rollback, revalidation, remaining gaps, remote artifact links, and any superseded-decision summary. Update the correctness/problem section and final decision in every affected `optimize/<experiment-id>.md`, then synchronize the multi-round summary in `optimize/README.md`. Do not create an `optimize/history/` or per-incident directory.
 
 Raw samples, configs, scripts, logs, bisection outputs, and service manifests remain in the external case directory. Only a final accuracy pass/gate status updates `acceptance/state.yml` and `acceptance/README.md`.
 

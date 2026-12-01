@@ -1,6 +1,6 @@
 # 精度工具
 
-实际评测由 [推理精度评测技能](../../skills/inference-accuracy-evaluation/SKILL.md) 编排。启动 baseline sanity、最小回归或正式评测进程时，进度监控绑定当前 Agent 任务，默认每 30 分钟通知一次可验证进展，并在终态后停用；该监控在长评测需要后台跟进且调度可用时自动启用，无需逐次审批，Codex 环境使用任务 heartbeat/automation，dsh 环境自动创建绑定当前任务的进度定时任务或使用后台 job。本目录工具不自行创建或管理计划任务，环境差异见 [执行说明](../../docs/agent-execution.md#执行环境适配codex-与-dsh)。
+实际评测由 [推理精度评测技能](../../skills/inference-accuracy-evaluation/SKILL.md)编排。短评测使用前台进度，长评测按[项目观察规则](../../docs/agent-execution.md#按事件观察)复用一个观察者，按用户约定和可核验的状态变化更新，终态关闭专用监控。
 
 当分数低于阈值时，由 [推理精度问题定位技能](../../skills/inference-accuracy-diagnosis/SKILL.md) 消费冻结产物进行定位。输出异常可作为运行问题单独诊断，但不否决已达阈值的精度结论。
 
@@ -8,22 +8,139 @@
 
 | 工具 | 职责 |
 |---|---|
-| `formal_accuracy.py` | 采集实际 task/数据来源、预检身份并调用原始正式 runner；冻结运行输入及结果证据 |
+| `formal_accuracy.py` | 原生评测产物的来源与复核入口 |
+| `flageval_api.py` | 提交 FlagEval 平台评测、跟踪进度并回收平台结果 |
 | `sample_validation.py` | 唯一 ID、完整集合与可选输出健康观察 |
 | `verify_accuracy.py` | 纯分数 `score >= threshold` 比较；不代表服务身份已绑定 |
-| `acceptance.py` | 按单一阈值条件签发 gate，并绑定服务/契约/结果证据 |
+| `acceptance.py` | 按冻结阈值签发 gate，并核验服务、契约与结果证据 |
 | `llmrun.py` | 维护版辅助 runner，复用严格样本检查；非默认正式模型评测实现 |
 | `llmrun_parallel.py` | 显式指定多服务/分片时使用；不自动签发单服务正式 gate |
 | `score_progress.py` | 阶段计分，仅用于排障 |
 
 原始正式 runner 与导入 SHA 位于 [test/Accuracy_test](../../test/Accuracy_test/README.md)。维护版与原始副本不要求字节一致，正式 wrapper 记录它实际调用的原始 SHA。
 
-正式契约只冻结 `metric` 和数值型 `threshold`。候选分数大于或等于阈值即通过，等于阈值不视为失败；不能在看到候选分数后改变指标或阈值。
-配置中的 `allow_timeouts` 仅为兼容原 runner 保留，取值 `true` 或 `false` 都不影响正式 gate；本项目示例使用 `true` 以避免原始执行层提前拦截超时样本。
+既有原生精度契约为一个 `metric` 冻结数值型 `threshold`。FlagEval 契约按数据集冻结阈值与样本数。两种方式都在评测前冻结，等于阈值时通过。
+配置中的 `allow_timeouts` 仅为兼容原 runner 保留，取值 `true` 或 `false` 都不影响正式 gate；本项目示例使用 `true` 以避免原始执行层提前拦截超时样本。无论该字段取值如何，正式 gate 都要求 timeout=0：任何 timeout、无响应或 HTTP/传输错误样本都会把 run 判为 `incomplete`，拒绝签发 gate，而不是按幸存样本的分数通过。
 
-服务端精度评测必须开启 prefix cache，具体配置与切换流程见下节。评测器响应缓存与服务端 KV prefix cache 是两类缓存：每次正式启动采用独立 UUID 响应缓存；同一运行内普通失败重试保留原 runner 行为，不跨候选复用响应。Ctrl+C 取消会清理本次评测及计分子进程并向上传播，不自动重试或发布完成记录；并行入口同时取消当前分片，停止重试及合并。正式 wrapper 使用维护侧进程执行函数，原始 runner 文件及 SHA 不变。输出健康信息可保留为诊断观察，但不参与精度 gate 判定。
+服务端精度评测必须开启 prefix cache，具体配置与切换流程见下节。历史原生 runner 每次启动采用独立 UUID 响应缓存。Ctrl+C 取消会清理该次评测及计分子进程并向上传播，并行入口同时取消当前分片。FlagEval API 的响应缓存复用规则见下节。
 
-### 用户明确选择已有 GPQA 参考请求协议
+既有原生 gate 先重建分母再比较分数：samples 必须覆盖冻结的完整唯一 sample 集合，逐题要求非空回答、无 timeout 标记（含 `<TIMEOUT>`）、无 HTTP/传输错误、`finish_reason` 为 `stop`/`eos` 或未记录、无显式截断/乱码。任一项不满足即判 `incomplete`，不签发 gate；`acceptance.py issue` 会写 `kind=accuracy_gate_incomplete`、`passed=false` 的拒绝回执并以退出码 2 结束。原生 samples 暴露逐样本 metric（如 `exact_match`）时，还会用其重建分母与总和：分母必须等于冻结的 `expected_samples`，重建分数必须与 results JSON 的 metric 一致，否则拒绝。这样 lm-eval 把 timeout 排除出分母得到的 57/59 不会被误当成 198 分母下的通过分数。独立输出健康观察（health observation）仍只作诊断，不改变分数比较；完整性判定直接来自原生 samples 与 results 的 `n-samples.timeout`。
+
+## FlagEval API 评测
+
+模型精度评测统一选择精度 Skill 的 `flageval-api` 模式。提交前请用户确认每个任务的准确 `base_model_name`、`gen_kwargs` 和数据集范围，包括全量或显式样本子集。把确认的数据集 ID 写入 `datasets`，评测子集时按实际范围填写 `doc_ids`。运行端需要 Python 3 及到 FlagEval API 的网络访问，所选 `region` 的评测集群还需要能访问模型服务的 `eval_url`。按精度 Skill 冻结服务身份和其余输入。API 地址由 `FLAGEVAL_BASE_URL` 或子命令前的 `--base-url` 提供。
+
+将以下示例保存为用户授权的产物目录中的请求 JSON，按确认的配置替换示例值。`eval_infos` 可包含多项。`eval_model` 是评测任务名和缓存复用标识，`model` 是服务实际暴露的模型名。显式 `datasets` 优先于 `mode` 绑定的数据集。`gen_kwargs` 是逗号分隔的参数字符串，用户确认使用平台默认时显式填写空字符串 `""`。`user_id` 由 runner 固定为整数 `2714`，允许省略。模型服务需要鉴权时，在相应条目填写 `"api_key_env": "MODEL_API_KEY"`，通过运行环境提供值。
+
+```json
+{
+  "domain": "NLP",
+  "region": "bj",
+  "mode": "Day0_LLM",
+  "user_id": 2714,
+  "datasets": ["lm_eval-gpqa_diamond_generative_cot"],
+  "eval_infos": [
+    {
+      "eval_model": "example-candidate-unique-run-id",
+      "model": "ExampleModel",
+      "base_model_name": "ExampleModel",
+      "eval_url": "https://model.example.com/v1/chat/completions",
+      "tokenizer": "example-org/ExampleModel",
+      "is_day0": true,
+      "num_concurrent": 1,
+      "gen_kwargs": "temperature=0,max_gen_toks=1024",
+      "cached_only": false
+    }
+  ]
+}
+```
+
+```bash
+export FLAGEVAL_BASE_URL='https://flageval.example.com'
+run_dir='/external/case/flageval-run'
+
+python3 evaluation/accuracy/flageval_api.py submit \
+  --config /external/case/flageval-request.json --run-dir "$run_dir"
+python3 evaluation/accuracy/flageval_api.py progress --run-dir "$run_dir"
+python3 evaluation/accuracy/flageval_api.py wait \
+  --run-dir "$run_dir" --interval 30 --timeout 3600
+python3 evaluation/accuracy/flageval_api.py collect --run-dir "$run_dir"
+```
+
+| 命令 | 接口和产物 |
+|---|---|
+| `submit` | `POST /evaluation`，在 `flageval-run.json` 保存脱敏请求、提交状态，以及成功任务的 `request_id`、`batch_id`、`eval_model` 和 `rank`。同一运行目录只提交一次。 |
+| `progress` / `wait` | `POST /evaluation_progress`，保存各任务最新的 `progress-<request_id>.json`。`progress` 查询一次。`wait` 按间隔跟踪至终态，暂时的网络或服务错误在同一预算内重试，到达本地超时以退出码 `124` 结束。 |
+| `collect` | 对成功结束的任务调用 `POST /evaldiffs`，在 `evaldiffs-<request_id>.json` 保存平台结果，摘要保留数据集分数和样本、缓存计数。结果缺项时保留已返回的分数，并将该响应写入 `evaldiffs-<request_id>.incomplete.json`。稍后可再次 `collect`。 |
+
+各后续命令可用 `--request-id <UUID>` 选取收据中的单项。部分提交成功时，用同一目录继续跟踪已受理的任务。`wait` 到时退出或被打断后可原地续查。若提交响应丢失，先从平台核对任务是否已创建。已知外部任务的 `request_id` 和 `domain` 时，可在独立产物目录用 `progress`、`wait` 或 `collect` 加 `--request-id <UUID> --domain NLP`（或 `MM`）恢复跟踪。
+
+需要独立实跑时，每次使用唯一 `eval_model`，并在结果中核对 `cachedCount`、`totalCount` 和实际数据集范围。报告沿用接口返回的分数尺度和状态，完整 JSON、日志链接和样本链接留在授权产物目录。案例记录提交和结果路径、SHA、任务 ID、分数和缓存覆盖。平台的 `all_within_threshold` 反映其内部口径。
+
+接口字段与集群定义见 [Auto_Evaluation 接口文档](https://jwolpxeehx.feishu.cn/wiki/P3dPwwlzIidK1ekez1KcQhHtnrc)。
+
+## FlagEval 正式验收
+
+正式范围使用一个已核验服务和一个或多个完整注册数据集。提交前确认 `base_model_name`、`gen_kwargs` 和数据集范围，按实验契约冻结每个数据集的 API ID、结果中的准确名称、独立确认的完整样本数、平台分数尺度与阈值。下例仅展示格式，名称、样本范围和阈值按实际任务填写。
+
+```json
+{
+  "schema_version": 1,
+  "kind": "flageval_accuracy_contract",
+  "api_base_url": "https://flageval.example.com",
+  "domain": "NLP",
+  "region": "bj",
+  "base_model_name": "ExampleModel",
+  "gen_kwargs": "temperature=0,max_gen_toks=1024",
+  "tokenizer": "example-org/ExampleModel",
+  "metric": "accuracy",
+  "datasets": [
+    {
+      "id": "lm_eval-gpqa_diamond_generative_cot",
+      "result_name": "GPQA Diamond",
+      "expected_samples": 198,
+      "score_scale": "percent",
+      "threshold": 85.0
+    }
+  ]
+}
+```
+
+使用本页请求示例，确保 `eval_infos` 只有一个服务，`eval_url` 等于现场核验的 `/v1/chat/completions` 地址，`cached_only` 显式为 `false`。`datasets` 明确列出范围。正式任务由 runner 为 `eval_model` 添加唯一后缀。生成和保留两份独立的 service manifest 与进程观测，分别在实际提交前和任务结束后取证。用 `scripts/runtime_evidence.py identity` 观察同一服务 PID，并把观测原件及 SHA 填进 manifest 的 `runtime_evidence_files`，将该观测 SHA 填入 `runtime_evidence_sha256`。同时核实平台访问的地址、实际监听和后端路由确实对应已核验服务。[进程取证命令](../../docs/control-observation.md)
+
+契约和提交配置使用同一个显式 `tokenizer`。如果平台使用的标识与服务的 `tokenizer_path` 不同，在两份 manifest 的 `flageval_tokenizer` 中记录已核验的平台标识，并保留实际 tokenizer 路径和 SHA。
+
+```bash
+export FLAGEVAL_BASE_URL='https://flageval.example.com'
+
+python3 evaluation/accuracy/flageval_api.py submit \
+  --config /external/case/flageval-request.json \
+  --formal-contract /external/case/flageval-contract.json \
+  --service-manifest /external/case/service-before.json \
+  --run-dir /external/case/flageval-run
+
+python3 evaluation/accuracy/flageval_api.py wait --run-dir /external/case/flageval-run
+
+python3 evaluation/accuracy/flageval_api.py collect \
+  --service-manifest /external/case/service-after.json \
+  --run-dir /external/case/flageval-run
+
+python3 evaluation/accuracy/acceptance.py issue \
+  --run-record /external/case/flageval-run/flageval-formal-run.json \
+  --output /external/case/accuracy-gate.json
+
+python3 evaluation/accuracy/acceptance.py check \
+  --gate /external/case/accuracy-gate.json \
+  --service-manifest /external/case/service-after.json
+```
+
+runner 将实际提交范围、平台回执、同一 `request_id` 的进度和结果以及前后服务证据以 SHA 关联到 `flageval-formal-run.json`。正式完整性要求任务终态成功、每个冻结数据集都有唯一的成功结果，且平台 `totalCount` 与该集预期样本数一致。`cachedCount` 按平台回执保留并校验范围。覆盖口径是平台报告的完整数据集计数。正式评分以每集 `accuracy >= threshold` 且使用相同分数尺度为准，等于阈值通过。平台 `all_within_threshold` 单独记录。
+
+证据不全时记为 `incomplete`，完整证据下任一数据集分数低于阈值时记为 `failed`。正式 gate 保留每个数据集的原始分数、阈值和计数。兼容既有读取方的单值来自达标余量最小的数据集。每次消费会重新核验 SHA 和当前服务绑定。原始 FlagEval gate 可用于同配置重启 `rebind`，也可按下节 `performance-bind` 绑定到关闭 prefix cache 的性能实例。
+
+## 用户明确选择已有 GPQA 参考请求协议
+
+下述协议用于识别和复核既有原生评测产物。新评测使用 FlagEval API。
 
 默认任务仍是 `gpqa_diamond_generative_cot`。用户明确要求沿用一套已有的完整 GPQA 参考协议时，
 配置、契约和 provenance 可以携带相同的 `reference_protocol`：`task`、用户原话 `authorization`，
@@ -75,7 +192,7 @@ python3 evaluation/accuracy/acceptance.py performance-bind \
   --output /external/performance-bound-gate.json
 ```
 
-该流程直接引用完整证据仍有效的原始 schema3 gate，原精度服务须开启缓存，新性能实例须关闭。
+该流程直接引用完整证据仍有效的原始 FlagEval（schema 8）或原生（schema 3）gate，原精度服务须开启缓存，新性能实例须关闭。
 相较下节严格重启绑定，仅额外允许四处差异：`launch_config.enable_prefix_caching`、
 `launch_args` 中对应开关、`performance_context.prefix_cache_state`、`cache_preparation`。
 其他启动参数、代码、权重、tokenizer、Host/容器/endpoint、设备、runtime、调参DB指纹必须相同。
@@ -122,7 +239,7 @@ python3 evaluation/accuracy/acceptance.py rebind \
   --output /external/rebound-accuracy-gate.json
 ```
 
-原 gate 必须为真实评测生成的 schema 3，仍须通过完整证据复验，禁止链式 rebind。
+原 gate 必须为真实评测生成的 schema 8 或 schema 3，并通过完整证据复验。重绑直接引用原评测 gate。
 新旧 manifest 仅允许 `service_instance_id` 和 `runtime_evidence_sha256` 变化；endpoint、Host、容器、
 源码/权重/tokenizer、启动配置、设备/镜像/runtime 等其余字段逐项相等。设备与环境字段必须明确，
 不得用删除字段或改写原始 manifest 来凑一致。

@@ -1,7 +1,7 @@
 interface:
   display_name: "端到端优化精度评测"
-  short_description: "使用端到端优化项目原生工具执行显式操作，校验服务绑定与精度证据"
-  default_prompt: "Use $inference-accuracy-evaluation with an explicit mode to run the selected accuracy checks for the current inference optimization candidate."
+  short_description: "使用 FlagEval API 评测模型精度，提交前确认模型、生成参数和数据集范围"
+  default_prompt: "Use $inference-accuracy-evaluation to confirm the submission inputs, run model accuracy through FlagEval API, and collect the results."
 
 policy:
   allow_implicit_invocation: true

@@ -3,7 +3,7 @@
 ## 1. 验收契约（测试前填写）
 
 - 执行规则版本、日期及验收范围（formal/performance_only/diagnostic）：
-- 执行前工作分配（工作单元、执行子 Agent、输入、产物、依赖、预算、成功/停止条件及验收标准；可链接既有记录）：
+- 执行计划（工作单元、责任人或工具、输入、产物、依赖、预算、成功/停止条件及验收标准；可链接既有记录）：
 - “新模型适配”交付来源模型/案例、只读路径、读取时间、revision/SHA、导入事实及运行时复核：
 - 用户提供的远程工作根目录、本案例子目录及路径/权限/空间检查：
 - 预冻结 contract/config/service manifest 路径与 SHA：
@@ -13,8 +13,8 @@
 - vLLM 完整启动命令及 runtime 证据：
 - [ ] baseline/candidate/revert 均显式包含 `--no-enable-prefix-caching`
 - [ ] service manifest 记录 `enable_prefix_caching=false` 且 `prefix_cache_state=disabled`
-- 质量任务、数据集 revision、样本数和生成参数：
-- 正式 metric 与单一精度阈值（通过条件：`score >= threshold`）：
+- 用户确认的 `base_model_name`、`gen_kwargs`、数据集与样本范围，以及确认记录：
+- 每个正式数据集的 API ID、平台结果名、预期完整样本数、分数尺度和精度阈值（`score >= threshold`）：
 - 性能 workload、轮数、warmup 和主/守护指标：
 - 性能评测 Skill 模式、场景 ID、结论范围和下一触发条件：
 - 固定 full 目标场景核对：`p1024-d1024-c64-n128`、`p4096-d1024-c64-n128`、`p16384-d1024-c64-n128`、`p32768-d1024-c64-n128`
@@ -51,26 +51,17 @@
 ## 4. 全量精度
 
 - 目标机器：
-- 评测容器名称：
-- 评测镜像引用与 image ID/digest：
-- 正式 runner 路径与 SHA-256：`test/Accuracy_test/llmrun.py`
-- 任务配置：`gpqa_diamond_generative_cot` / `limit=0` / `expected_samples=198`
-- 实际解析的 task、数据来源/指纹、评测器版本与预冻结证据：
+- FlagEval `region`、`domain`、`user_id=2714`：
+- 评测工具 `evaluation/accuracy/flageval_api.py` 的 revision 或 SHA：
+- 提交回执、`request_id`、`batch_id`、确认后的配置及 SHA：
+- 正式 run record 和提交前、任务终态后的服务 manifest 与进程观测路径/SHA：
 - 优化容器中的服务模型名、endpoint 与网络路径：
-- 评测进度 heartbeat automation ID、默认/实际频率、监控路径与终态清理证据：
-- [ ] `--preflight-only` 通过
-- [ ] 评测容器基于 `harbor.baai.ac.cn/flageval/flageval-llmeval:v1`
-- [ ] 使用单服务 `llmrun.py`（若例外使用分片，已记录用户指示和合并验证）
-- [ ] 正式进程正常结束
-- [ ] 198 个唯一完整样本与预期一致
-- [ ] 冻结 filter 集合完整，同题多 filter 行的原始内容一致；行数与题数已区分
-- [ ] `results_*.json` 和 `samples_*.jsonl` 完整
-- [ ] 原生结果中的服务、任务、生成参数、seed 和实际样本数与契约一致
-- [ ] 正式分数大于或等于预冻结阈值
+- 评测观察入口、任务标识、约定频率或检查点及终态清理证据：
+- [ ] FlagEval 终态成功，结果与已确认的数据集及样本范围一致
+- 各数据集的分数尺度、实际样本数、缓存命中数与结果路径/SHA：
 - 输出健康观察（可选诊断，不影响精度通过结论）：
-- [ ] acceptance.py issue 生成的绑定 gate 及证据可重新核验
-- 正式指标、score 和 threshold：
-- 命令、effective config、缓存和结果位置：
+- 各数据集的正式指标、`score`、`threshold` 和比较结论：
+- `acceptance.py issue/check` 正式 gate 状态、绑定证据或缺口：
 
 ## 5. 正式性能
 
@@ -104,7 +95,7 @@
 
 ## 6. 结论
 
-- 执行子 Agent 已交付/未完成项、主 Agent 直接执行例外及原因/范围、主 Agent 验收结果（可链接既有阶段记录）：
+- 已完成项、未完成项、原生证据位置、验收结果及缺口（可链接既有阶段记录）：
 - 精度门禁：`passed|failed|incomplete`
 - 性能门禁：`passed|failed|incomplete`
 - Plugin 工程复核（如适用）：设计记录、非目标回归、最终补丁复测与未测项：

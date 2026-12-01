@@ -29,6 +29,20 @@ def response_texts(value):
     raise ValueError("resps must contain nonempty lists of response strings")
 
 
+VALID_FINISH_REASONS = (None, "", "stop", "eos")
+HTTP_ERROR_KEYS = ("http_status", "status_code", "status")
+ERROR_FLAGS = ("error", "error_type", "exception")
+
+
+def record_http_error(record):
+    """True for an explicitly recorded transport/HTTP failure on a sample row."""
+    for key in HTTP_ERROR_KEYS:
+        value = record.get(key)
+        if isinstance(value, int) and not isinstance(value, bool) and value >= 400:
+            return True
+    return any(bool(record.get(key)) for key in ERROR_FLAGS)
+
+
 def task_filters(task_config):
     """Expected lm-eval sample filters, taken from the frozen task definition."""
     definitions = task_config.get("filter_list")
@@ -53,6 +67,9 @@ def validate_sample_file(path: Path, expected: int, expected_ids=None, allow_tim
     empty_ids = set()
     garbled_ids = set()
     truncated_ids = set()
+    abnormal_finish_ids = set()
+    http_error_ids = set()
+    invalid_ids = set()
     if expected_filters is not None and (not expected_filters or any(
             not isinstance(name, str) or not name for name in expected_filters)
             or len(set(expected_filters)) != len(expected_filters)):
@@ -86,21 +103,35 @@ def validate_sample_file(path: Path, expected: int, expected_ids=None, allow_tim
         texts = response_texts(record.get("resps"))
         if any(not text.strip() for text in texts):
             empty_ids.add(key)
+            invalid_ids.add(key)
             if enforce_output_health:
                 raise ValueError(f"doc_id {key}: empty response")
         if any("\ufffd" in text for text in texts):
             garbled_ids.add(key)
+            invalid_ids.add(key)
             if enforce_output_health:
                 raise ValueError(f"doc_id {key}: Unicode replacement character")
         timeout = bool(record.get("timeout")) or any("<TIMEOUT>" in t for t in texts)
         if timeout:
             timeout_ids.add(key)
+            invalid_ids.add(key)
         if timeout and not allow_timeouts and enforce_output_health:
             raise ValueError(f"doc_id {key}: timeout")
         if record.get("finish_reason") in ("length", "max_tokens") or record.get("truncated") is True:
             truncated_ids.add(key)
+            invalid_ids.add(key)
             if enforce_output_health:
                 raise ValueError(f"doc_id {key}: explicit truncation")
+        if record.get("finish_reason") not in VALID_FINISH_REASONS:
+            abnormal_finish_ids.add(key)
+            invalid_ids.add(key)
+            if enforce_output_health:
+                raise ValueError(f"doc_id {key}: abnormal finish_reason {record.get('finish_reason')!r}")
+        if record_http_error(record):
+            http_error_ids.add(key)
+            invalid_ids.add(key)
+            if enforce_output_health:
+                raise ValueError(f"doc_id {key}: recorded HTTP/transport error")
     if len(ids) != expected:
         raise ValueError(f"expected {expected} unique samples, found {len(ids)}")
     if expected_ids is not None and ids != {str(i) for i in expected_ids}:
@@ -109,8 +140,13 @@ def validate_sample_file(path: Path, expected: int, expected_ids=None, allow_tim
         raise ValueError("samples do not contain the complete document/filter set")
     return {
         "unique_samples": len(ids),
+        "valid_samples": len(ids - invalid_ids),
+        "invalid_samples": len(invalid_ids),
+        "invalid_sample_ids": sorted(invalid_ids),
         "empty_outputs": len(empty_ids),
         "garbled_outputs": len(garbled_ids),
         "timeouts": len(timeout_ids),
         "truncations": len(truncated_ids),
+        "abnormal_finish_reasons": len(abnormal_finish_ids),
+        "http_errors": len(http_error_ids),
     }

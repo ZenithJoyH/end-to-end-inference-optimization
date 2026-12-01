@@ -139,20 +139,101 @@ class GateTest(unittest.TestCase):
         self.assertEqual(issued['score'], issued['threshold'])
         gate.check_gate(self.output, self.root / 'service.json')
 
-    def test_gate_accepts_timeout_when_score_meets_threshold(self):
+    def use_native_metric(self, metric='exact_match,strict-match', threshold=0.88):
+        """Bind the contract/provenance to one native filter and its per-sample metric."""
+        base, _, filter_name = metric.partition(',')
+        self.provenance['task_config']['filter_list'] = [{'name': filter_name, 'filter': []}]
+        self.save('task_provenance', self.provenance)
+        self.contract.update(metric=metric, threshold=threshold,
+                             task_provenance=self.refs['task_provenance'])
+        self.save('contract', self.contract)
+        return base, filter_name
+
+    def write_native_samples(self, metric, values, timeout_ids=(), finish_reasons=None):
+        base, _, filter_name = metric.partition(',')
+        finish_reasons = finish_reasons or {}
+        rows = []
+        for index, doc in enumerate(example_docs()):
+            row = {'doc_id': index, 'doc': doc, 'filter': filter_name or 'none',
+                   'resps': [['answer']], base: values[index]}
+            if index in timeout_ids:
+                row.update(resps=[['<TIMEOUT>']], timeout=True, **{base: None})
+            if index in finish_reasons:
+                row['finish_reason'] = finish_reasons[index]
+            rows.append(row)
         samples = self.root / 'samples.jsonl'
-        rows = [json.loads(line) for line in samples.read_text().splitlines()]
-        rows[0]['resps'] = [['<TIMEOUT>']]
-        rows[0]['timeout'] = True
         samples.write_text(''.join(json.dumps(row) + '\n' for row in rows))
         self.refs['samples'] = gate.artifact(samples)
-        self.record.write_text(json.dumps({
-            'schema_version': 2, 'status': 'evaluated',
-            'process_succeeded': True, 'artifacts': self.refs,
-        }))
+
+    def write_results_for_score(self, metric, score, timeouts=0):
+        payload = result_payload(self.cfg, self.provenance, score=score)
+        payload['results'][gate.TASK] = {metric: score}
+        payload['n-samples'][gate.TASK]['timeout'] = timeouts
+        self.save('results', payload)
+
+    def rewrite_record(self):
+        record = gate.read_json(self.record)
+        record['artifacts'] = dict(self.refs)
+        self.record.write_text(json.dumps(record))
+
+    def test_gate_accepts_complete_198_run_with_per_sample_metric(self):
+        metric = 'exact_match,strict-match'
+        self.use_native_metric(metric)
+        values = [1 if index < 178 else 0 for index in range(198)]
+        self.write_native_samples(metric, values)
+        self.write_results_for_score(metric, sum(values) / 198)
+        self.rewrite_record()
         issued = gate.issue_gate(self.record, self.output)
         self.assertTrue(issued['passed'])
         gate.check_gate(self.output, self.root / 'service.json')
+
+    def test_gate_rejects_timeout_run_even_when_native_score_meets_threshold(self):
+        # Replays the 2026-11-26 GPQA shape: 59 scored answers, 139 timeouts,
+        # n-samples still 198/198, and strict-match 0.9661 = 57/59.
+        metric = 'exact_match,strict-match'
+        self.use_native_metric(metric)
+        values = [1 if index < 57 else 0 for index in range(59)] + [None] * 139
+        self.write_native_samples(metric, values, timeout_ids=set(range(59, 198)))
+        self.write_results_for_score(metric, 57 / 59, timeouts=139)
+        self.rewrite_record()
+        with self.assertRaises(gate.IncompleteRunError) as raised:
+            gate.issue_gate(self.record, self.output)
+        self.assertEqual(raised.exception.status, 'incomplete')
+        receipt = gate.read_json(self.output)
+        self.assertEqual((receipt['status'], receipt['kind'], receipt['passed']),
+                         ('incomplete', 'accuracy_gate_incomplete', False))
+        with self.assertRaises(ValueError):
+            gate.check_gate(self.output, self.root / 'service.json')
+
+    def test_gate_rejects_metric_denominator_mismatch(self):
+        # 198 structurally valid rows, but only 59 carry a scored metric; the
+        # native result must not pass with a 57/59 denominator.
+        metric = 'exact_match,strict-match'
+        self.use_native_metric(metric)
+        values = [1] * 57 + [0] * 2 + [None] * 139
+        self.write_native_samples(metric, values)
+        self.write_results_for_score(metric, 57 / 59)
+        self.rewrite_record()
+        with self.assertRaisesRegex(ValueError, 'metric denominator'):
+            gate.issue_gate(self.record, self.output)
+
+    def test_empty_or_abnormal_finish_reason_is_incomplete(self):
+        cases = [([' '], None, 'empty_outputs'), (['answer'], 'content_filter', 'abnormal_finish_reasons')]
+        for index, (texts, finish_reason, expected_key) in enumerate(cases):
+            with self.subTest(finish_reason=finish_reason):
+                samples = self.root / 'samples.jsonl'
+                rows = [json.loads(line) for line in samples.read_text().splitlines()]
+                rows[0]['resps'] = [texts]
+                if finish_reason is not None:
+                    rows[0]['finish_reason'] = finish_reason
+                samples.write_text(''.join(json.dumps(row) + '\n' for row in rows))
+                self.refs['samples'] = gate.artifact(samples)
+                self.rewrite_record()
+                output = self.root / f'incomplete-{index}.json'
+                with self.assertRaises(gate.IncompleteRunError) as raised:
+                    gate.issue_gate(self.record, output)
+                self.assertGreaterEqual(raised.exception.completeness[expected_key], 1)
+                self.assertEqual(gate.read_json(output)['status'], 'incomplete')
 
     def test_boolean_gate_rejected_and_health_observation_nonblocking(self):
         gate.write_new(self.output, {'passed': True})

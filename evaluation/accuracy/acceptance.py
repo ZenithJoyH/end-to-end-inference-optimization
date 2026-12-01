@@ -16,6 +16,49 @@ from verify_accuracy import load_task_metrics, metric_value
 TASK = "gpqa_diamond_generative_cot"
 RUNNER_SHA256 = "82cf6e8304cb6f9eb8ca48fe4055f6bbb2054a7b6a90d56de3d6b7a08e90c61e"
 EVAL_IMAGE = "harbor.baai.ac.cn/flageval/flageval-llmeval:v1"
+INCOMPLETE_FIELDS = (
+    ("timeouts", "timeout"),
+    ("empty_outputs", "empty response"),
+    ("garbled_outputs", "garbled response"),
+    ("truncations", "truncated response"),
+    ("abnormal_finish_reasons", "abnormal finish_reason"),
+    ("http_errors", "HTTP/transport error"),
+)
+
+
+class IncompleteRunError(ValueError):
+    """The native run files exist but do not contain complete valid answers.
+
+    This is deliberately distinct from a failed threshold: an incomplete run
+    must never issue or verify a passing gate, and its score is not comparable.
+    """
+
+    status = "incomplete"
+
+    def __init__(self, message, completeness=None):
+        super().__init__(message)
+        self.completeness = completeness or {}
+
+
+def completeness_reasons(summary, expected):
+    """Explain why an output-health summary cannot support a formal score."""
+    reasons = []
+    if summary.get("unique_samples") != expected:
+        reasons.append(f"{summary.get('unique_samples')} unique samples instead of {expected}")
+    if summary.get("valid_samples") != expected:
+        reasons.append(f"{summary.get('valid_samples')} valid answers instead of {expected}")
+    for key, label in INCOMPLETE_FIELDS:
+        count = summary.get(key) or 0
+        if count:
+            reasons.append(f"{count} {label} sample(s)")
+    return reasons
+
+
+def require_complete_summary(summary, expected):
+    reasons = completeness_reasons(summary, expected)
+    if reasons:
+        raise IncompleteRunError("run is incomplete: " + "; ".join(reasons), summary)
+    return summary
 
 
 def read_json(path):
@@ -68,7 +111,16 @@ def bound_task(payload):
     """
     reference = payload.get("reference_protocol")
     if reference is None:
-        return TASK
+        name = payload.get("task")
+        if name is None:
+            tasks = payload.get("tasks")
+            if isinstance(tasks, list) and len(tasks) == 1:
+                name = tasks[0]
+        if name is None:
+            return TASK
+        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", name):
+            raise ValueError("payload must bind exactly one explicitly named task")
+        return name
     required = {"task", "authorization", "manifest", "requests", "parameters", "implementation"}
     if not isinstance(reference, dict) or set(reference) != required:
         raise ValueError("reference protocol requires explicit authorization and four frozen resources")
@@ -203,12 +255,18 @@ def performance_binding_identity(service):
 
 def validate_contract(contract):
     if contract.get("schema_version") != 3 or contract.get("task") != bound_task(contract):
-        raise ValueError("contract must be schema 3 with collected task provenance, full GPQA Diamond")
-    if contract.get("expected_samples") != 198 or contract.get("expected_doc_ids") != list(range(198)):
-        raise ValueError("contract must freeze all GPQA doc IDs 0..197")
+        raise ValueError("contract must be schema 3 with collected task provenance")
+    expected = contract.get("expected_samples")
+    if type(expected) is not int or expected < 1:
+        raise ValueError("contract must freeze a positive expected_samples")
+    if contract.get("expected_doc_ids") != list(range(expected)):
+        raise ValueError("contract must freeze every doc ID 0..expected_samples-1")
     require_text(contract, ("metric", "dataset_revision"))
     provenance = read_json(checked_artifact(contract.get("task_provenance")))
     validate_provenance(provenance)
+    if (len(provenance.get("raw_doc_sha256", [])) != expected
+            or len(provenance.get("eval_doc_sha256", [])) != expected):
+        raise ValueError("contract expected_samples differs from collected provenance")
     if provenance.get("reference_protocol") != contract.get("reference_protocol"):
         raise ValueError("contract and task provenance bind different reference protocols")
     if contract["dataset_revision"] != provenance["dataset_revision"]:
@@ -226,11 +284,15 @@ def validate_provenance(provenance, cfg=None):
             or provenance.get("adapter") != "lm-eval-configurable-task-v1"
             or provenance.get("task") != task_name):
         raise ValueError("unsupported/missing collected task provenance")
+    lengths = []
     for key in ("raw_doc_sha256", "eval_doc_sha256"):
         hashes = provenance.get(key)
-        if not isinstance(hashes, list) or len(hashes) != 198 or any(
+        if not isinstance(hashes, list) or not hashes or any(
                 not isinstance(h, str) or not re.fullmatch(r"[0-9a-f]{64}", h) for h in hashes):
-            raise ValueError(f"provenance requires 198 measured {key} entries")
+            raise ValueError(f"provenance requires nonempty measured {key} entries")
+        lengths.append(len(hashes))
+    if len(set(lengths)) != 1:
+        raise ValueError("raw and processed document fingerprints differ in count")
     revision = "content-sha256:" + content_sha256(provenance["raw_doc_sha256"])
     if provenance.get("dataset_revision") != revision:
         raise ValueError("dataset revision does not match raw document fingerprints")
@@ -263,6 +325,9 @@ def validate_provenance(provenance, cfg=None):
     if cfg is not None:
         if cfg.get("reference_protocol") != provenance.get("reference_protocol") or bound_task(cfg) != task_name:
             raise ValueError("config and provenance bind different task protocols")
+        expected_samples = cfg.get("expected_samples")
+        if expected_samples is not None and lengths[0] != expected_samples:
+            raise ValueError("provenance document count differs from expected_samples")
         for key in ("dataset_path", "dataset_name", "dataset_split", "seed", "gen_kwargs", "include_path"):
             if provenance.get(key) != cfg.get(key, "" if key == "include_path" else None):
                 raise ValueError(f"case config differs from collected task provenance: {key}")
@@ -312,8 +377,21 @@ def verify_result_provenance(result_path, samples_path, cfg, provenance):
     if payload.get("configs", {}).get(task_name) != provenance["task_config"]:
         raise ValueError("results task configuration differs from the resolved frozen task")
     count = payload.get("n-samples", {}).get(task_name, {})
-    if any(type(count.get(key)) is not int or count[key] != 198 for key in ("original", "effective")):
-        raise ValueError("results do not report 198 original and effective samples")
+    expected = cfg.get("expected_samples")
+    if type(expected) is not int or expected < 1:
+        expected = 198  # legacy GPQA default when a payload omits expected_samples
+    if any(type(count.get(key)) is not int or count[key] != expected for key in ("original", "effective")):
+        raise ValueError(f"results do not report {expected} original and effective samples")
+    # lm-eval keeps timeouts in n-samples while dropping them from the metric
+    # denominator. Any reported timeout makes the native score non-comparable.
+    if "timeout" in count:
+        timeouts = count["timeout"]
+        if type(timeouts) is not int or timeouts < 0:
+            raise ValueError("results n-samples timeout must be a nonnegative integer")
+        if timeouts:
+            raise IncompleteRunError(
+                f"run is incomplete: results report {timeouts} timeout sample(s)",
+                {"timeouts": timeouts})
     # lm-eval logs the actual processed doc per sample. Bind each ID to content,
     # not just to 0..197, which could name 198 entirely different questions.
     for _, sample in iter_sample_records(samples_path):
@@ -341,8 +419,13 @@ def validate_config_integers(cfg):
 def validate_config(cfg, service):
     validate_config_integers(cfg)
     task_name = bound_task(cfg)
-    if cfg.get("tasks") != [task_name] or cfg.get("limit") != 0 or cfg.get("expected_samples") != 198:
-        raise ValueError("formal config requires full GPQA: limit=0, expected_samples=198")
+    expected = cfg.get("expected_samples")
+    if cfg.get("tasks") != [task_name] or cfg.get("limit") != 0:
+        raise ValueError("formal config requires exactly one task and limit=0")
+    if type(expected) is not int or expected < 1:
+        raise ValueError("formal config requires a positive expected_samples")
+    if cfg.get("reference_protocol") and expected != 198:
+        raise ValueError("reference protocol requires the complete 198-document collection")
     if type(cfg.get("allow_timeouts")) is not bool:
         raise ValueError("allow_timeouts must be a boolean compatibility field")
     if cfg.get("model_name") != service["model_name"] or cfg.get("base_url") != service["base_url"]:
@@ -361,8 +444,10 @@ def validate_config(cfg, service):
                 or any(doc["request"]["model"] != cfg["model_name"] for doc in docs)):
             raise ValueError("reference config must preserve the frozen model, dataset, seed and request-owned generation")
     else:
-        if cfg.get("dataset_name") != "gpqa_diamond" or cfg.get("dataset_split") != "train" or not cfg.get("dataset_path"):
-            raise ValueError("explicit GPQA dataset configuration is required")
+        if not cfg.get("dataset_path") or not cfg.get("dataset_split"):
+            raise ValueError("explicit dataset path/split configuration is required")
+        if not isinstance(cfg.get("dataset_name"), (str, type(None))):
+            raise ValueError("dataset_name must be a string or null")
         if cfg.get("model_type") != "openai-chat-completions" or cfg.get("apply_chat_template") is not True:
             raise ValueError("formal workflow requires chat completions and chat template")
         if not isinstance(cfg.get("gen_kwargs"), str) or not cfg["gen_kwargs"].strip():
@@ -376,6 +461,63 @@ def score_check(result, contract):
     if value < contract["threshold"]:
         raise ValueError("candidate score is below the frozen threshold")
     return value
+
+
+def metric_sample_totals(samples_path, metric):
+    """Rebuild the metric denominator and sum from native per-sample rows.
+
+    lm-eval writes the per-sample metric next to the responses (for example
+    exact_match: null for an unscored timeout). Returns None only when the
+    sample format exposes no such per-sample metrics at all.
+    """
+    base, _, filter_name = metric.partition(",")
+    denominator = 0
+    total = 0.0
+    rows = 0
+    missing = 0
+    for _, record in iter_sample_records(samples_path):
+        if filter_name and record.get("filter") != filter_name:
+            continue
+        rows += 1
+        if base not in record:
+            missing += 1
+            continue
+        value = record.get(base)
+        if value is None:
+            continue
+        if (isinstance(value, bool) or not isinstance(value, (int, float))
+                or not math.isfinite(float(value))):
+            raise ValueError(f"sample metric {base!r} is not a finite number")
+        denominator += 1
+        total += float(value)
+    if filter_name and rows == 0:
+        raise ValueError(f"samples contain no rows for filter {filter_name!r}")
+    if denominator == 0:
+        return None
+    if missing:
+        raise ValueError(f"samples are missing per-sample metric {base!r} on {missing} row(s)")
+    return denominator, total
+
+
+def reconcile_metric_denominator(samples_path, metric, expected_samples, reported):
+    """Reject a native score whose own denominator is not the frozen sample set.
+
+    A timeout run scores only its surviving answers, so its metric denominator
+    shrinks (for example 57/59) while n-samples still reports 198/198. The
+    sample rows retain the truth; this check makes that truth binding.
+    """
+    totals = metric_sample_totals(samples_path, metric)
+    if totals is None:
+        return None  # Format without per-sample metrics; completeness still applies.
+    denominator, total = totals
+    if denominator != expected_samples:
+        raise ValueError(
+            f"metric denominator {denominator} differs from the frozen {expected_samples} samples")
+    rebuilt = total / denominator
+    if not math.isclose(rebuilt, reported, rel_tol=1e-9, abs_tol=1e-12):
+        raise ValueError(
+            f"results metric {reported:.10g} differs from reconstructed {rebuilt:.10g}")
+    return {"denominator": denominator, "reconstructed_score": rebuilt}
 
 
 def inspect_evaluator(path):
@@ -418,16 +560,32 @@ def verify_run_record(record):
     provenance = read_json(paths["task_provenance"])
     validate_provenance(provenance, cfg)
     inspect_evaluator(paths["evaluation_inspect"])
-    validate_sample_file(paths["samples"], 198, contract["expected_doc_ids"],
-                         expected_filters=task_filters(provenance["task_config"]),
-                         enforce_output_health=False)
+    summary = validate_sample_file(
+        paths["samples"], contract["expected_samples"], contract["expected_doc_ids"],
+        expected_filters=task_filters(provenance["task_config"]),
+        enforce_output_health=False)
+    require_complete_summary(summary, contract["expected_samples"])
     verify_result_provenance(paths["results"], paths["samples"], cfg, provenance)
     score = score_check(paths["results"], contract)
+    reconcile_metric_denominator(paths["samples"], contract["metric"],
+                                 contract["expected_samples"], score)
     return record, service, score
 
 
 def issue_gate(record_path, output, health_path=None):
-    record, service, score = verify_run(record_path)
+    if read_json(record_path).get("kind") == "flageval_formal_run":
+        return issue_flageval_gate(record_path, output, health_path)
+    try:
+        record, service, score = verify_run(record_path)
+    except IncompleteRunError as exc:
+        # Never publish a passing gate. Persist a machine-readable rejection so
+        # callers can distinguish an incomplete run from a threshold failure.
+        receipt = {"schema_version": 3, "kind": "accuracy_gate_incomplete",
+                   "status": "incomplete", "passed": False, "reason": str(exc),
+                   "completeness": exc.completeness,
+                   "run_record": artifact(record_path)}
+        write_new(output, receipt)
+        raise
     validate_accuracy_prefix_cache(service)
     gate = {"schema_version": 3, "passed": True, "score": score,
             "accuracy_prefix_cache_required": True,
@@ -437,6 +595,28 @@ def issue_gate(record_path, output, health_path=None):
             "run_record": artifact(record_path)}
     if health_path is not None:
         gate["health_observation"] = artifact(health_path)
+    write_new(output, gate)
+    return gate
+
+
+def issue_flageval_gate(record_path, output, health_path=None):
+    import flageval_gate
+
+    ref = artifact(record_path)
+    try:
+        record = flageval_gate.read_artifact(ref)
+        _, summary = flageval_gate.verify_run_record(record)
+    except (ValueError, KeyError, OSError, TypeError) as exc:
+        write_new(output, {"schema_version": flageval_gate.GATE_SCHEMA, "kind": "accuracy_gate_flageval_incomplete",
+                           "status": "incomplete", "passed": False, "reason": str(exc), "run_record": ref})
+        raise IncompleteRunError(str(exc)) from exc
+    flageval_gate.require_passing(summary)
+    gate = {"schema_version": flageval_gate.GATE_SCHEMA, "kind": flageval_gate.GATE_KIND, "passed": True,
+            "accuracy_prefix_cache_required": True, "service_sha256": record["artifacts"]["service_after"]["sha256"],
+            "run_record": ref, **summary}
+    if health_path is not None:
+        gate["health_observation"] = artifact(health_path)
+    checked_artifact(ref)
     write_new(output, gate)
     return gate
 
@@ -472,10 +652,11 @@ def stable_service_identity(service):
 
 def verify_rebind(source_gate_path, service_path, evidence_path, *, prefix_cache_transition=False):
     source = read_json(source_gate_path)
-    if source.get("schema_version") != 3:
+    if source.get("schema_version") not in (3, 8):
         raise ValueError("rebind must reference an original evaluated gate, not another rebind")
     record = read_json(checked_artifact(source["run_record"]))
-    old_path = checked_artifact(record["artifacts"]["service"])
+    service_key = "service_after" if source["schema_version"] == 8 else "service"
+    old_path = checked_artifact(record["artifacts"][service_key])
     check_gate(source_gate_path, old_path)
     old, current = read_json(old_path), read_json(service_path)
     identity = stable_service_identity(current)
@@ -483,6 +664,9 @@ def verify_rebind(source_gate_path, service_path, evidence_path, *, prefix_cache
         validate_accuracy_prefix_cache(old)
         if current["launch_config"].get("enable_prefix_caching") is not False:
             raise ValueError("performance binding requires prefix cache disabled")
+        same_identity = performance_binding_identity(current) == performance_binding_identity(old)
+    elif source["schema_version"] == 8:
+        validate_accuracy_prefix_cache(current)
         same_identity = performance_binding_identity(current) == performance_binding_identity(old)
     else:
         same_identity = identity == stable_service_identity(old)
@@ -520,6 +704,13 @@ def verify_rebind(source_gate_path, service_path, evidence_path, *, prefix_cache
     return source
 
 
+def rebound_verdict(source):
+    keys = ("score", "threshold", "criterion")
+    if source["schema_version"] == 8:
+        keys += ("request_id", "metric", "dataset_scores", "limiting_dataset", "score_scale")
+    return {key: source[key] for key in keys}
+
+
 def rebind_gate(source_gate_path, service_path, evidence_path, output):
     refs = [artifact(path) for path in (source_gate_path, service_path, evidence_path)]
     source = verify_rebind(source_gate_path, service_path, evidence_path)
@@ -527,9 +718,7 @@ def rebind_gate(source_gate_path, service_path, evidence_path, output):
         checked_artifact(ref)
     result = {"schema_version": 4, "kind": "accuracy_gate_rebind", "passed": True,
               "source_gate": refs[0], "rebind_evidence": refs[2],
-              "service_sha256": refs[1]["sha256"], "score": source["score"],
-              "threshold": source["threshold"], "criterion": source["criterion"],
-              "evaluation_reused": True}
+              "service_sha256": refs[1]["sha256"], "evaluation_reused": True, **rebound_verdict(source)}
     write_new(output, result)
     return result
 
@@ -541,8 +730,7 @@ def performance_bind_gate(source_gate_path, service_path, evidence_path, output)
         checked_artifact(ref)
     result = dict(schema_version=7, kind="accuracy_gate_performance_binding", passed=True,
                   source_gate=refs[0], rebind_evidence=refs[2], service_sha256=refs[1]["sha256"],
-                  score=source["score"], threshold=source["threshold"], criterion=source["criterion"],
-                  evaluation_reused=True)
+                  evaluation_reused=True, **rebound_verdict(source))
     write_new(output, result)
     return result
 
@@ -703,15 +891,41 @@ def cache_rebind_gate(source_gate_path, service_path, evidence_path, output):
     return result
 
 
+def check_flageval_gate(gate_path, service_path, model, host, port, tokenizer):
+    import flageval_gate
+
+    gate = flageval_gate.read_artifact(artifact(gate_path))
+    if (type(gate.get("schema_version")) is not int or gate["schema_version"] != flageval_gate.GATE_SCHEMA
+            or gate.get("kind") != flageval_gate.GATE_KIND or gate.get("passed") is not True
+            or gate.get("accuracy_prefix_cache_required") is not True):
+        raise ValueError("not a passing formal FlagEval acceptance record")
+    record = flageval_gate.read_artifact(gate["run_record"])
+    evaluated, summary = flageval_gate.verify_run_record(record)
+    flageval_gate.require_passing(summary)
+    if (gate.get("service_sha256") != record["artifacts"]["service_after"]["sha256"]
+            or content_sha256({key: gate.get(key) for key in summary}) != content_sha256(summary)):
+        raise ValueError("FlagEval gate does not match its exact run evidence and verdict")
+    if "health_observation" in gate:
+        checked_artifact(gate["health_observation"])
+    current = flageval_gate.read_artifact(artifact(service_path))
+    flageval_gate.validate_service_pair(evaluated, current, require_fresh=False)
+    check_target(current, model, host, port, tokenizer)
+    return gate
+
+
 def check_gate(gate_path, service_path, model=None, host=None, port=None, tokenizer=None):
     gate = read_json(gate_path)
+    if not isinstance(gate, dict):
+        raise ValueError("not a formal acceptance record")
+    if gate.get("schema_version") == 8:
+        return check_flageval_gate(gate_path, service_path, model, host, port, tokenizer)
     if gate.get("schema_version") == 7:
         if (gate.get("kind") != "accuracy_gate_performance_binding" or gate.get("passed") is not True
                 or gate.get("evaluation_reused") is not True or gate.get("service_sha256") != sha256(service_path)):
             raise ValueError("invalid performance binding or changed current service")
         source = verify_rebind(checked_artifact(gate["source_gate"]), service_path,
                                checked_artifact(gate["rebind_evidence"]), prefix_cache_transition=True)
-        if any(gate.get(k) != source[k] for k in ("score", "threshold", "criterion")):
+        if any(gate.get(k) != value for k, value in rebound_verdict(source).items()):
             raise ValueError("performance binding changed the evaluated verdict")
         check_target(read_json(service_path), model, host, port, tokenizer)
         return gate
@@ -741,7 +955,7 @@ def check_gate(gate_path, service_path, model=None, host=None, port=None, tokeni
             raise ValueError("invalid rebind gate or changed current service")
         source = verify_rebind(checked_artifact(gate["source_gate"]), service_path,
                                checked_artifact(gate["rebind_evidence"]))
-        if any(gate.get(k) != source[k] for k in ("score", "threshold", "criterion")):
+        if any(gate.get(k) != value for k, value in rebound_verdict(source).items()):
             raise ValueError("rebind changed the evaluated verdict")
         service = read_json(service_path)
         check_target(service, model, host, port, tokenizer)
@@ -818,6 +1032,8 @@ def main():
             cache_rebind_gate(args.source_gate, args.service_manifest, args.evidence, args.output)
         else:
             check_gate(args.gate, args.service_manifest)
+    except IncompleteRunError as exc:
+        parser.exit(2, f"INCOMPLETE: {exc}\n")
     except (ValueError, KeyError, OSError, TypeError) as exc:
         parser.exit(1, f"FAIL: {exc}\n")
     print("PASS: formal accuracy acceptance verified")
