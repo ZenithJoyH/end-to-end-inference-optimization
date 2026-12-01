@@ -6,6 +6,7 @@ import uuid
 from datetime import datetime
 
 import acceptance
+from flageval_chip import CHIP_POLICY_VERSION, validate_chip, validate_service_chip
 from flageval_api import DOMAINS, PROJECT_USER_ID, InputError, base_url, checked_object, request_id_valid
 
 
@@ -19,12 +20,14 @@ class IncompleteFlagEvalError(ValueError):
     """Platform results are missing, unfinished, or lack complete score coverage."""
 
 
-def validate_contract(contract):
+def validate_contract(contract, *, require_chip=False):
     if (not isinstance(contract, dict) or type(contract.get("schema_version")) is not int
             or contract["schema_version"] != 1 or contract.get("kind") != "flageval_accuracy_contract"
             or contract.get("metric") != "accuracy" or contract.get("domain") not in DOMAINS):
         raise ValueError("formal FlagEval requires a schema 1 accuracy contract and a supported domain")
     acceptance.require_text(contract, ("api_base_url", "region", "base_model_name", "tokenizer"))
+    if require_chip or "chip" in contract:
+        validate_chip(contract.get("chip"))
     try:
         canonical_url = base_url(contract["api_base_url"])
     except InputError as exc:
@@ -64,9 +67,10 @@ def has_sample_subset(obj):
     return obj.get("doc_ids") not in (None, "", [])
 
 
-def validate_submission(contract, service, payload):
+def validate_submission(contract, service, payload, *, require_chip=False):
     """Check the actual formal request before submitting and at gate verification."""
-    validate_contract(contract)
+    require_chip = require_chip or "chip" in contract
+    validate_contract(contract, require_chip=require_chip)
     observed_service(service)
     if (not isinstance(payload, dict) or type(payload.get("user_id")) is not int
             or payload["user_id"] != PROJECT_USER_ID
@@ -78,6 +82,10 @@ def validate_submission(contract, service, payload):
     if not isinstance(infos, list) or len(infos) != 1 or not isinstance(infos[0], dict):
         raise ValueError("formal FlagEval requires exactly one submitted model")
     info = infos[0]
+    if require_chip:
+        validate_service_chip(info.get("chip"), service)
+        if info["chip"] != contract["chip"]:
+            raise ValueError("FlagEval chip differs from the frozen chip contract")
     eval_url = service["base_url"]
     if (any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in eval_url)
             or any(ch in eval_url for ch in "?#\\") or info.get("eval_url") != eval_url
@@ -168,7 +176,10 @@ def verify_submission(receipt, contract, service, request_id):
             or "eval_url" in infos[0] or infos[0].get("eval_model") != name):
         raise ValueError("FlagEval receipt lacks the matching single submitted request")
     payload = dict(request, eval_infos=[dict(infos[0], eval_url=formal["eval_url"])])
-    validate_submission(contract, service, payload)
+    policy = receipt.get("chip_policy_version")
+    if policy is not None and (type(policy) is not int or policy != CHIP_POLICY_VERSION):
+        raise ValueError("unsupported FlagEval chip policy version")
+    validate_submission(contract, service, payload, require_chip=policy is not None)
 
     raw, accepted = response.get("results"), receipt.get("requests")
     if (not successful_code(response) or not isinstance(raw, list) or len(raw) != 1
@@ -252,10 +263,15 @@ def verify_run_record(record):
     results = platform_response(refs["results"], "flageval_results", request_id)
     scores = dataset_scores(contract, progress, results, name)
     limiting = min(scores, key=lambda row: (row["score"] - row["threshold"]) / SCALE_MAXIMUM[row["score_scale"]])
-    return after, {"request_id": request_id, "metric": contract["metric"], "dataset_scores": scores,
+    summary = {"request_id": request_id, "metric": contract["metric"], "dataset_scores": scores,
                    "limiting_dataset": limiting["id"], "score_scale": limiting["score_scale"],
                    "score": limiting["score"], "threshold": limiting["threshold"],
                    "criterion": "score_greater_than_or_equal_to_threshold"}
+    # Keep old receipts/gates verifiable without inventing historical chip metadata.
+    if "chip" in contract:
+        summary.update(chip=contract["chip"], chip_policy_version=CHIP_POLICY_VERSION,
+                       chip_verification="service_manifest_matched")
+    return after, summary
 
 
 def require_passing(summary):

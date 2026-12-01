@@ -8,6 +8,8 @@
 
 端到端优化任务通过 [推理精度评测技能](../skills/inference-accuracy-evaluation/SKILL.md) 编排服务正确性和精度。模型精度评测统一走 FlagEval API，提交前由用户确认 `base_model_name`、`gen_kwargs` 和数据集范围，使用 `user_id=2714`。[提交、跟踪和结果回收](accuracy/README.md#flageval-api-评测)
 
+所有新提交显式填写 `eval_infos[].chip`，遵守接口的 `厂商-芯片名称` 格式。项目服务提交带 `--service-manifest` 核对实际平台和芯片型号，新正式契约同步冻结 `chip`。[芯片规定、平台写法与证据要求](accuracy/README.md#芯片标注提交必填)
+
 短评测使用前台进度。长评测按[执行说明](../docs/agent-execution.md#按事件观察)复用一个观察者，优先使用原生事件或现有工具，按用户约定的节奏更新，终态关闭专用监控。记录实际观察入口及清理结果。`gate-check` 只核验证据。
 
 精度评测出现失败、回退或输出异常时，使用 [推理精度问题定位技能](../skills/inference-accuracy-diagnosis/SKILL.md) 冻结失败证据、区分测量/身份问题与真实模型回退，并组织最小复现、改动二分和原范围复测。本页工具提供评测证据，不自动给出代码根因。

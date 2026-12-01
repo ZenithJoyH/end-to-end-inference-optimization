@@ -40,7 +40,7 @@ def service_manifest(runtime_ref, *, state="cold"):
             "runtime_evidence_sha256": runtime_ref["sha256"],
             "runtime_evidence_files": {runtime_ref["path"]: runtime_ref["sha256"]},
             "launch_config": {"enable_prefix_caching": True, "launch_args": ["--enable-prefix-caching"]},
-            "performance_context": {"platform": "fixture", "device_model": "device", "device_ids": ["0"],
+            "performance_context": {"platform": "metax", "device_model": "MetaX C550", "device_ids": ["0"],
                                     "driver_version": "driver", "device_runtime_version": "runtime",
                                     "image_id": "image", "prefix_cache_state": state,
                                     "cache_preparation": f"Observed {state} cache"}, **hashes}
@@ -55,7 +55,7 @@ class FlagEvalGateTest(unittest.TestCase):
         self.run_path = self.root / "formal-run.json"
         self.contract = {"schema_version": 1, "kind": "flageval_accuracy_contract", "metric": "accuracy",
                          "api_base_url": API_BASE_URL, "domain": "NLP", "region": "bj",
-                         "base_model_name": "comparison", "gen_kwargs": "temperature=0",
+                         "base_model_name": "comparison", "gen_kwargs": "temperature=0", "chip": "MetaX-C550",
                          "tokenizer": "org/tokenizer", "datasets": [
                              {"id": "lm_eval-gpqa", "result_name": "GPQA", "expected_samples": 198,
                               "score_scale": "percent", "threshold": 90.5},
@@ -68,13 +68,14 @@ class FlagEvalGateTest(unittest.TestCase):
         accepted = {"request_id": REQUEST_ID, "eval_model": EVAL_MODEL, "batch_id": 24, "rank": 0}
         self.submission = {
             "schema_version": 1, "kind": "submission", "base_url": API_BASE_URL, "domain": "NLP",
+            "chip_policy_version": 1,
             "submission_state": "submitted",
             "formal": {"contract": self.save("contract", self.contract),
                        "service_before": self.save("service-before", self.before), "eval_model": EVAL_MODEL,
                        "eval_url": ENDPOINT},
             "request": {"user_id": 2714, "region": "bj", "domain": "NLP", "doc_ids": "",
                         "datasets": [row["id"] for row in self.contract["datasets"]], "eval_infos": [
-                            {"eval_model": EVAL_MODEL, "model": "model-a", "base_model_name": "comparison",
+                            {"eval_model": EVAL_MODEL, "model": "model-a", "base_model_name": "comparison", "chip": "MetaX-C550",
                              "tokenizer": "org/tokenizer", "gen_kwargs": "temperature=0", "cached_only": False},
                         ]},
             "response": {"err_code": 0, "results": [{**accepted, "err_code": 0}]},
@@ -109,6 +110,8 @@ class FlagEvalGateTest(unittest.TestCase):
     def test_issue_at_threshold_and_formal_performance_consumer(self):
         gate = acceptance.issue_gate(self.run_path, self.gate_path)
         self.assertEqual(gate["schema_version"], 8)
+        self.assertEqual((gate["chip"], gate["chip_policy_version"], gate["chip_verification"]),
+                         ("MetaX-C550", 1, "service_manifest_matched"))
         self.assertEqual((gate["score"], gate["threshold"], gate["limiting_dataset"]), (90.5, 90.5, "lm_eval-gpqa"))
         self.assertEqual([row["cached_count"] for row in gate["dataset_scores"]], [198, 0])
         target = {"model": "model-a", "host": "model.example.test", "port": 8000, "tokenizer": "/served/tokenizer"}
@@ -128,6 +131,43 @@ class FlagEvalGateTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "below the frozen threshold for: MMLU"):
             acceptance.issue_gate(self.run_path, self.gate_path)
         self.assertFalse(self.gate_path.exists())
+
+    def test_chip_mismatch_cannot_issue_gate_even_with_updated_artifact_hashes(self):
+        for chip in (None, "Nvidia-H100", "MetaX-C588", "MetaX-C55", "metax-C550"):
+            with self.subTest(chip=chip):
+                submission = deepcopy(self.submission)
+                if chip is None:
+                    submission["request"]["eval_infos"][0].pop("chip")
+                else:
+                    submission["request"]["eval_infos"][0]["chip"] = chip
+                self.replace("submission", submission)
+                with self.assertRaisesRegex(acceptance.IncompleteRunError, "chip"):
+                    acceptance.issue_gate(self.run_path, self.gate_path)
+                self.assertFalse(acceptance.read_json(self.gate_path)["passed"])
+                self.gate_path.unlink()
+        # New-policy receipts require the contract field as well as the request field.
+        submission = deepcopy(self.submission)
+        submission["formal"]["contract"] = self.save(
+            "contract", {key: value for key, value in self.contract.items() if key != "chip"})
+        self.replace("submission", submission)
+        with self.assertRaisesRegex(acceptance.IncompleteRunError, "chip"):
+            acceptance.issue_gate(self.run_path, self.gate_path)
+
+    def test_legacy_chipless_gate_keeps_original_verdict_and_shape(self):
+        legacy = deepcopy(self.submission)
+        legacy.pop("chip_policy_version")
+        legacy["request"]["eval_infos"][0].pop("chip")
+        legacy["formal"]["contract"] = self.save(
+            "contract", {key: value for key, value in self.contract.items() if key != "chip"})
+        self.replace("submission", legacy)
+        before = {path: path.read_bytes() for path in self.root.glob("*.json")}
+        gate = acceptance.issue_gate(self.run_path, self.gate_path)
+        for key in ("chip", "chip_policy_version", "chip_verification"):
+            self.assertNotIn(key, gate)
+        self.assertEqual((gate["score"], gate["threshold"]), (90.5, 90.5))
+        acceptance.check_gate(self.gate_path, self.after_ref["path"])
+        for path, original in before.items():
+            self.assertEqual(path.read_bytes(), original)
 
     def test_incomplete_or_misattributed_count_or_score_never_issues_passing_gate(self):
         for index, changes in enumerate(({"totalCount": 197}, {"cachedCount": 199}, {"accuracy": None},
@@ -208,8 +248,14 @@ class FlagEvalGateTest(unittest.TestCase):
         bound_path = self.root / "bound.json"
         bound = acceptance.performance_bind_gate(self.gate_path, current_ref["path"], evidence["path"], bound_path)
         self.assertEqual(bound["schema_version"], 7)
+        self.assertEqual((bound["chip"], bound["chip_policy_version"], bound["chip_verification"]),
+                         ("MetaX-C550", 1, "service_manifest_matched"))
         self.assertEqual(len(bound["dataset_scores"]), 2)
         acceptance.check_gate(bound_path, current_ref["path"])
+        changed = dict(bound, chip="MetaX-C588")
+        self.save("bound", changed)
+        with self.assertRaisesRegex(ValueError, "changed the evaluated verdict"):
+            acceptance.check_gate(bound_path, current_ref["path"])
         bound["dataset_scores"][1]["score"] = 0.99
         self.save("bound", bound)
         with self.assertRaisesRegex(ValueError, "changed the evaluated verdict"):

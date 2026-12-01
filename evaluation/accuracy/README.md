@@ -30,6 +30,25 @@
 
 模型精度评测统一选择精度 Skill 的 `flageval-api` 模式。提交前请用户确认每个任务的准确 `base_model_name`、`gen_kwargs` 和数据集范围，包括全量或显式样本子集。把确认的数据集 ID 写入 `datasets`，评测子集时按实际范围填写 `doc_ids`。运行端需要 Python 3 及到 FlagEval API 的网络访问，所选 `region` 的评测集群还需要能访问模型服务的 `eval_url`。按精度 Skill 冻结服务身份和其余输入。API 地址由 `FLAGEVAL_BASE_URL` 或子命令前的 `--base-url` 提供。
 
+### 芯片标注（提交必填）
+
+依据 [Auto_Evaluation接口文档1117 的 `EvalInfo.chip` 字段定义](https://jwolpxeehx.feishu.cn/wiki/P3dPwwlzIidK1ekez1KcQhHtnrc)（2026-12-01 核对），芯片名称使用 `厂商-芯片名称` 格式，例如 `Nvidia-H100`。接口省略该字段时默认使用 `Nvidia-H100`，因此本项目所有新提交的每个 `eval_infos[]` 条目必须显式填写 `chip`。仅填厂商、空值或带空白的值会在创建运行目录和网络提交前被拒绝。文档旧示例中仅填厂商的写法不作为命名依据；`region` 表示评测集群，不能代替芯片字段。
+
+文档未提供完整的平台/芯片枚举。下表是项目用于核对已观测硬件的厂商写法与格式示例，并非接口官方型号清单；示例型号只用于说明格式，实际提交必须替换为目标服务的真实型号。厂商匹配不区分大小写。
+
+| 项目平台 | 本地校验接受的厂商写法 | 格式示例 |
+|---|---|---|
+| `nvidia` | `Nvidia` | `Nvidia-H100` |
+| `metax` | `MetaX`、`沐曦` | `MetaX-C550` |
+| `ppu` | `T-Head`、`THead`、`平头哥` | `T-Head-ZW810E` |
+| `ascend` | `Huawei`、`华为` | `Huawei-Ascend910B` |
+| `mthreads` | `MooreThreads`、`MThreads`、`摩尔线程` | `MooreThreads-MTTS4000` |
+| `hygon` | `Hygon`、`海光` | `Hygon-DCUK100` |
+
+评测项目服务时，按精度 Skill 在提交中传入 `--service-manifest`，使用现场核验的 `performance_context.platform`、`device_model` 和 `device_ids`，并在案例记录设备观测来源及 SHA。runner 核对标签厂商、完整型号与清单中的平台/型号，以及请求的模型名和服务地址；型号可合并原始设备名称中相邻的完整词元，例如 `Ascend 910B` 对应 `Ascend910B`。型号从设备名称开头或已识别的厂商/平台前缀之后匹配，不接受把 `C550` 截成 `C55`，或单独取后面的显存容量充当型号。不能从 Host、评测集群或历史案例推断型号，缺少硬件事实时先补只读设备观测。清单校验不等于 runner 自动探测硬件。
+
+普通提交带清单时只接受单服务，收据保存清单路径和 SHA，标记 `chip_verification=service_manifest_matched`。API 工具也支持无清单的外部提交，此时仅校验格式，标记 `explicit_label_only`，不能声称芯片已和运行环境核对。所有新提交均记录 `chip_policy_version=1` 和实际提交的 `chip`。旧收据仍可续查与复核，不追填未知芯片、不改写旧请求、分数或结论。
+
 将以下示例保存为用户授权的产物目录中的请求 JSON，按确认的配置替换示例值。`eval_infos` 可包含多项。`eval_model` 是评测任务名和缓存复用标识，`model` 是服务实际暴露的模型名。显式 `datasets` 优先于 `mode` 绑定的数据集。`gen_kwargs` 是逗号分隔的参数字符串，用户确认使用平台默认时显式填写空字符串 `""`。`user_id` 由 runner 固定为整数 `2714`，允许省略。模型服务需要鉴权时，在相应条目填写 `"api_key_env": "MODEL_API_KEY"`，通过运行环境提供值。
 
 ```json
@@ -44,6 +63,7 @@
       "eval_model": "example-candidate-unique-run-id",
       "model": "ExampleModel",
       "base_model_name": "ExampleModel",
+      "chip": "Nvidia-H100",
       "eval_url": "https://model.example.com/v1/chat/completions",
       "tokenizer": "example-org/ExampleModel",
       "is_day0": true,
@@ -60,7 +80,8 @@ export FLAGEVAL_BASE_URL='https://flageval.example.com'
 run_dir='/external/case/flageval-run'
 
 python3 evaluation/accuracy/flageval_api.py submit \
-  --config /external/case/flageval-request.json --run-dir "$run_dir"
+  --config /external/case/flageval-request.json \
+  --service-manifest /external/case/service-before.json --run-dir "$run_dir"
 python3 evaluation/accuracy/flageval_api.py progress --run-dir "$run_dir"
 python3 evaluation/accuracy/flageval_api.py wait \
   --run-dir "$run_dir" --interval 30 --timeout 3600
@@ -91,6 +112,7 @@ python3 evaluation/accuracy/flageval_api.py collect --run-dir "$run_dir"
   "domain": "NLP",
   "region": "bj",
   "base_model_name": "ExampleModel",
+  "chip": "Nvidia-H100",
   "gen_kwargs": "temperature=0,max_gen_toks=1024",
   "tokenizer": "example-org/ExampleModel",
   "metric": "accuracy",
@@ -107,6 +129,8 @@ python3 evaluation/accuracy/flageval_api.py collect --run-dir "$run_dir"
 ```
 
 使用本页请求示例，确保 `eval_infos` 只有一个服务，`eval_url` 等于现场核验的 `/v1/chat/completions` 地址，`cached_only` 显式为 `false`。`datasets` 明确列出范围。正式任务由 runner 为 `eval_model` 添加唯一后缀。生成和保留两份独立的 service manifest 与进程观测，分别在实际提交前和任务结束后取证。用 `scripts/runtime_evidence.py identity` 观察同一服务 PID，并把观测原件及 SHA 填进 manifest 的 `runtime_evidence_files`，将该观测 SHA 填入 `runtime_evidence_sha256`。同时核实平台访问的地址、实际监听和后端路由确实对应已核验服务。[进程取证命令](../../docs/control-observation.md)
+
+新正式提交还要求契约冻结 `chip`，与请求中的值完全一致，并与前后服务清单中的平台和实际型号匹配。正式 gate 保存该标签及核验状态；`rebind` 和 `performance-bind` 沿用同一标签和原始分数，不允许把其他硬件结果转标到当前芯片。旧版无芯片字段的证据维持原有复核口径，不补造硬件标注。
 
 契约和提交配置使用同一个显式 `tokenizer`。如果平台使用的标识与服务的 `tokenizer_path` 不同，在两份 manifest 的 `flageval_tokenizer` 中记录已核验的平台标识，并保留实际 tokenizer 路径和 SHA。
 

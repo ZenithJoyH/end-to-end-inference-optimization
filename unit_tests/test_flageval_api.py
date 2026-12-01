@@ -71,6 +71,7 @@ class FlagEvalAPITest(unittest.TestCase):
         self.config.write_text(json.dumps({
             "domain": "MM", "mode": "FlagRelease", "region": "bj", "datasets": ["MMBench", "MMStar"],
             "eval_infos": [{"eval_model": name, "model": "served-model", "tokenizer": "",
+                            "chip": "Nvidia-H100",
                             "base_model_name": "comparison-model",
                             "eval_url": "https://model.example.test/v1", "api_key_env": "TEST_MODEL_API_KEY",
                             "gen_kwargs": 'temperature=0,until=["中文:$`"]'} for name in names],
@@ -120,7 +121,7 @@ class FlagEvalAPITest(unittest.TestCase):
         self.config.write_text(json.dumps(config))
         contract = {"schema_version": 1, "kind": "flageval_accuracy_contract", "metric": "accuracy",
                     "region": "bj", "domain": "MM", "api_base_url": BASE, "tokenizer": info["tokenizer"],
-                    "base_model_name": info["base_model_name"], "gen_kwargs": info["gen_kwargs"],
+                    "base_model_name": info["base_model_name"], "gen_kwargs": info["gen_kwargs"], "chip": info["chip"],
                     "datasets": [
                         {"id": "MMBench", "result_name": "MMBench", "expected_samples": 1000,
                          "score_scale": "percent", "threshold": threshold},
@@ -134,7 +135,7 @@ class FlagEvalAPITest(unittest.TestCase):
                    "service_instance_id": "observed-instance", "mode": "graph", "image_lineage": "verified",
                    "mount_parity": "passed", "flaggems_vllm_installed": False, "flaggems_vllm_sha256": None,
                    "launch_config": {"enable_prefix_caching": True, "launch_args": ["--enable-prefix-caching"]},
-                   "performance_context": {"platform": "fixture", "device_model": "fixture", "image_id": "fixture",
+                   "performance_context": {"platform": "nvidia", "device_model": "NVIDIA H100 80GB HBM3", "image_id": "fixture",
                                            "driver_version": "fixture", "device_runtime_version": "fixture",
                                            "device_ids": ["0"], "prefix_cache_state": "cold", "cache_preparation": "fixture"},
                    **{key: "a" * 64 for key in ("model_sha256", "tokenizer_sha256", "engine_sha256",
@@ -184,6 +185,9 @@ class FlagEvalAPITest(unittest.TestCase):
         self.assertEqual(payload, source)
         record = json.loads(self.receipt.read_text())
         self.assertEqual(record["submission_state"], "submitted")
+        self.assertEqual(record["chip_policy_version"], 1)
+        self.assertEqual(record["chip_verification"], "explicit_label_only")
+        self.assertEqual(record["request"]["eval_infos"][0]["chip"], "Nvidia-H100")
         self.assertEqual(record["response"]["results"][0]["err_msg"], "echo [redacted]")
         self.assertNotIn("test-secret", self.receipt.read_text())
         self.assertNotIn("api_key", self.receipt.read_text())
@@ -228,6 +232,8 @@ class FlagEvalAPITest(unittest.TestCase):
             "datasets": (missing, [], "MMBench", [""], ["  "], ["MMBench", 1]),
             "base_model_name": (missing, "", "  ", None, 17),
             "gen_kwargs": (missing, None, {"temperature": 0}, 0),
+            "chip": (missing, "", " ", None, 17, True, "Nvidia", "hygon", "T-Head",
+                     "Nvidia H100", "Nvidia-", "-H100", "Nvidia-H100\n", "Vendor-<Chip>"),
             "user_id": (0, 2713, "2714", 2714.0, True, None),
         }
         for field, invalid_values in cases.items():
@@ -414,6 +420,79 @@ class FlagEvalAPITest(unittest.TestCase):
         self.assertEqual(self.cli("collect", "--service-manifest", str(after))[0], 2)
         self.assertEqual(self.cli("progress", responses=[success()])[0], 0)
         self.assertEqual(json.loads(path.read_text()), record)
+
+    def test_ordinary_submission_binds_chip_to_service_manifest(self):
+        _, before, _ = self.formal_inputs()
+        code, _, _, calls = self.cli("submit", "--config", str(self.config),
+                                    "--service-manifest", str(before), responses=[submission(accepted())])
+        self.assertEqual(code, 0)
+        self.assertEqual(calls[0][1]["eval_infos"][0]["chip"], "Nvidia-H100")
+        receipt = json.loads(self.receipt.read_text())
+        self.assertEqual(receipt["chip_verification"], "service_manifest_matched")
+        self.assertEqual(receipt["chip_service"], acceptance.artifact(before))
+        self.assertNotIn("formal", receipt)
+
+    def test_ordinary_chip_manifest_mismatch_rejected_before_side_effects(self):
+        _, before, _ = self.formal_inputs()
+        original = json.loads(before.read_text())
+        variants = [
+            {**original, "model_name": "other"},
+            {**original, "base_url": "https://other.example.test/v1"},
+            {**original, "performance_context": {"platform": "metax", "device_model": "C550"}},
+            {**original, "performance_context": {"platform": "nvidia", "device_model": "H200"}},
+            {**original, "performance_context": {"platform": "nvidia"}},
+        ]
+        for service in variants:
+            with self.subTest(service=service):
+                before.write_text(json.dumps(service))
+                code, _, _, calls = self.cli("submit", "--config", str(self.config),
+                                            "--service-manifest", str(before))
+                self.assertEqual((code, calls), (2, []))
+                self.assertFalse(self.run_dir.exists())
+        before.write_text(json.dumps(original))
+        config = json.loads(self.config.read_text())
+        config["eval_infos"].append({**config["eval_infos"][0], "eval_model": "second"})
+        self.config.write_text(json.dumps(config))
+        self.assertEqual(self.cli("submit", "--config", str(self.config), "--service-manifest", str(before))[0], 2)
+        self.assertFalse(self.run_dir.exists())
+
+    def test_new_formal_submit_requires_frozen_matching_chip(self):
+        contract, before, _ = self.formal_inputs()
+        original_contract = json.loads(contract.read_text())
+        missing_chip = {key: value for key, value in original_contract.items() if key != "chip"}
+        for frozen in (missing_chip, {**original_contract, "chip": "Nvidia-H200"},
+                       {**original_contract, "chip": "nvidia-H100"}):
+            with self.subTest(frozen=frozen):
+                contract.write_text(json.dumps(frozen))
+                code, _, _, calls = self.cli("submit", "--config", str(self.config),
+                                            "--formal-contract", str(contract), "--service-manifest", str(before))
+                self.assertEqual((code, calls), (2, []))
+                self.assertFalse(self.run_dir.exists())
+        # A consistently mislabeled request/contract must still fail hardware binding.
+        config = json.loads(self.config.read_text())
+        config["eval_infos"][0]["chip"] = "MetaX-C550"
+        self.config.write_text(json.dumps(config))
+        contract.write_text(json.dumps({**original_contract, "chip": "MetaX-C550"}))
+        self.assertEqual(self.cli("submit", "--config", str(self.config),
+                                  "--formal-contract", str(contract), "--service-manifest", str(before))[0], 2)
+        self.assertFalse(self.run_dir.exists())
+
+    def test_chip_identity_survives_incidental_secret_text_overlap(self):
+        payload = json.loads(self.config.read_text())
+        snapshot = api.request_snapshot(payload, ["Nvidia"], formal=False)
+        self.assertEqual(snapshot["eval_infos"][0]["chip"], "Nvidia-H100")
+        self.assertNotIn("eval_url", snapshot["eval_infos"][0])
+
+    def test_legacy_receipt_without_chip_can_still_be_observed(self):
+        self.assertEqual(self.submit(submission(accepted()))[0], 0)
+        record = json.loads(self.receipt.read_text())
+        record.pop("chip_policy_version")
+        record.pop("chip_verification")
+        record["request"]["eval_infos"][0].pop("chip")
+        self.receipt.write_text(json.dumps(record))
+        old_receipt = self.receipt.read_bytes()
+        self.assertEqual(self.cli("collect", responses=[success(), result()])[0], 0)
+        self.assertEqual(self.receipt.read_bytes(), old_receipt)
 
     def test_formal_submission_inputs_and_wrong_acceptance_are_rejected(self):
         contract, before, after = self.formal_inputs()

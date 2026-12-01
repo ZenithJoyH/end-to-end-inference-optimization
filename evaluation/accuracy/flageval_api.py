@@ -17,6 +17,8 @@ import uuid
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from flageval_chip import CHIP_POLICY_VERSION, validate_chip, validate_service_chip
+
 
 RECEIPT = "flageval-run.json"
 FORMAL_RECEIPT = "flageval-formal-run.json"
@@ -204,6 +206,10 @@ def submission_payload(path):
             raise InputError(f"eval_infos entry {index} requires a tokenizer string.")
         if not isinstance(info.get("gen_kwargs"), str):
             raise InputError(f"eval_infos entry {index} requires an explicit gen_kwargs string.")
+        try:
+            validate_chip(info.get("chip"))
+        except ValueError as error:
+            raise InputError(f"eval_infos entry {index}: {error}") from None
         if info["eval_model"] in names:
             raise InputError("eval_model values must be distinct within a submission.")
         names.add(info["eval_model"])
@@ -278,7 +284,7 @@ def prepare_formal_submission(payload, contract_path, service_path, url):
     info = payload["eval_infos"][0]
     info["eval_model"] += "-" + uuid.uuid4().hex
     try:
-        validate_submission(contract, service, payload)
+        validate_submission(contract, service, payload, require_chip=True)
     except (ValueError, OSError, KeyError, TypeError, AttributeError):
         raise InputError("Formal submission does not match the frozen contract or starting service manifest.") from None
     return {"contract": contract_ref, "service_before": service_ref,
@@ -288,6 +294,9 @@ def prepare_formal_submission(payload, contract_path, service_path, url):
 def request_snapshot(payload, secrets, *, formal):
     drop_fields = SECRET_FIELDS | {"eval_url"}
     snapshot = redact(payload, secrets, drop_fields)
+    # Chip identity is public evaluation metadata, including for ordinary runs.
+    for info, saved_info in zip(payload["eval_infos"], snapshot["eval_infos"]):
+        saved_info["chip"] = info["chip"]
     if formal:
         # The validated scope and task identities must survive incidental
         # overlap with API key text, just as request UUIDs do.
@@ -295,22 +304,38 @@ def request_snapshot(payload, secrets, *, formal):
             snapshot[field] = payload[field]
         info = payload["eval_infos"][0]
         saved_info = redact(info, secrets, drop_fields)
-        for field in ("eval_model", "model", "tokenizer", "base_model_name", "gen_kwargs", "cached_only"):
+        for field in ("eval_model", "model", "tokenizer", "base_model_name", "gen_kwargs", "cached_only", "chip"):
             saved_info[field] = info[field]
         snapshot["eval_infos"] = [saved_info]
     return snapshot
 
 
 def submit(client, run_dir, config, *, formal_contract=None, service_manifest=None):
-    if (formal_contract is None) != (service_manifest is None):
+    if formal_contract is not None and service_manifest is None:
         raise InputError("Formal submission requires both --formal-contract and --service-manifest.")
     payload, secrets = submission_payload(config)
     record = {"schema_version": 1, "kind": "submission", "base_url": client.url,
               "domain": payload["domain"], "submission_state": "submitting",
+              "chip_policy_version": CHIP_POLICY_VERSION,
+              "chip_verification": "explicit_label_only",
               "requests": []}
     if formal_contract is not None:
         formal = prepare_formal_submission(payload, formal_contract, service_manifest, client.url)
         record["formal"] = formal
+        record["chip_verification"] = "service_manifest_matched"
+    elif service_manifest is not None:
+        service, service_ref = capture_object(service_manifest, "chip service manifest")
+        if len(payload["eval_infos"]) != 1:
+            raise InputError("A chip service manifest must identify exactly one eval_infos entry.")
+        info = payload["eval_infos"][0]
+        try:
+            validate_service_chip(info["chip"], service)
+            if info["model"] != service.get("model_name") or info["eval_url"] != service.get("base_url"):
+                raise ValueError("chip service manifest identifies a different model or endpoint")
+        except ValueError as error:
+            raise InputError(str(error)) from None
+        record["chip_service"] = service_ref
+        record["chip_verification"] = "service_manifest_matched"
     record["request"] = request_snapshot(payload, secrets, formal=formal_contract is not None)
     run_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
     path = run_dir / RECEIPT
@@ -322,6 +347,13 @@ def submit(client, run_dir, config, *, formal_contract=None, service_manifest=No
         try:
             checked_object(formal["contract"], "formal contract")
             checked_object(formal["service_before"], "starting service manifest")
+        except InputError:
+            record["submission_state"] = "rejected"
+            write_private(path, record)
+            raise
+    elif "chip_service" in record:
+        try:
+            checked_object(record["chip_service"], "chip service manifest")
         except InputError:
             record["submission_state"] = "rejected"
             write_private(path, record)
@@ -615,7 +647,8 @@ def main(argv=None):
     submit_parser.add_argument("--config", required=True, type=Path)
     submit_parser.add_argument("--run-dir", required=True, type=Path)
     submit_parser.add_argument("--formal-contract", type=Path, help="frozen formal FlagEval contract")
-    submit_parser.add_argument("--service-manifest", type=Path, help="service evidence before formal submission")
+    submit_parser.add_argument("--service-manifest", type=Path,
+                               help="observed service evidence; binds chip/model/endpoint, required for formal")
     for name, purpose in (("progress", "fetch one progress snapshot"),
                           ("wait", "observe until a terminal state or deadline"),
                           ("collect", "collect results after successful progress")):

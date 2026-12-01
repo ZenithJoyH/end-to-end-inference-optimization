@@ -258,7 +258,7 @@ Agent 的职责是：
 - 执行前读取 `docs/skills-project-contract.md`，将 Skill 方法映射到本项目的 runner、容器、
   服务、目录和原生回执。该契约只承担项目适配；本项目规则和用户范围可以收紧执行边界，
   但不能静默替换或削弱 Skill 方法。
-- 模型精度评测统一走 `flageval-api`。提交前按精度 Skill 向用户确认 `base_model_name`、`gen_kwargs` 和数据集范围，平台 `user_id` 使用 `2714`。
+- 模型精度评测统一走 `flageval-api`。提交前按精度 Skill 向用户确认 `base_model_name`、`gen_kwargs` 和数据集范围，平台 `user_id` 使用 `2714`。每个条目的 `chip` 按[接口规定](https://jwolpxeehx.feishu.cn/wiki/P3dPwwlzIidK1ekez1KcQhHtnrc)显式填写 `厂商-芯片名称`，项目服务带 `--service-manifest` 核对实际平台与型号；新正式契约同时冻结 `chip`。不得依赖接口的 H100 默认值或改写历史芯片/实验结论，细则见[芯片标注](evaluation/accuracy/README.md#芯片标注提交必填)。
 - 选新场景/方向、收到影响决策的新结果、热点迁移或规划复盘时，按 [SOP C0.4](docs/performance-optimization-sop.md#c04-系统诊断自动衔接规划复盘)
   自动检查 CPU 热点/等待、通信和 rank 负载信号；按 [C3.1](docs/performance-optimization-sop.md#c31-通算融合与-overlap-候选)评估通算融合、通信/拷贝与计算 overlap、kernel 内预取/流水，
   无需用户逐次点名，不强制实施或全量诊断。核实目标平台实际能力/依赖，不把晚到当网络慢或双 stream 图当收益；不相关或已有证据足够时不新增采集。

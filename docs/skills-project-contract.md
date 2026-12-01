@@ -83,6 +83,7 @@ JSON、日志、响应、样本和 Trace 保存在用户批准的远端 case 目
 
 - 方法入口：`skills/inference-accuracy-evaluation/SKILL.md`；模式为 `baseline-sanity`、`minimal-regression`、`formal-gate`、`gate-check`、`flageval-api`。
 - 模型精度评测统一通过 `flageval-api`。每次提交前由用户确认 `base_model_name`、`gen_kwargs` 和数据集范围，平台 `user_id` 固定为 `2714`。以平台 `request_id` 和运行目录的收据续接，在既有案例记录保存确认内容、摘要、路径和 SHA。[FlagEval runner](../evaluation/accuracy/README.md#flageval-api-评测)
+- 每个新提交条目显式填写 `chip`，遵守[接口文档](https://jwolpxeehx.feishu.cn/wiki/P3dPwwlzIidK1ekez1KcQhHtnrc)的 `厂商-芯片名称` 格式；不省略后继承 `Nvidia-H100` 默认值，不以 `region` 或 Host 猜型号。项目服务提交带 `--service-manifest`，对照现场 `performance_context.platform/device_model/device_ids`，记录设备观测来源、标签和核验状态。新正式契约同时冻结完全相同的 `chip`；旧证据保留原始字段和结论。[芯片标注与本地平台映射](../evaluation/accuracy/README.md#芯片标注提交必填)
 - 本项目按预冻结阈值判定正式精度。FlagEval 的每个数据集均须满足 `score >= threshold`，等于阈值视为通过。
   不再使用相对 baseline、最大允许回退或输出健康审查作为附加精度门槛。
 - 快速 trial 先以代表 shape 数值和完整调用 microbenchmark 筛选；入选局部算子候选在目标平台设备补齐 reference/边界/真实目标与 fallback shape、适用 graph capture/至少两次变输入 replay；

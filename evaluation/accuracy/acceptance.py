@@ -708,6 +708,8 @@ def rebound_verdict(source):
     keys = ("score", "threshold", "criterion")
     if source["schema_version"] == 8:
         keys += ("request_id", "metric", "dataset_scores", "limiting_dataset", "score_scale")
+        if "chip_policy_version" in source:
+            keys += ("chip", "chip_policy_version", "chip_verification")
     return {key: source[key] for key in keys}
 
 
