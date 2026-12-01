@@ -1,5 +1,7 @@
 # 性能优化案例索引
 
+[文档总导航](../README.md) · [模型记录](../../models/README.md) · [案例模板](TEMPLATE.md)
+
 按平台查找案例，同一组内按案例日期倒序排列。点击案例查看结论、适用条件和实验主记录。
 
 ## 索引
@@ -10,6 +12,7 @@
 
 | 案例日期 | 模型与问题 |
 |---|---|
+| 2026-11-17 | [MiniMax-H3 / mx-104 · 完整Gems/FGV接入版优化](20261117-h3-mx104-non-gemm-gems/README.md) · opt004保留有效接入，C2三测median68.950s/CV2.009%，原适配参照53.057s；完整接入父版70.134s但CV6.079%稳态未过，尚未超越原路径，正式媒体质量未验。opt003范围不符仅历史。 |
 | 2026-11-05 | [Qwen3-VL · opt16 采样路径的同机热态 1K 对照](../../models/Qwen3-VL-30B-A3B-Instruct/metax/20261105-qwen3vl-opt16-hot1k-mx59-001/README.md) |
 | 2026-11-05 | [Qwen3-VL opt17 C64 accuracy，mx-59](../../models/Qwen3-VL-30B-A3B-Instruct/metax/20261105-qwen3vl-c64-accuracy-mx59-001/README.md) |
 | 2026-11-05 | [C588 Host PCIe 单 die 与双 die 带宽归因](20261105-metax-pcie-c588-bottleneck/README.md) |
@@ -53,20 +56,31 @@
 
 | 案例日期 | 模型与问题 |
 |---|---|
+| 2026-11-24 | [AREX-2 / PPU-166 · 非 prefix cache profiling 与优化](20261124-arex2-ppu166-noprefix-prof-opt/README.md) |
+| 2026-11-24 | [Senova-4B-v4 / PPU-166 · 非 prefix cache profiling 与 FlagGems 后端替换](20261124-senova4b-ppu166-noprefix-prof-opt/README.md) · decode 访存主导（GEMM 49.7%、GDN decode 19.3%、attention 15.5%、lm_head 7.5%）；USE_FLAGGEMS=0 使吞吐 +3.3%、TTFT -20.0%，重放 GPQA 0.4242/MMLU 0.6800 均过门槛；M=64 GEMM split-K 特化证伪（vendor 已达读 roof 68%，Triton 仅 2 shape 微胜，E2E 无收益）；GDN decode 归因（2.895 ms/step profiled，隔离 1.59 TB/s 达读 roof 95%，调参无收益）；交付版改用 FlagGems 窄黑名单（GEMM 家族+20 项点/拷贝类）替代全量关闭：吞吐 +2.3%、TPOT -3.3%。 |
+| 2026-11-24 | [BGE-reranker-v2-m3 / PPU-166 · 非 prefix cache profiling 与 GEMM 后端替换](20261124-bge-reranker-ppu166-noprefix-prof-opt/README.md) · 稳态 GEMM 占 78%；vendor GEMM 使主场景 p50 -11.6%、长文档 -69~-88%，数值不变。 |
+| 2026-10-27 | [Hy4 · 长上下文吞吐、KV 抢占与 watermark](20261027-hy4-ppu03-e2e/README.md) |
+| 2026-10-23 | [Hy4 多模态启动适配](../../models/Hy4/ppu/20261023-hy4-testing-ppu03-startup/README.md) · [精度定位](../../models/Hy4/ppu/20261023-hy4-testing-ppu03-startup/optimize/vl-correctness-002.md) |
 | 2026-10-22 | [MiniMax Flash 原容器64并发精度重测](20261022-minimax-m31-old-container-c64-accuracy/README.md) |
 | 2026-10-21 | [MiniMax Flash 新 topk-sigmoid 容器精度](20261021-minimax-m31-topk-sigmoid-tp8-accuracy/README.md) |
 | 2026-10-21 | [MiniMax-M3.1 算子接入与适配整理](20261021-minimax-m31-topk-sigmoid-integration/README.md) |
 | 2026-10-21 | [MiniMax Flash1019 移除 top-k patch 精度复测](20261021-minimax-m31-no-topk-patch-tp8-accuracy/README.md) |
 | 2026-10-21 | [MiniMax Flash1019 编译器dot-K16精度复测](20261021-minimax-m31-dot-k16-tp8-accuracy/README.md) |
+| 2026-10-21 | [HY4-preview · 索引批处理与稳态 profiling](20261021-hy4-preview-ppu03-e2e/README.md) |
 | 2026-10-20 | [MiniMax-M3.1 Flash 最新栈 / PPU-07 前8卡全量精度](20261020-minimax-m31-latest-stack-tp8-0-7-accuracy/README.md) |
 | 2026-10-20 | [MiniMax-M3.1 Flash / PPU-07 最新栈迁移](20261020-minimax-m31-latest-stack-migration/README.md) |
+| 2026-10-20 | [HY4-preview / PPU-03 初步性能探索](20261020-hy4-preview-ppu03-initial-perf/README.md) |
+| 2026-10-20 | [HY4-preview / PPU-03：8192预算初测](20261020-hy4-preview-ppu03-batched8192/README.md) |
 | 2026-10-19 | [MiniMax-M3.1 Flash1019 / PPU-07 三项精度](20261019-minimax-m31-flash-ppu-tp8-accuracy/README.md) |
+| 2026-10-18 | [PPU-03 / hy4-preview 三仓库版本更新](20261018-hy4-preview-ppu03-repo-update/README.md) |
+| 2026-10-18 | [HY4 / PPU-03：024plugin-opt 与两个 gems-opt 的兼容迁移](20261018-hy4-preview-ppu03-migration/README.md) |
 | 2026-10-17 | [MiniMax-M3 / PPU-13 指定 Plugin 分支验证](20261017-minimax-m3-ppu13-plugin-support/README.md) · [实验记录](../../models/MiniMax-M3/ppu/20261017-minimax-m3-ppu13-plugin-support/optimize/README.md) |
 | 2026-10-15 | [Qwen3.8-Flash-Next 优化容器复刻至 PPU-07](20261015-qwen38-flash-next-ppu07-container/README.md) |
 | 2026-10-10 | [MiniMax-M3.1 Flash W8A8（09-29 preview） / PPU-07 / TP8 优化](20261010-minimax-m31-w8a8-ppu-tp8-e2e/README.md) · [实验记录](../../models/MiniMax-M3.1-Flash-W8A8/ppu/optimize/README.md) |
 | 2026-10-08 | [MiniMax-M3.1 Flash W8A8 · 总吞吐优化](20261008-minimax-m31-w8a8-ppu-e2e/README.md) · [实验记录](../../models/MiniMax-M3.1-Flash-W8A8/ppu/optimize/README.md) |
 | 2026-09-21 | [MiniMax-M3 · PPU 端到端优化](20260921-minimax-m3-ppu-e2e/README.md) |
 | 2026-09-19 | [Qwen3.8-Flash-Next · Mixed 吞吐、调度间隙与 MoE](20260919-qwen38-flash-next-ppu-e2e/README.md) · [实验记录](../../models/Qwen3.8-Flash-Next/ppu/optimize/README.md) |
+| 2026-09-14 | [Hy4-preview W8A8 · PPU 端到端优化](20260914-hy4-preview-ppu-e2e/README.md) |
 | 2026-09-11 | [GLM-5.3-Flash-BF16 · Sparse MLA、MoE 与 graph 派发](20260911-glm53-flash-ppu-e2e/README.md) · [Plugin PR](../../models/GLM-5.3-Flash-BF16/ppu/optimize/20261102-plugin-sparse-mla-pr-63.md) |
 | 2026-09-04 | [xing4 / PPU-01：隔离吞吐优化](20260904-xing4-ppu-isolated-e2e/README.md) |
 
@@ -80,20 +94,6 @@
 | 2026-09-03 | [GLM-5.2 W8A8 · 稀疏注意力、MoE 与 KV 抢占](20260903-imported-glm-5-2-w8a8/README.md) |
 | 2026-09-03 | [DeepSeek-V4-Flash W8A8 · Indexer、Sparse MLA 与缓存复制](20260903-imported-deepseek-v4-flash-w8a8/README.md) |
 
-### 既有案例详表
-
-| 案例 ID | 模型 | 平台/硬件 | 引擎 | Workload | 瓶颈 | 主要改动 | 结果 | 证据等级 |
-|---|---|---|---|---|---|---|---|---|
-| [20261021-hy4-preview-ppu03-e2e](20261021-hy4-preview-ppu03-e2e/README.md) | HY4-preview W8A8 | TP16 PPU-ZW810E / PPU-03 | env031 Plugin/FGV45e/FG3ba | P1K目标；三阶段C8/N8里程碑 | profiling主机OOM；短上下文索引CPU逐行开销 | fw001批量range未安装；fw002一处PPU特化去重补丁，库版本不升级 | 81轮B/C/R：Prefill12.88x、Mixed4.84x通过；Decode异步分批/Prefill干扰已定位；新增28.6s为TopK冷JIT/TTGIR，fw002修复后16rank精确Mixed无编译、约4.2s；原incomplete保留；无新正式gate | fw001历史Prefill/Mixed reproduced；003正式Decode波动/211证据冻结；004四targeted B/C/R passed，Mixed4.934x/P4K+40.913%；837SHA已核验；同15行已保留并新验证通过/119SHA核验；005启动控制parser错误/0请求/41文件冻结；006 C16两组54新轮BCR passed，Prefill12.780x/Mixed6.497x，漂移≤2.374%，619项冻结复核；007 C32基线/候选各18轮passed，回退Prefill9轮准入/独立复验passed，Mixed采集中；收益待比较，正式验收incomplete；最终验收incomplete |
-| [HY4-preview PPU-03 初步性能](20261020-hy4-preview-ppu03-initial-perf/README.md) | HY4-preview W8A8 | TP16 PPU-ZW810E / PPU-03 | vLLM 0.24.0 + Plugin + FlagGems | P1K/D128/C8/N8 缩减 Mixed；正式四场景未测 | Decode 基线波动，TPOT 守护失败 | batched-token 2048→512 候选已回退 | Mixed 输出 10.18→9.85 token/s，原 8010 已恢复；无新精度 gate | observation；正式比较 incomplete |
-| [HY4-preview PPU-03 Plugin迁移](20261018-hy4-preview-ppu03-migration/README.md) | HY4-preview W8A8 | TP16 PPU-ZW810E / PPU-03 | vLLM 0.24.0 + Plugin + FlagGems-vllm/FlagGems | GPQA Diamond 198 题/C64；非性能优化 | 新旧 Plugin、INT8 与 sparse MLA 接口兼容 | HY4 Plugin 接入及 BF16 算子适配，2048 配置保留 | strict 183/198=92.42%，超过 87% 门槛；完整性能未验收 | 精度 gate 已绑定；性能未测 |
-| [20261018-hy4-preview-ppu03-repo-update](20261018-hy4-preview-ppu03-repo-update/README.md) | hy4-preview 容器 | PPU-03 | vLLM0.24.0；Plugin024plugin-opt、两Gems gems-opt | 指定分支更新；无推理测试 | 非性能任务；新Plugin分支缺原HY4模块 | 私有源码及安装完整备份，固定SHA替换与editable重装 | 三包实际导入/入口/干净工作区通过；HY4运行未验证 | version update verified / model not run |
-| [20260914-hy4-preview-ppu-e2e](20260914-hy4-preview-ppu-e2e/README.md) | Hy4-preview W8A8 linear/MoE | TP16 PPU-ZW810E / PPU-07 | vLLM 0.24.0 + Plugin + FlagGems | P4096/D1024/C64/N128；缩减 profiling | sparse MLA、fused MoE、scaled MM、Indexer 同步与冷启动 | Plugin/FlagGems 算子与数据流特化，native router MM | 最新稳态 278.14 output tok/s；较前 checkpoint +22.10%；正式 A/B/revert 待补 | `reproduced` |
-
-- [HY4-preview PPU-03 新FGV下8192预算对比](20261020-hy4-preview-ppu03-batched8192/README.md)：新anchor独立初测完成；8192无净吞吐收益且TTFT守护失败，已恢复2048；Decode参考未稳，无GPQA。
-
-Hy4-preview 2026-10-23 更新：007 C32 已完成并冻结：54轮全新测量、两原生比较passed，0丢轮；Prefill总吞吐12.599x，Mixed输出7.81187x，全部B/R指标最大漂移0.953954%。621项SHA及3份服务日志固定前缀独立复核passed。007完成时为before回退服务，后已按用户切换新权重指令精确停止；旧候选未自动保留。008稳态profiling已准备本地契约、三阶段dry-run、流式校验器（17项）、预热准入（24项）及进程树资源采样/判定（27项本地检查）；实际watchdog、原生回执和生命周期尚待集成，未部署/采集。acceptance仍incomplete，无精度gate或C64正式结论。 [记录](20261021-hy4-preview-ppu03-e2e/README.md)
-
 ## 维护方式
 
-历史记录中的 heartbeat/automation 标识、`codex/*` 分支和 `~/.codex` 产物路径是当时执行器的证据，不代表当前环境；新旧执行器的进度监控、会话和权限映射见[执行说明](../agent-execution.md#执行环境适配codex-与-dsh)。案例 ID 沿用 `YYYYMMDD-<model>-<platform>-<short-objective>`。新案例用[摘要模板](TEMPLATE.md)记录目标、结论、适用边界和证据链接。每个案例只占一行，结果变化时更新原案例；逐轮实验写入模型的 `optimize/`。历史直接指向模型主记录的条目沿用原入口。
+历史记录中的 heartbeat/automation 标识、`codex/*` 分支和 `~/.codex` 产物路径是当时执行器的证据，不代表当前环境；当前任务的进度与恢复流程见[执行说明](../agent-execution.md#任务进度与恢复)。案例 ID 沿用 `YYYYMMDD-<model>-<platform>-<short-objective>`。新案例用[摘要模板](TEMPLATE.md)记录目标、结论、适用边界和证据链接。每个案例只占一行，结果变化时更新原案例；逐轮实验写入模型的 `optimize/`。历史直接指向模型主记录的条目沿用原入口。

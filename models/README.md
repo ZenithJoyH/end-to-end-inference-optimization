@@ -1,12 +1,47 @@
 # 模型优化记录导航
 
-2026-11-02 案例快照（11-04 更新模型归类），覆盖 **10 个模型、53 个独立/旧布局案例**。MiniMax-M3.1 旧混合目录仅作为迁移索引，不计作第三个实验案例。
+[项目首页](../README.md) · [文档总导航](../docs/README.md) · [案例索引](../docs/cases/README.md) · [产物契约](../docs/model-artifact-contract.md)
+
+## 当前本地目录入口
+
+2026-12-01 按本地实际目录整理，本批覆盖 **19 个模型目录**。表内入口只表示存在本地记录，不代表服务仍在运行或已完成正式验收。优先进入模型/平台 README；缺少总览时直接链接已有案例或目录。
+
+| 模型目录 | 平台记录入口 |
+|---|---|
+| AREX-2 | [ppu](AREX-2/ppu/20261124-arex2-ppu166-noprefix-prof-opt/README.md) |
+| BGE-M3 | [metax](BGE-M3/metax/20261105-bge-m3-mx59-base-1k/README.md) |
+| [BGE-reranker-v2-m3](BGE-reranker-v2-m3/README.md) | [ppu](BGE-reranker-v2-m3/ppu/README.md) |
+| [DeepSeek-V4-Flash-W8A8](DeepSeek-V4-Flash-W8A8/README.md) | [metax](DeepSeek-V4-Flash-W8A8/metax/README.md) |
+| GLM-5.3-Flash-BF16 | [ppu](GLM-5.3-Flash-BF16/ppu/README.md) |
+| GLM-5.3-Flash-W8A8 | [metax](GLM-5.3-Flash-W8A8/metax/20261120-glm53-w8a8-mx104-noprefix-profile-01/README.md) |
+| [Hy4](Hy4/README.md) | [ppu](Hy4/ppu/README.md) |
+| [Hy4-preview](Hy4-preview/README.md) | [ppu](Hy4-preview/ppu/README.md) |
+| MinerU2.5-Pro-2605-1.2B | [ppu](MinerU2.5-Pro-2605-1.2B/ppu/20261124-mineru-ppu166-noprefix-prof-opt/README.md) |
+| MiniMax-H3 | [metax](MiniMax-H3/metax/README.md) |
+| [MiniMax-M3](MiniMax-M3/README.md) | [metax](MiniMax-M3/metax) · [ppu](MiniMax-M3/ppu/README.md) |
+| [MiniMax-M3.1-Flash-W8A8](MiniMax-M3.1-Flash-W8A8/README.md) | [ppu](MiniMax-M3.1-Flash-W8A8/ppu/README.md) |
+| [Qwen3-VL-30B-A3B-Instruct](Qwen3-VL-30B-A3B-Instruct/README.md) | [metax](Qwen3-VL-30B-A3B-Instruct/metax/README.md) |
+| [Qwen3.6-27B](Qwen3.6-27B/README.md) | [metax](Qwen3.6-27B/metax/README.md) |
+| [Qwen3.6-35B-A3B](Qwen3.6-35B-A3B/README.md) | [metax](Qwen3.6-35B-A3B/metax/README.md) |
+| Qwen3.8-Flash-Next | [metax](Qwen3.8-Flash-Next/metax/README.md) · [ppu](Qwen3.8-Flash-Next/ppu/README.md) |
+| Senova-4B-v4 | [ppu](Senova-4B-v4/ppu/README.md) |
+| [xing4](xing4/README.md) | [ppu](xing4/ppu/README.md) |
+| xing4.1-preview | [metax](xing4.1-preview/metax) |
+
+接续任务时，先确定模型、平台及 Host/拓扑对应的 case，再读取该案例的 `baseline/state.yml`、`optimize/state.yml`、`acceptance/state.yml` 与 `optimize/README.md`。旧的直接位于平台目录下的布局继续兼容；不要把不同 Host 或案例的“最新”状态合并。
+
+## 历史整理快照与后续专题
+
+以下保留原整理日期、数量和原状态描述，用于追溯当时的维护范围；当前任务以对应案例主记录为准。
+
+2026-11-02 案例快照（11-04 更新模型归类），覆盖 **11 个模型、55 个独立/旧布局案例**。MiniMax-M3.1 旧混合目录仅作为迁移索引，不计作第三个实验案例。Hy4 正式版三个案例仅在本地维护。
 
 | 模型 | 案例数 | 维护边界 |
 |---|---:|---|
 | [DeepSeek-V4-Flash-W8A8](DeepSeek-V4-Flash-W8A8/README.md) | 2 | 已整理阶段入口、指标范围与实验导航 |
 | GLM-5.3-Flash-BF16 | 1 | 按用户要求保持文件不动 |
 | [Hy4-preview](Hy4-preview/README.md) | 6 | 已整理阶段入口、指标范围与实验导航 |
+| [Hy4](Hy4/README.md) | 3 | 多模态启动适配与端到端优化共用 W8A8 权重路径；第三个案例为 PPU-166 no-MTP 启动诊断 |
 | [MiniMax-M3](MiniMax-M3/README.md) | 3 | 已整理阶段入口、指标范围与实验导航 |
 | [MiniMax-M3.1-Flash-W8A8](MiniMax-M3.1-Flash-W8A8/README.md) | 13 | 已整理阶段入口、指标范围与实验导航 |
 | [Qwen3-VL-30B-A3B-Instruct](Qwen3-VL-30B-A3B-Instruct/README.md) | 17 | 已整理阶段入口、指标范围与实验导航 |
@@ -28,6 +63,9 @@
 | Hy4-preview / 20261020-hy4-preview-ppu03-initial-perf | completed_bounded_initial_probe_no_optimization_retained | not_run; existing current accuracy gate unavailable | incomplete comparison; negative targeted observation,512notretained | [baseline](Hy4-preview/ppu/20261020-hy4-preview-ppu03-initial-perf/baseline/README.md) · [optimize](Hy4-preview/ppu/20261020-hy4-preview-ppu03-initial-perf/optimize/README.md) · [acceptance](Hy4-preview/ppu/20261020-hy4-preview-ppu03-initial-perf/acceptance/README.md) |
 | Hy4-preview / 20261021-hy4-preview-ppu03-e2e | user_paused_multimodal_adaptation_separate_case | source_acc006_passed_clone10_fixed_sanity_passed_no_formal_clone_gate | 004 and006 bounded targeted BCR passed;006 all54rounds new, Mixed6.49748x/Prefill12.77954x, no formal C64 acceptance | [baseline](Hy4-preview/ppu/20261021-hy4-preview-ppu03-e2e/baseline/README.md) · [optimize](Hy4-preview/ppu/20261021-hy4-preview-ppu03-e2e/optimize/README.md) · [acceptance](Hy4-preview/ppu/20261021-hy4-preview-ppu03-e2e/acceptance/README.md) |
 | Hy4-preview / legacy-platform-layout | optimizing | — | — | [baseline](Hy4-preview/ppu/baseline/README.md) · [optimize](Hy4-preview/ppu/optimize/README.md) · [acceptance](Hy4-preview/ppu/acceptance/README.md) |
+| Hy4 / 20261023-hy4-testing-ppu03-startup | 98_clean_original7_red64_failed_stopped_restored | — | — | [baseline](Hy4/ppu/20261023-hy4-testing-ppu03-startup/baseline/README.md) · [optimize](Hy4/ppu/20261023-hy4-testing-ppu03-startup/optimize/README.md) · [acceptance](Hy4/ppu/20261023-hy4-testing-ppu03-startup/acceptance/README.md) |
+| Hy4 / 20261027-hy4-ppu03-e2e | running-p32k-mixed-baseline | passed | incomplete | [baseline](Hy4/ppu/20261027-hy4-ppu03-e2e/baseline/README.md) · [optimize](Hy4/ppu/20261027-hy4-ppu03-e2e/optimize/README.md) · [acceptance](Hy4/ppu/20261027-hy4-ppu03-e2e/acceptance/README.md) |
+| Hy4 / 20261117-hy4-ppu166-startup-diagnosis | startup diagnosis | — | — | [baseline](Hy4/ppu/20261117-hy4-ppu166-startup-diagnosis/baseline/README.md) · [optimize](Hy4/ppu/20261117-hy4-ppu166-startup-diagnosis/optimize/README.md) · [acceptance](Hy4/ppu/20261117-hy4-ppu166-startup-diagnosis/acceptance/README.md) |
 | MiniMax-M3 / 20261015-minimax-m3-ppu13-clone | accformal005_full_gpqa_passed_183_of_198 | — | — | [baseline](MiniMax-M3/ppu/20261015-minimax-m3-ppu13-clone/baseline/README.md) · [optimize](MiniMax-M3/ppu/20261015-minimax-m3-ppu13-clone/optimize/README.md) · [acceptance](MiniMax-M3/ppu/20261015-minimax-m3-ppu13-clone/acceptance/README.md) |
 | MiniMax-M3 / 20261017-minimax-m3-ppu13-plugin-support | fp32_router_default_off_CPU629_passed_PPU_model_pending | — | — | [baseline](MiniMax-M3/ppu/20261017-minimax-m3-ppu13-plugin-support/baseline/README.md) · [optimize](MiniMax-M3/ppu/20261017-minimax-m3-ppu13-plugin-support/optimize/README.md) · [acceptance](MiniMax-M3/ppu/20261017-minimax-m3-ppu13-plugin-support/acceptance/README.md) |
 | MiniMax-M3 / legacy-platform-layout | op013_code_migrated_to_latest_runtime_validation_pending | — | — | [baseline](MiniMax-M3/ppu/baseline/README.md) · [optimize](MiniMax-M3/ppu/optimize/README.md) · [acceptance](MiniMax-M3/ppu/acceptance/README.md) |

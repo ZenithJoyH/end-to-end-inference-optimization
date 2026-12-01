@@ -2,7 +2,9 @@
 
 面向**已经完成适配的模型推理服务**，由 Agent 协同完成运行事实核验、性能基线、瓶颈定位、单变量优化、正确性回归和结果归档。
 
-主 Agent 主要负责规划、协调和验收；除 [AGENTS.md 第 5.5 节](AGENTS.md#55-主-agent-协调与-dsh-headless-执行)列明的直接执行例外外，可独立交付的分析、实现和测试必须委派给执行子 Agent。远端默认使用对应目标机器的 `dsh headless`（Codex 环境沿用其原任务/子 Agent 机制），按恢复规则回退到内置子 Agent；纯本地任务保持本地委派。执行前分配、例外记录和交接见[执行说明](docs/agent-execution.md#具体执行必须委派)，命令示例不授予主 Agent 额外执行权限。
+优化前先冻结可比的工作拓扑；需要比较部署方案时，按[拓扑探索流程](docs/performance-optimization-sop.md#a11-拓扑探索)完成静态筛选、必要校准和代表性端到端选择，再投入依赖该拓扑的算子与通信深调。后续工作点变化可重开选择，无需先证明全局最优。
+
+项目[默认单 Agent 执行](AGENTS.md#55-单-agent-执行与恢复)，由当前 Agent 负责分析、实施、验证与交付，仅在用户明确要求时使用子 Agent。按[执行说明](docs/agent-execution.md#执行准备与阶段核查)使用现成工具、观察运行事件及复用有效证据，远端操作遵循项目入口和原授权。
 
 项目以端到端收益为依据，关注 TTFT、TPOT/ITL、吞吐、尾延迟、显存、稳定性和资源成本。局部 kernel 加速需要在真实服务路径中兑现；最终代码还需符合 `vllm-plugin-FL` 的框架设计，具备多模型、多平台兼容性及后续提交 PR 所需的证据。
 
@@ -10,95 +12,30 @@
 
 ## 文档导航
 
-实际优化以 **SOP 为执行主线**。先确认任务规则，再根据当前阶段查阅专项说明；技术资料用于解释瓶颈和选择实验。
+[完整文档导航](docs/README.md)按任务、规范、工具、知识和历史记录分类，具体入口如下：
 
-### 开始任务：规则与流程
-
-- [AGENTS.md](AGENTS.md)：明确 Agent 的职责、授权范围、远端操作边界和必须遵守的约束。
-- [性能优化 SOP](docs/performance-optimization-sop.md)：组织从目标预检、基线、诊断到实验、验收和复盘的完整流程。
-- [Agent 执行说明](docs/agent-execution.md)：具体执行委派、主 Agent 直接执行例外、任务观察、恢复和验收分工。
-- [控制记录、运行证据与启动核对](docs/control-observation.md)提供短状态、原生日志进度、设备/PID 取证和单 Host 启动登记入口。
-
-### 执行任务：按阶段查阅
-
-| 当前阶段 | 查阅文档 | 解决的问题 |
-|---|---|---|
-| 定义实验 | [实验契约](docs/experiment-contract.md) | 测什么、怎样比较、以什么标准判断、记录哪些字段 |
-| 准备环境 | [容器隔离流程](docs/container-isolation.md) | 怎样继承有效适配状态、保持挂载一致并隔离源码修改 |
-| 核验 vLLM 专用算子栈 | [FlagGems-vllm 仓库讲解](docs/flaggems-vllm-analysis.md) | Plugin 怎样调用 vLLM 专用算子、如何定位通用实现与 vendor backend |
-| 核验通用算子后端 | [FlagGems 仓库讲解](docs/flaggems-analysis.md) | ATen 注册、通用/vendor 实现选择、算子测试和调优入口在哪里 |
-| 设计与整理改动 | [Plugin 设计与 PR 准备](docs/plugin-change-review.md) | 改动放在哪个扩展点、影响哪些模型/平台、如何准备最终补丁 |
-| 修改 Plugin | [推理框架插件开发规范 v1](docs/plugin-development-standard-v1.md) | 按任务读取 A1–H10：代码归属、分发、补丁、配置、状态/graph、验证与交付、量化接入 |
-| 修改或接入算子 | [算子层开发规范](docs/operator-development-standard.md) | 按任务读取 A1–F6；FlagGems 仅提供 ATen 能力，FlagGems-vllm 提供 vLLM 融合算子能力 |
-| 执行评测与验收 | [评测入口](evaluation/README.md) | 使用哪个 runner、怎样运行、如何核验精度与性能证据 |
-
-### 分析问题：查架构、算子和案例
-
-- **理解执行与接入层**：[Plugin 架构分析](docs/vllm-plugin-FL-analysis.md) 用于定位调用链、模块职责和扩展点。
-- **理解 vLLM 专用算子层**：[FlagGems-vllm 仓库讲解](docs/flaggems-vllm-analysis.md) 用于追踪 Plugin 显式调用的 MoE、Attention、KV、量化和采样等专用算子。
-- **理解通用算子层**：[FlagGems 仓库讲解](docs/flaggems-analysis.md) 用于追踪 PyTorch/ATen 注册、通用实现、vendor 特化和调优入口。三份分析资料使用时都要核对目标代码 revision 与真实导入路径。
-- **优化热点算子**：使用[关键算子优化技能](skills/key-operator-opt/SKILL.md)匹配目标平台、算子和实际 shape。沐曦案例已整理为[ATen 与 vLLM 融合算子的首个对照实验](skills/key-operator-opt/references/platforms/metax.md)。
-- **借鉴已有实验**：[案例索引](docs/cases/README.md) 提供具体环境、结果和失败证据；[优化模式](docs/optimization-patterns.md) 提供提炼后的候选思路与适用边界。
-- **使用离线分析工具**：[集成说明](docs/analysis-tooling-integration.md)连接现有 trace 分层与候选表、上游 PR 检索、显存/KV 分账、shape/FLOPs 估算及 CLI 参数检查；报告作为诊断证据交回原优化流程。
+| 需要查什么 | 入口 |
+|---|---|
+| 职责与授权、执行主线、实验条件 | [AGENTS](AGENTS.md) · [SOP](docs/performance-optimization-sop.md) · [实验契约](docs/experiment-contract.md) |
+| 已有模型进展与实验结果 | [模型记录](models/README.md) · [案例索引](docs/cases/README.md) |
+| 选择评测、诊断或优化方法 | [本地技能](skills/README.md) · [评测工具](evaluation/README.md) |
+| 环境隔离、执行观察与恢复 | [容器隔离](docs/container-isolation.md) · [Agent 执行](docs/agent-execution.md) · [控制与观察](docs/control-observation.md) |
+| 架构、开发规范与平台经验 | [技术资料导航](docs/README.md#架构资料与优化知识) · [工程规范](docs/README.md#现行规范规则各归一处) |
+| 文档维护和历史审查 | [维护方式与待核事项](docs/README.md#文档维护方式) · [历史报告](docs/README.md#历史审查与维护记录) |
 
 ## 优化范围
 
-本项目从请求接入到输出返回定位瓶颈，检查请求与排队、prefill/decode、调度与批处理、KV/graph、并行通信和具体算子。确定耗时位置后，**实施工作按收益机制分为框架层和算子层；算子层再分为接入已有实现和优化当前实现。**
+从请求接入到输出返回定位瓶颈，分别检查 Prefill、Decode 和 Mixed。实施按主要收益机制分类：
 
-```text
-端到端推理优化
-├── 框架层 framework          改善任务、数据和算子的执行组织
-└── 算子层 operator           改善具体运算的执行效率
-    ├── replace              选择并接入更好的已有实现
-    └── improve              调优或重新实现当前算子
-```
-
-### 框架层：改善执行组织
-
-框架层关注一次请求中算子何时执行、怎样组成 batch、数据和 KV 如何流转，以及主机、设备和通信怎样协同。目标是减少重复工作、等待、同步和组织开销，并选择适合目标 workload 的执行配置。
-
-| 优化方向 | 典型动作 | 需要验证的取舍 |
-|---|---|---|
-| 调度与批处理 | 调整批处理 token 预算、prefill 分块、并发准入和执行顺序 | 吞吐、TTFT、decode 延迟和 KV 抢占 |
-| KV 与数据流 | 消除多余复制/分配，调整 cache 使用和数据复用 | 显存、重算、缓存语义及冷热请求表现 |
-| 主机与 graph 执行 | 减少 Python/dispatch 开销、设备同步和 graph break | graph capture/两次 replay、动态输入及启动开销；eager 仅诊断 |
-| 并行与通信组织 | 调整通信时序、rank 数据组织及计算通信重叠 | 通信等待、负载均衡和多卡稳定性 |
-
-默认通过运行配置和 Plugin 已有的调度、Worker/ModelRunner、graph、dispatch 等扩展点实现。进入通用执行主链路前，需要证明更窄的配置或扩展点不足，并检查共享调用方。
-
-### 算子层：改善具体运算
-
-算子层以实际热点及其 shape、dtype、layout 为起点，比较完整调用成本，包括必要的数据转换、归约和接入开销。
-
-- **接入更好的算子（`operator/replace`）**：已有 FlagGems、vendor/native 或其他兼容实现可选时，在相同条件下比较，再通过既有 backend/dispatch 接入。工作包括适配调用契约、支持条件、实现选择和 fallback。例如，为特定 MoE shape 接入更快的已有 backend。
-- **优化当前算子（`operator/improve`）**：改进当前实现的 tile、warp、stage、访存、layout、并行划分或算法，也包括开发新的融合 kernel。例如，根据每 rank 的有效 head 数调整 MLA tile，或将相邻运算合并为一个新 kernel。
-
-替换与实现优化都需要可信数值对照、实际命中证据、graph capture/至少两次 replay，以及同条件端到端复测。eager 仅按需诊断。选择新 backend 或得到更快的 microbenchmark 后，仍需检查接入成本和非目标输入。
-
-### 如何判断容易混淆的改动
-
-代码所在仓库与优化分类分别判断：Plugin 可以承载框架逻辑，也可以承载算子接入；FlagGems 的 kernel 调整属于算子实现优化。模型 shim、dispatch 和 vendor backend 是代码职责边界，本身不决定收益分类。
-
-| 改动示例 | 分类依据 |
+| 分类 | 主要工作 |
 |---|---|
-| 为更快的已有算子增加 dispatch、shape 白名单和 fallback | `operator/replace`：收益来自替换实现，接入代码是必要组成部分 |
-| 减少所有算子共同承担的 dispatch 查询或 Python 开销 | `framework`：收益来自通用调用组织 |
-| 改变 kernel 的 tile、访存或归约方式 | `operator/improve`：收益来自具体实现效率 |
-| 调整执行顺序，消除已有流程中的冗余中间步骤 | `framework`：收益来自流程组织 |
-| 编写新的融合 kernel，减少中间张量和 kernel launch | `operator/improve`；若融合实现已经存在、只需接入，则为 `operator/replace` |
-| 调整 collective 的发起时序与计算重叠 | `framework`；若替换 collective 实现，则为 `operator/replace` |
+| 框架层 `framework` | 优化调度、批处理、KV/graph、主机开销、数据流及通信组织 |
+| 算子层 `operator/replace` | 比较并接入更快且数值兼容的已有实现，包含必要的 dispatch、支持条件和 fallback |
+| 算子层 `operator/improve` | 调整 tile、warp、stage、访存、layout、算法或实现新的融合 kernel；必要时优化私有 FlagTree 生成代码 |
 
-跨层方案拆为关联实验，分别验证贡献，再测组合收益。例如，框架调整产生更大的 batch，算子再针对新 shape 调优，需要记录两项变化各自的效果和依赖。
+优先检查框架浪费和低风险配置，再评估已有算子与实现优化；实际按瓶颈、净收益、证据、成本和风险排序。分类依据、融合/overlap 与编译器特性候选见 [SOP C1–C4](docs/performance-optimization-sop.md#c1-两层优化分类与优先级)。跨层方案关联依赖并按 D0 集成验证，只有归因会改变选择或失败定位需要时才按 D3 拆分/消融；未证实的单点端到端贡献保持 unknown。
 
-### 如何决定先优化什么
-
-1. 先用端到端证据识别主指标上的瓶颈，检查框架中的明显浪费和低风险配置，建立合理的执行配置。
-2. 热点已收敛到算子时，优先比较兼容的已有实现；没有合适实现、接入成本过高或当前实现的改进机制更明确时，投入实现优化。
-3. 每次保留改动后重新测量、重新排序。算子变快可能改变最优 batch 和调度配置，框架调整也可能改变热点 shape。
-
-这是默认排查顺序。实际优先级由预期端到端净收益、证据强度、验证成本和维护风险决定；已有充分证据时可以直接进入对应方向。候选同时满足正确性、稳定性和框架设计要求，收益不能豁免多模型/多平台兼容问题。
-
-用户已授权在明确指定的模型、Host 和隔离源码副本内修改 Plugin、FlagGems-vllm 与 FlagGems。热点指向代码生成时，也可修改优化容器私有的 FlagTree，用相同算子比较原构建与候选构建。vLLM、权重、tokenizer、基础镜像及共享系统配置的修改仍受 [AGENTS.md](AGENTS.md) 中的授权边界约束。源适配容器用于读取事实，不承载本任务的源码修改、profiling 或性能实验。提交、推送和创建 PR 需有明确指示。
+用户授权覆盖明确目标的任务私有 Plugin、FlagGems-vllm、FlagGems 和适用的私有 FlagTree；源适配容器保护、vLLM 只读及其他修改边界见 [AGENTS](AGENTS.md#4-工作边界)。
 
 ## 快速开始
 
@@ -132,7 +69,7 @@ TARGET_HOST='YOUR_HOST_ALIAS'
 ./scripts/accelerator-check --limit "$TARGET_HOST"
 ```
 
-检查入口拒绝缺失 `--limit`、组名和通配符。明确指定多个 Host 时，使用逗号分隔的别名，工具会串行执行。加速卡查询由平台组选择原生命令；配置覆盖 NVIDIA、PPU、MetaX、Ascend、Moore Threads 和 Hygon，这不代表所有模型/平台组合均已完成运行验证。
+检查入口拒绝缺失 `--limit`、组名和通配符。明确指定多个 Host 时，使用逗号分隔的别名，工具会串行执行。加速卡查询由平台组选择原生命令；当前 inventory 可用 Host 为 NVIDIA、PPU 和 MetaX，Ascend、Moore Threads 与 Hygon 组保留但暂无可用 Host（2026-11-17 移除不可达机器）。这不代表所有模型/平台组合均已完成运行验证。
 
 ### 3. 给 Agent 一个明确任务
 
@@ -142,6 +79,7 @@ TARGET_HOST='YOUR_HOST_ALIAS'
 模型及 served-model-name：
 模型权重路径：
 平台 / inventory Host：
+远程工作目录：用户给出或确认的目标 Host 绝对路径；未提供时写“未提供”
 源适配容器：
 优化容器：尚未创建时留空
 推理引擎及版本：
@@ -151,7 +89,7 @@ TARGET_HOST='YOUR_HOST_ALIAS'
 资源与修改约束：
 ```
 
-开始实际实验前，主 Agent 阅读 SOP、实验契约并检索相似案例，使用 [案例模板](docs/cases/TEMPLATE.md) 和 [验收模板](evaluation/ACCEPTANCE_TEMPLATE.md) 建立记录，按阶段分配执行工作及验收标准。模型身份、业务 workload 或验收门槛不能由 Agent 猜测；信息不足时先形成诊断和候选方案，其中具体诊断仍按职责分工委派。
+开始实际实验前，当前 Agent 阅读 SOP、实验契约并检索相似案例，使用 [案例模板](docs/cases/TEMPLATE.md) 和 [验收模板](evaluation/ACCEPTANCE_TEMPLATE.md) 建立记录，按阶段冻结计划及验收标准。模型身份、业务 workload 或验收门槛不能由 Agent 猜测；信息不足时先形成诊断和候选方案，具体诊断按已授权范围执行。
 
 ## 从基线到验收
 
@@ -174,15 +112,15 @@ Profiler 用于归因，其性能数据与无 profiler 测量分开。随机 tok
 
 | 目录 / 工具 | 角色 |
 |---|---|
-| [`test/Accuracy_test/`](test/Accuracy_test/README.md) | 原始正式 GPQA Diamond 模型评测实现及阶段计分工具，保留导入字节基准 |
+| [`test/Accuracy_test/`](test/Accuracy_test/README.md) | 原生 GPQA Diamond 历史评测实现及阶段计分工具，保留导入字节基准 |
 | [`test/perf_test/`](test/README.md) | 导入的原始性能 benchmark 与 profiling 资产 |
 | [`evaluation/accuracy/`](evaluation/accuracy/README.md) | 正式评测包装入口、样本检查、分数检查、绑定验收与参数模板 |
 | [`evaluation/performance/`](evaluation/performance/README.md) | 参数化性能计划、逐轮证据、baseline/candidate/revert 比较与 SLO 判定，以及 profiling/trace 工具 |
 | [`unit_tests/`](unit_tests/README.md) | 本项目工具的本地测试；不执行模型级精度或加速卡性能验收 |
 
-正式精度在目标机器上的 `harbor.baai.ac.cn/flageval/flageval-llmeval:v1` 评测容器内发起，模型服务继续运行在独立优化容器中。使用 `formal_accuracy.py` 包装调用原始 `test/Accuracy_test/llmrun.py`：显式提供案例配置、预冻结契约、当前服务身份和评测容器 inspect，先预检，再完成默认 **198 题 GPQA Diamond**。
+模型精度评测统一通过 FlagEval API 发起。提交前由用户确认 `base_model_name`、`gen_kwargs` 和数据集范围，平台 `user_id` 固定为 `2714`。模型服务继续运行在独立优化容器中，按案例记录实际服务身份和平台回执。[评测入口](evaluation/README.md)
 
-样本与分数检查完成后，审查同一批输出的空回复、截断、重复、乱码和超时，由 `acceptance.py issue` 生成与服务、配置和结果 SHA 绑定的正式 gate。单独 `verify_accuracy.py` 的分数通过、进程退出 0 或阶段得分，都不能替代正式精度验收。完整命令及模板见 [评测入口](evaluation/README.md)。
+正式验收通过 `acceptance.py` 核验已受理的平台回执、同一评测的完整数据集样本覆盖、冻结参数和当前服务身份。证据齐全且各数据集都达到各自阈值时签发 gate。[FlagEval 正式验收](evaluation/accuracy/README.md#flageval-正式验收)
 
 正式性能启动前须重新核验当前服务身份和 gate；工具核对文件一致性，执行者仍需取得当前运行事实。原始示例配置不可直接当作新任务目标，维护版工具的 workload 变化也不能与历史默认结果直接混比。
 
@@ -192,19 +130,9 @@ Profiler 用于归因，其性能数据与无 profiler 测量分开。随机 tok
 
 ## Plugin、算子修改与后续 PR
 
-优化代码需要与目标 revision 的框架职责、接口和贡献规范一致。每项 Plugin 修改先说明设计归属和支持范围，再按影响范围验证：
+修改前按[推理框架插件开发规范 v1](docs/plugin-development-standard-v1.md)和[算子层开发规范](docs/operator-development-standard.md)读取综述与适用条款，记录设计归属、支持条件、公开 API、实际命中、graph 和非目标路径验证。**FlagGems 提供 ATen 能力，FlagGems-vllm 提供 vLLM 融合算子能力**；旧架构分析按其 revision 理解。
 
-用户提供的 [推理框架插件开发规范 v1](docs/plugin-development-standard-v1.md) 已纳入执行要求：修改前阅读综述和适用条款，设计、实现、验证及交付持续复核；【必须】为硬性要求，【应该】的偏离需记录理由与验证。数值 kernel 归对应算子库，框架负责 metadata、编排与长期资源；执行开始后禁止异常切换后端重试。适用条款及证据写入实验 `engineering_review`。
-
-[算子层开发规范](docs/operator-development-standard.md) 已按用户最新要求接入：**FlagGems 仅提供 ATen 算子能力，vLLM 融合算子由 FlagGems-vllm 提供**。ATen 内部融合必须保持原 schema 契约；vLLM 的多算子融合接口不再作为非 ATen API 新增到 FlagGems。算子改动按适用条款验证公开入口、注册/后端命中、独立参考、状态与 graph、autotune 恢复及同条件 benchmark，写入 `engineering_review.operator_standard` 和对应优化点文档。历史架构资料不替代这项开发边界，算子加速仍须回到稳态端到端测量验证。
-
-- 复用既有 registry、dispatch、backend 与配置入口；模型语义和平台实现分别留在对应边界。
-- 性能特化使用真实能力、shape、dtype、layout 等条件，避免用模型路径、served name 或机器身份选择实现。
-- 保持非目标模型/平台的默认选择、可选依赖、fallback、导入与缓存生命周期行为。
-- 按共享调用方选择正例、反例和边界测试；未实测平台明确标注，mock 不代表设备性能或数值通过。
-- 整理实验开关和诊断代码后，对最终补丁重新核验命中及受影响指标；Plugin/FlagGems 分别记录补丁、依赖与回退。
-
-性能结论与 `pr_readiness`（`experimental`、`needs_revision`、`ready_for_review`）分别记录。当前 benchmark 更快不能豁免设计问题；具备评审条件也不代表上游接受。完整要求见 [Plugin 设计与 PR 准备](docs/plugin-change-review.md)。
+最终候选按 [Plugin 设计与 PR 准备](docs/plugin-change-review.md)复核补丁、跨仓库依赖、兼容性、未测范围和回退。性能结论与 `pr_readiness` 分别记录；提交、推送和创建 PR 需有明确指示。
 
 ## 项目结构与产物
 
@@ -219,6 +147,7 @@ test/                           # 原始目标环境评测资产
 unit_tests/                     # 本地工具测试
 
 docs/
+  README.md                     # 完整文档分类与阅读入口
   performance-optimization-sop.md
   experiment-contract.md
   container-isolation.md
@@ -236,6 +165,7 @@ models/<model>/<platform>/<case-id>/
   optimize/                     # state.yml、README 总览、每个优化点的独立 Markdown
   acceptance/                   # 最终候选验收配置、结果/状态与总结
 
+skills/README.md               # 7 个本地技能与算子知识入口
 skills/key-operator-opt/        # 按需使用的算子优化方法、平台经验与案例
 ```
 
@@ -259,7 +189,7 @@ skills/key-operator-opt/        # 按需使用的算子优化方法、平台经�
 ./scripts/validate-local
 ```
 
-仅修改文档时，至少执行 `git diff --check` 并核验本地链接。原始评测资产 SHA 由 [test/IMPORT_MANIFEST.md](test/IMPORT_MANIFEST.md) 管理，维护版改动记录在 [evaluation/IMPORT_MANIFEST.md](evaluation/IMPORT_MANIFEST.md)。本地检查通过证明工具层验证完成，不替代目标环境的模型精度、性能或跨平台回归。
+仅修改文档时，至少执行 `git diff --check` 并核验本地链接与章节锚点；模型记录变更另跑 `./scripts/validate-local --records`。文档分类、历史材料与已知待核事项见[文档总导航](docs/README.md)。原始评测资产 SHA 由 [test/IMPORT_MANIFEST.md](test/IMPORT_MANIFEST.md) 管理，维护版改动记录在 [evaluation/IMPORT_MANIFEST.md](evaluation/IMPORT_MANIFEST.md)。本地检查通过证明工具层验证完成，不替代目标环境的模型精度、性能或跨平台回归。
 
 最近的工具门禁、取消处理与记录维护修复见 [2026-11-06 项目复审修复](docs/project-review-fixes-20261106.md)。
 早期问题及方法来源见 [2026-09-06 项目复审](docs/project-review.md)。这些报告用于维护导航，不替代执行规范。
