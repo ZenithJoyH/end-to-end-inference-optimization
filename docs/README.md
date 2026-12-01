@@ -77,6 +77,7 @@
 | [本地专题分析索引](../analysis/README.md) | 既有 Qwen3.8 的诊断/局部研究材料；服务当前状态仍查模型主记录 |
 | [op-014b GPQA 结果约束](../optimize/op-014b-gpqa-result-gate.md) | 既有独立专题，保留原路径与证据，不作为通用 gate 规则 |
 | [Qwen3-VL 一页交付](../artifacts/qwen3vl-metax-onepage-20261022/README.md) | 2026-10-22 历史交付导航，不代表当前运行状态 |
+| [根目录精度工具旧副本](../acceptance.py/README.md) | 历史说明；当前命令和方法查 `evaluation/accuracy/` |
 
 上述散落材料保留原路径以保护既有引用与唯一证据，不新增第二套实验状态。后续材料按产物契约写回所属案例或公共知识库。
 
@@ -85,6 +86,7 @@
 | 日期 / 范围 | 文档 | 使用边界 |
 |---|---|---|
 | 2026-12-01 历史产物路径 | [26 处路径核对](historical-artifact-path-review-20261201.md) | 2 处完整副本、2 处组件恢复、22 处未确认；原路径及结论保留 |
+| 2026-12-01 记录身份与归档 | [本地记录审计](project-record-audit-20261201.md) | AREX-2 anchor 身份、52 个过程文件归档、原件与恢复校验 |
 | 2026-11-16～17 dsh 隔离验证 | [私有 workspace 与 CPU 测试](dsh-headless-codework.md) · [传输与恢复](dsh-headless-recovery.md) | 历史配置与合成任务证据；当前执行按 `agent-execution.md` |
 | 2026-11-06 公共工具复审 | [复审修复](project-review-fixes-20261106.md) | 当轮提交、验证和遗留项的快照 |
 | 2026-11-02 模型记录整理 | [整理报告](model-record-review-20261102.md) | 当轮模型/案例口径，不作为当前目录总数或运行状态 |
@@ -103,11 +105,13 @@
 
 ## 本次检查发现的待核事项
 
+2026-12-01 后续按用户要求完成[记录审计与归档](project-record-audit-20261201.md)，以下同步处理结果。全程仅本地操作，未连接目标机器。
 
 | 检查项 | 处理结果 / 后续范围 |
 |---|---|
 | AREX-2 三阶段 case identity 不一致 | 已按原 baseline/acceptance 及实验正文恢复 PPU-166 TP1 anchor；原跨拓扑描述完整保留并明确范围，数值与决定不变，见[案例主记录](../models/AREX-2/ppu/20261124-arex2-ppu166-noprefix-prof-opt/README.md) |
+| 52 个过程文件 | 已按原目录层级归档：GLM5.4-W8A8 20 个、Qwen3.8-Flash-Next 30 个、Senova-4B-v4 2 个；逐 SHA、ZIP 和恢复校验通过，见[迁移说明](project-record-audit-20261201.md#归档方式与证据) |
 | 1 个既有过程材料告警 | xing4 JSON 被 history 引用，保留原位置并备份；不修改 history 或扩大白名单 |
 | 26 处历史产物引用 | [逐项核对已完成](historical-artifact-path-review-20261201.md)：2 处完整副本已核验，2 处原交付包未恢复但找回已核验组件，22 处未找到可确认副本（含旧 Host 不在 inventory 的 20 处）。原路径与实验结论保留 |
 
-实验结论与验收状态未改变；历史产物的已核范围、可用副本与未确认原因见[路径核对报告](historical-artifact-path-review-20261201.md)。
+前轮归档完成时 `validate-local --records` 通过；本轮路径核对后的全局检查另发现未改动的 GLM `scripts/rounds_probe.py` 过程文件，当前未通过，详见[后续检查说明](historical-artifact-path-review-20261201.md#留存验证与限制)。继承远端根提示和 1 个历史依赖告警继续保留。实验结论与验收状态未改变；历史产物的已核范围、可用副本与未确认原因见[路径核对报告](historical-artifact-path-review-20261201.md)。

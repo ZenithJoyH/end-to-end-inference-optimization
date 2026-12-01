@@ -1,6 +1,6 @@
 # 历史产物路径核对（2026-12-01）
 
-[文档总导航](README.md)
+[文档总导航](README.md) · [前轮记录审计](project-record-audit-20261201.md)
 
 用户要求核对 26 处本机不可访问的历史产物引用，补充可确认副本，明确无法确认项，保留原始路径与实验结论。本轮由当前 Agent 执行：先冻结六份来源文档和路径清单，核对本项目缓存/归档，再对记录中明确的目标做只读文件检查；不执行补丁、测试、模型请求、服务或容器启停。
 
@@ -78,6 +78,7 @@
 
 验证结果：六份来源文档逆向移除链接注记后与原字节一致；255 份 `state.yml` 完全未变。10 个回收文件均通过 SHA 校验，其中 8 个匹配历史 SHA、1 个报告与已有缓存一致、1 个为辅助索引。`git diff --check`、相对链接与章节锚点检查通过；不可访问旧路径已改为明确状态的文本，并非全部恢复成功。
 
+**全局记录审计未通过**：另有本轮未创建或改动的 GLM 过程文件 `models/GLM5.4-W8A8/metax/20261130-glm54-w8a8-mx-pp3-e2e-01/scripts/rounds_probe.py` 不符合模型产物目录规则。该模型记录按用户要求暂不提交，此处保留本机原路径。本轮未迁移可能在用的其他任务文件；这不改变上述路径核对结果。原有 history 依赖与继承远端根提示继续保留。
 
 本地归档：[20261201-historical-path-review-01](../.cache/model-record-archives/20261201-historical-path-review-01)。完整原路径、状态、读取位置、SHA 及查找范围见[逐项清单](../.cache/model-record-archives/20261201-historical-path-review-01/path-review-manifest.json)。六份来源文档及索引的原文保存在 `before/`，[改链清单](../.cache/model-record-archives/20261201-historical-path-review-01/link-replacements.json)支持逐项逆向核对；[验证回执](../.cache/model-record-archives/20261201-historical-path-review-01/verification.json)记录原文、SHA、记录审计与链接检查。
 
