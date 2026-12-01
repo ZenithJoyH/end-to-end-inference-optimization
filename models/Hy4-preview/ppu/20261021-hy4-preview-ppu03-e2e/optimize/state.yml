@@ -11,7 +11,7 @@ current:
   status: user_paused_multimodal_adaptation_separate_case
   candidate: C32 BCR confirms same15linefw003; current live idle007revert before source; selectedcandidate not yet
     retained
-  next_action: 'Optimization and heartbeat PAUSED. User authorized Hy4-testing multimodal adaptation and supplied day0 ZIP; new startup tracked in models/Hy4-testing-W8A8/ppu/20261023-hy4-testing-ppu03-startup. No old trial restarts or refreezing.'
+  next_action: 'Optimization and heartbeat PAUSED. User authorized Hy4-testing multimodal adaptation and supplied day0 ZIP; new startup tracked in models/Hy4/ppu/20261023-hy4-testing-ppu03-startup. No old trial restarts or refreezing.'
 experiments:
 - experiment_id: env-001
   document: env-001.md

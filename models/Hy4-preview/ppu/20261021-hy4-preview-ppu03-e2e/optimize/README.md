@@ -1,4 +1,4 @@
-性能优化与自动跟进保持暂停。用户已授权适配新多模态权重，且提供 day0 参考包；启动适配单独记录于 本地案例 `models/Hy4-testing-W8A8/ppu/20261023-hy4-testing-ppu03-startup/README.md`。旧 007 冻结证据不变。
+性能优化与自动跟进保持暂停。用户已授权适配新多模态权重，且提供 day0 参考包；启动适配单独记录于 本地案例 `models/Hy4/ppu/20261023-hy4-testing-ppu03-startup/README.md`。旧 007 冻结证据不变。
 
 007 C32 已完成并冻结：54轮全新测量、两原生比较passed，0丢轮；Prefill总吞吐12.599x，Mixed输出7.81187x，全部B/R指标最大漂移0.953954%。621项SHA及3份服务日志固定前缀独立复核passed。当前为007空闲before回退服务，候选未自动保留。008稳态profiling已准备本地契约、三阶段dry-run、流式校验器（17项）、预热准入（24项）及进程树资源采样/判定（27项本地检查）；实际watchdog、原生回执和生命周期尚待集成，未部署/采集。acceptance仍incomplete，无精度gate或C64正式结论。
 
@@ -35,7 +35,7 @@ Mixed输出为基线4.84倍，meanTTFT59.56→4.82秒，meanE2E100.10→20.55秒
 - 案例：20261021-hy4-preview-ppu03-e2e
 - 当前状态：user_paused_multimodal_adaptation_separate_case
 - 当前候选：C32 BCR confirms same15linefw003; current live idle007revert before source; selectedcandidate not yet retained
-- 下一步：Optimization and heartbeat PAUSED. User authorized Hy4-testing multimodal adaptation and supplied day0 ZIP; new startup tracked in models/Hy4-testing-W8A8/ppu/20261023-hy4-testing-ppu03-startup. No old trial restarts or refreezing.
+- 下一步：Optimization and heartbeat PAUSED. User authorized Hy4-testing multimodal adaptation and supplied day0 ZIP; new startup tracked in models/Hy4/ppu/20261023-hy4-testing-ppu03-startup. No old trial restarts or refreezing.
 
 | 实验 | 状态/决定 | 场景 | 文档 |
 |---|---|---|---|

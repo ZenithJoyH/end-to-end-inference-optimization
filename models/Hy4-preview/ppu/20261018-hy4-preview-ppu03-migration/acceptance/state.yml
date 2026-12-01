@@ -205,7 +205,7 @@ architecture_review:
   gems_implementations_remain_DEFAULT_backend: true
   other_platform_hardware: not_run
   formal_accuracy_accepts_architecture: false
-  full_review: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env018/README.md
+  full_review: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env018/README.md
   full_patch: /workspace/.hy4-preview-migration-20261018-01/review-20261019-01/full.patch
   removed:
   - attention/mla_prefill.py capability override
@@ -248,10 +248,10 @@ review_hold:
 offline_candidate:
   experiment_id: env-018
   review_snapshot_only: true
-  full_diff: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env018/full-diff.md
+  full_diff: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env018/full-diff.md
   patch: /workspace/.hy4-preview-migration-20261018-01/review-20261019-01/full.patch
   patch_sha256: 90ec637b7ea554042a0e5ba87948a6377794a80677bf1edc90226ecfc240f0f9
-  review: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env018/README.md
+  review: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env018/README.md
   production_source_matches_env011: false
 installed_candidate:
   experiment_id: env-030
@@ -272,7 +272,7 @@ installed_candidate:
   backup: /workspace/.hy4-preview-migration-20261018-01/piecewise-fix-20261020-01/evidence/bf16_indexer.installed-before.py
   rollback_scope: Only restore one BF16 indexer file after exact-current-service shutdown and hash guard; no automatic
     rollback executed
-  local_review_artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-fix-env030
+  local_review_artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-fix-env030
   full_model_validation_experiment_id: env-030
   runtime_service_instance_id: 543a81617caabb6e2411dcb089f72cac4a99134ba815b5d7eef8d502a8fb3e6e
   formal_accuracy: not_run_user_hold
@@ -323,7 +323,7 @@ previous_env012_installed_candidate:
     evidence: /workspace/.hy4-preview-migration-20261018-01/scope-20261019-01/results/w8a8-integration-01.json
   production_source_experiment_id: env-011
   patch_format: standard Git diff including untracked additions
-  local_review_artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env012
+  local_review_artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env012
   test_changes_removed: true
   changed_files_vs_official: 15
   checked_files_note: includes unchanged ignored setuptools-scm _version.py
@@ -408,7 +408,7 @@ previous_env012_architecture_review:
     head: 4de8376680304c8f16c9c7209f7fc8d37aaaf554
     copied_changes: false
   test_files_vs_official: 0
-  full_review: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env012/README.md
+  full_review: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env012/README.md
   full_patch: /Users/baai/Documents/ChatGPT/端到端推理优化/.cache/model-record-archives/20261102-record-reconciliation-01/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env012/full.patch
   necessity_not_proven:
   - attention/mla_prefill.py default automatic plan path
@@ -479,7 +479,7 @@ previous_env016_installed_candidate:
   rollback_command: docker exec hy4-preview python -B /workspace/.hy4-preview-migration-20261018-01/wrapper-check-20261019-01/commands/rollback.py
   rollback_scope: two env016 source files only; no service actions
   patch_format: standard Git diff including untracked additions
-  local_review_artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env016
+  local_review_artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env016
   test_changes_removed: true
   changed_files_vs_official: 12
   new_tests_run: false
@@ -508,7 +508,7 @@ previous_env017_installed_candidate:
   rollback_command: docker exec hy4-preview python -B /workspace/.hy4-preview-migration-20261018-01/fgv-mla-20261019-01/commands/rollback.py
   rollback_scope: three env017 files only; no service actions
   patch_format: standard Git diff including untracked additions
-  local_review_artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env017
+  local_review_artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env017
   test_changes_removed: true
   changed_files_vs_official: 12
   new_tests_run: false
@@ -546,7 +546,7 @@ latest_review:
     formal_score_effect: not_measured
     proposed_precision_change: false
     acceptance_threshold_changed: false
-  report: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env019/README.md
+  report: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env019/README.md
   validation_scope: read_only_review_with_isolated_operator_reproductions
   archive_receipt: /workspace/.hy4-preview-migration-20261018-01/review-20261020-01/review-archive-receipt.json
   archive_sha256: f349ec0051f9b9683d659ef983240ca2692f89b11e3228ecf33b31fe567fa5de
@@ -557,13 +557,13 @@ latest_layout_fix:
   issue_id: review-layout-002
   status: resolved_source_and_affected_operator_scope
   full_model: not_run_user_hold
-  report: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env020/README.md
+  report: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env020/README.md
   evidence: /workspace/.hy4-preview-migration-20261018-01/layout-fix-20261020-01/probe-finished.json
 latest_padding_fix:
   experiment_id: env-021
   issue_id: review-padding-capture-004
   status: resolved_source_and_affected_operator_scope
-  report: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env021/README.md
+  report: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env021/README.md
   evidence: /workspace/.hy4-preview-migration-20261018-01/padding-fix-20261020-01/probe-finished.json
 latest_service_validation:
   experiment_id: env-028
@@ -571,7 +571,7 @@ latest_service_validation:
   source_patch_sha256: dab9c9eca5dfc26f08e7661d1f7c5900210063007452a20dd2d8e785cb2d2a95
   service_instance_id: e6fd341079ee54be365569b36e31f6bd2df599bd3191d496f1e95b9fbe81db9b
   status: passed_minimal_regression
-  report: docs/cases/20261018-hy4-preview-ppu03-migration/service-validation-env028/README.md
+  report: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/service-validation-env028/README.md
   evidence: /workspace/.hy4-preview-migration-20261018-01/restart-20261020-02/results/final-validation.json
   evidence_sha256: 0120df4c47d67c210636ebdc8c99ea01396a6eb2a4debf0e47f1f891d5fbbfed
   archive_receipt: /workspace/.hy4-preview-migration-20261018-01/restart-20261020-02/validation-archive-receipt.json
@@ -615,7 +615,7 @@ previous_installed_env027:
   backup_sha256: 3a07136a6ea24807ef362f167fa5666a75d094857dcb7eb5f755dc440b54ebf9
   rollback_command: docker exec hy4-preview python -B /workspace/.hy4-preview-migration-20261018-01/installed-cleanup-20261020-01/commands/rollback.py
   rollback_scope: three files restoring env025; no service actions
-  local_review_artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-cleanup-env027
+  local_review_artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-cleanup-env027
   test_changes_removed: true
   changed_files_vs_official: 11
   installed_check_receipt: /workspace/.hy4-preview-migration-20261018-01/installed-cleanup-20261020-01/installed-check.json

@@ -1134,7 +1134,7 @@ experiments:
   local_record_validation:
     YAML_metric_and_document_checks: passed
     upstream_pre_commit: passed
-    project_wide_records_check: failed_unrelated_existing_document_field_and_Qwen38_process_artifacts
+    project_wide_records_check: failed_unrelated_existing_Hy4_document_field_and_Qwen38_process_artifacts
     unrelated_files_modified_to_silence_checks: false
     published_GPU_test_matches_tested_bytes: true
 metrics:

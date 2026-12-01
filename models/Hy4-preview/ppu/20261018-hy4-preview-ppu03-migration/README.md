@@ -15,7 +15,7 @@ env030已用一文件最小修复解决当前PPU上FULL_AND_PIECEWISE短输入�
 启动与FULL/PIECEWISE各10组capture通过；16rank各至少2不同step的prefill PIECEWISE、mixed PIECEWISE、decode FULL回放通过，并观察到前两阶段实时metadata和cache写入。9/9 smoke/C8及原失败同题两次均正确；两次13249-token分页请求OK，第二次实际prefix hit 13184 tokens。采用GPU预算0.85、10桶/max512、batched2048和100K上下文；大于512-token chunk走NONE，本结论不表示所有prefill都被捕获，不含正式精度或性能结论。
 
 - [本轮最小修复、证据与限制](optimize/env-030.md)
-- [一文件完整diff](../../../../docs/cases/20261018-hy4-preview-ppu03-migration/plugin-fix-env030/README.md)
+- [一文件完整diff](../../../../.cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-fix-env030/README.md)
 - [历史失败](optimize/env-029.md)
 - [实验总览](optimize/README.md)
 - [验收状态](acceptance/README.md)

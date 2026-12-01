@@ -53,4 +53,4 @@ ROOT：/public-flash/jinghao/qwen3.6-35B/20261104-qwen36-mx59-pr1067-verificatio
 - artifacts-closeout-001.json为自身log闭合前中间索引，保留；artifacts-final-002.json在原生退出后对稳定文件重新生成，是最终索引，无旧证据覆盖或GPU重放。
 - PR：https://github.com/flagos-ai/FlagGems-vllm/pull/1067，head fb7c9f9461e5b88b64617eb996db42636ddfc423。
 
-本地记录补充：本case YAML、42条指标及文件链接核验通过。项目全局check-project-records被其他案例文档字段和Qwen38过程产物违规阻塞，保留原错误且不修改无关任务；不把全局检查写成passed。已回读PR新GPU测试，发布字节与实际执行7d9264fe完全相同。
+本地记录补充：本case YAML、42条指标及文件链接核验通过。项目全局check-project-records被其他Hy4文档字段和Qwen38过程产物违规阻塞，保留原错误且不修改无关任务；不把全局检查写成passed。已回读PR新GPU测试，发布字节与实际执行7d9264fe完全相同。

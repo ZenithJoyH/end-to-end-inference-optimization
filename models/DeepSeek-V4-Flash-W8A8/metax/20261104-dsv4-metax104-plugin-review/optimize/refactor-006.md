@@ -69,7 +69,7 @@ Preserve the new final read-only script and receipt exclusively under `D/reuse01
 
 Decision: `incomplete` for deployment, `prepared` for the user's requested static reuse/convergence scope. No B/C/R performance data or speedup claim. Rollback is to leave the installed sources unchanged and discard only this explicitly identified uninstalled candidate if later rejected; do not delete original snapshots. Further GPU numerical/graph work must wait for a separately available service window. Existing stopped/paused performance and OOM investigations remain stopped/paused.
 
-Project record validation: this case's schema, unique experiment IDs, documents and README links pass. The repository-wide checker reports 85 unrelated record/process-artifact errors plus one warning (including an unrelated document name and Qwen process artifacts); this case contributes zero errors. Those other files were not changed. Preserve the compact receipt exclusively as `D/reuse01/evidence/project-record-check01.json`, SHA `8817582a964af926fcad421357b546e657d3f4df6f484a51c14247541623ccb8`; do not describe the global check as passed.
+Project record validation: this case's schema, unique experiment IDs, documents and README links pass. The repository-wide checker reports 85 unrelated record/process-artifact errors plus one warning (including a Hy4 document name and Qwen process artifacts); this case contributes zero errors. Those other files were not changed. Preserve the compact receipt exclusively as `D/reuse01/evidence/project-record-check01.json`, SHA `8817582a964af926fcad421357b546e657d3f4df6f484a51c14247541623ccb8`; do not describe the global check as passed.
 
 ## Authorized GPU validation and gated update — lease01
 

@@ -8797,6 +8797,8 @@ metrics:
 task_scope: accuracy_user_accepted_code_audit_and_diagnostic_current_performance_baseline
 remote_work_root: /public-flash/jinghao/deepseekV4
 remote_case_dir: /public-flash/jinghao/deepseekV4/20261022-thinking-gpqa-metax103
+remote_authorized_by: user
+remote_authorized_at: '2026-11-23'
 source_host: mx-59
 source_container: deepseekV4-flash
 NV_reference:

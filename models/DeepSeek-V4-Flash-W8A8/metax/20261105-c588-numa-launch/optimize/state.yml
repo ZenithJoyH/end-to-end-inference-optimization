@@ -112,5 +112,5 @@ execution_attempts:
 local_record_checks:
   schema_summary: passed
   git_diff_check: passed
-  global_project_records: failed_due_to_existing_unrelated_document_and_process_artifact_issues
+  global_project_records: failed_due_to_existing_unrelated_Hy4_document_and_process_artifact_issues
 superseded_by_case: 20261105-c588-tp8-eight-cards

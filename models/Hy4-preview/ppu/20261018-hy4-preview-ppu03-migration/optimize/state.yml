@@ -482,7 +482,7 @@ experiments:
   tests_diff_empty: true
   production_source_matches_env011: true
   full_patch_sha256: 0038f4f205c7cfb1c7bc2cc8ccaf4ec4035245151be84f3690c61ae3c1674c6f
-  artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env012
+  artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env012
   remaining_files: 15
   added_lines: 1327
   deleted_lines: 14
@@ -497,7 +497,7 @@ experiments:
   scenario_id: hy4-startup-smoke-c8-paged
   full_patch_sha256: 7ac885d463c832f5815098d8745ec5ed0214765f5cc46fbd64810149c50de039
   delta_patch_sha256: f43e99d836c9fa0fc678b9e64887717a599a5611711fec49e2d669fb8345470d
-  artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env013
+  artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env013
   remaining_files: 13
   added_lines: 1172
   deleted_lines: 5
@@ -536,7 +536,7 @@ experiments:
   model_requests: 0
   evaluation_started: false
   service_actions: []
-  artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env014
+  artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env014
   superseded_by: env-015
 - experiment_id: env-015
   document: env-015.md
@@ -557,7 +557,7 @@ experiments:
     int8_scaled_mm_dispatch: fully_removed
     import_contract: passed_isolated_7_cases_no_hardware
   import_contract_cases: 7
-  artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env015
+  artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env015
   service_actions: []
   model_requests: 0
   evaluation_started: false
@@ -610,7 +610,7 @@ experiments:
   formal_accuracy: not_run_user_hold
   service_actions: []
   model_requests: 0
-  artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env016
+  artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env016
 - experiment_id: env-017
   document: env-017.md
   status: incomplete
@@ -625,7 +625,7 @@ experiments:
   deleted_lines: 20
   full_patch_sha256: f709fe70cbbfe6548a246a0ee1e2124656d34bc2428cb9e0e12a1a478fbb7654
   delta_patch_sha256: a951c37ff6500d38bc32675b7b8be25c3d989ed7167001cb42d62c0d352ec4fa
-  artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env017
+  artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env017
   accuracy_mode: minimal-regression
   skill_bundle_sha256: 6e94a080dd3b64544c535e1fd4bda506f55516374d14d0f8ca6aa148bba2c7b2
   operator_scope_only: true
@@ -663,7 +663,7 @@ experiments:
   net_lines_reduced: 64
   full_patch_sha256: 90ec637b7ea554042a0e5ba87948a6377794a80677bf1edc90226ecfc240f0f9
   delta_patch_sha256: a6c522f90c32ad05e436ba0d7c4a1436e17105bc84530efc2c1e5147015b2000
-  artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env018
+  artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env018
   issue_id: review-topk-abi-001
   operator_validation:
     status: passed
@@ -720,7 +720,7 @@ experiments:
     formal_score_effect: not_measured
     proposed_precision_change: false
     acceptance_threshold_changed: false
-  artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env019
+  artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env019
   diagnostic_evidence: /workspace/.hy4-preview-migration-20261018-01/review-20261020-01/results/review.json
   identity_unchanged: true
   service_actions: []
@@ -738,7 +738,7 @@ experiments:
   changed_lines_this_round:
     added: 1
     removed: 1
-  artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env020
+  artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env020
   remote_artifact_root: /workspace/.hy4-preview-migration-20261018-01/layout-fix-20261020-01
   full_patch_sha256: 4bb15f7e480eb4baf9234e781cf65a555a2269ce31c1254a76c6bd07692a27f5
   delta_patch_sha256: 9d2af232f3a056d1147a8cf6ff70ecfd9b64c021ab82364876dda8890b4b643e
@@ -771,7 +771,7 @@ experiments:
   changed_lines_this_round:
     added: 9
     removed: 4
-  artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env021
+  artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env021
   remote_artifact_root: /workspace/.hy4-preview-migration-20261018-01/padding-fix-20261020-01
   full_patch_sha256: e66c0b38c3f70d7135b2cb7bd8a5194455f0ae42e665016ea50c4f7d4ad14310
   delta_patch_sha256: b29c050adccf4868b77c235cff6e1c511440e03cc1c0acb724f6e3f4af851599
@@ -847,7 +847,7 @@ experiments:
     evidence_sha256: ef12867cfbe1836ac43a340021b849de35168796a8fc0408254f782447862a50
   gems_unchanged: true
   service_instance_id: 3e147d84c5850ac8481aaad0c67ecba0def8b3de89992527fb4c892b16fadb04
-  artifact: docs/cases/20261018-hy4-preview-ppu03-migration/service-validation-env022
+  artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/service-validation-env022
 - experiment_id: env-023
   document: env-023.md
   status: complete
@@ -866,7 +866,7 @@ experiments:
   changed_files_vs_official: 11
   full_patch_sha256: dceef28c9e54cc4f26f9f5a3b193aae0f1f90b771c927793a98328681b4e78d3
   delta_patch_sha256: 7d4be3f60a8e8319f99af1cbc1955b4446f9024e2b29ff41fb8352f481e4e614
-  artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env023
+  artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env023
   validation:
     syntax_python_files: 451
     strict_patch_apply: passed_two_bases
@@ -898,7 +898,7 @@ experiments:
   full_patch_sha256: fc652cb227d43425d20296d1bb37712000bbd8b667f0b44bb65fd7a4e87ab4c7
   delta_patch_sha256: 969b9df404b5d5c495dcb34d856dbaa7917db9d18d07864eb8f159bebcb9e3dc
   delta_from_installed_sha256: c10919c228e20fd7499804bfd0690bee6916e1cc502bfe43db72a822d6067d8d
-  artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env024
+  artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env024
   validation:
     syntax_python_files: 451
     routing_static_mock_cases: 22
@@ -921,7 +921,7 @@ experiments:
   installed_source_mutation: true
   changed_paths_this_round: 4
   changed_files_vs_official: 11
-  artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-installed-env025
+  artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-installed-env025
   remote_artifact_root: /workspace/.hy4-preview-migration-20261018-01/installed-update-20261020-01
   full_patch_sha256: fc652cb227d43425d20296d1bb37712000bbd8b667f0b44bb65fd7a4e87ab4c7
   delta_patch_sha256: c10919c228e20fd7499804bfd0690bee6916e1cc502bfe43db72a822d6067d8d
@@ -978,7 +978,7 @@ experiments:
     file: vllm_fl/dispatch/backends/flaggems/impl/bf16_indexer.py
     line: 79
     status: static_cost_identified_end_to_end_impact_unmeasured
-  artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env026
+  artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env026
   validation_scope: read_only_current_source_static_and_AST_audit
   hardware: not_run
   formal_accuracy: not_run_user_hold
@@ -999,7 +999,7 @@ experiments:
   changed_files_vs_official: 11
   full_patch_sha256: dab9c9eca5dfc26f08e7661d1f7c5900210063007452a20dd2d8e785cb2d2a95
   delta_patch_sha256: 69fb8f160475b2c9b38aa5419aa1215444121d9a0fc181a1b1fe0f41391570c5
-  artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-cleanup-env027
+  artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-cleanup-env027
   remote_artifact_root: /workspace/.hy4-preview-migration-20261018-01/installed-cleanup-20261020-01
   validation:
     checked_regular_files: 614
@@ -1022,7 +1022,7 @@ experiments:
   evaluation_started: false
   gems_unchanged: true
   service_instance_id: e6fd341079ee54be365569b36e31f6bd2df599bd3191d496f1e95b9fbe81db9b
-  artifact: docs/cases/20261018-hy4-preview-ppu03-migration/service-validation-env028
+  artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/service-validation-env028
   correctness:
     capability_id: e2e/accuracy
     mode: minimal-regression
@@ -1757,7 +1757,7 @@ architecture_review:
   gems_implementations_remain_DEFAULT_backend: true
   other_platform_hardware: not_run
   formal_accuracy_accepts_architecture: false
-  full_review: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env018/README.md
+  full_review: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env018/README.md
   full_patch: /workspace/.hy4-preview-migration-20261018-01/review-20261019-01/full.patch
   removed:
   - attention/mla_prefill.py capability override
@@ -1828,10 +1828,10 @@ offline_candidate:
   installed: false
   base_experiment_id: env-023
   installed_base_experiment_id: env-021
-  review: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env024/README.md
-  full_diff: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env024/full-diff.md
-  delta_diff: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env024/from-env023-diff.md
-  delta_from_installed_diff: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env024/from-env021-diff.md
+  review: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env024/README.md
+  full_diff: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env024/full-diff.md
+  delta_diff: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env024/from-env023-diff.md
+  delta_from_installed_diff: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env024/from-env021-diff.md
   patch_sha256: fc652cb227d43425d20296d1bb37712000bbd8b667f0b44bb65fd7a4e87ab4c7
   delta_patch_sha256: 969b9df404b5d5c495dcb34d856dbaa7917db9d18d07864eb8f159bebcb9e3dc
   installed_source_matches_candidate: false
@@ -1865,7 +1865,7 @@ installed_candidate:
   backup: /workspace/.hy4-preview-migration-20261018-01/fgv-update-20261020-01/plugin-before.tar.gz
   flaggems_vllm_backup: /workspace/.hy4-preview-migration-20261018-01/fgv-update-20261020-01/fgv-before.tar.gz
   rollback_scope: switch FGV to retained gems-opt@46387d7f; restore only two Plugin files using after SHA guards
-  local_review_artifact: docs/cases/20261018-hy4-preview-ppu03-migration/fgv-update-env031
+  local_review_artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/fgv-update-env031
   formal_accuracy: not_run
   pr_readiness: needs_revision
   pr_limitations: operator scope passed on PPU; new combination not loaded in model workers; other platform hardware
@@ -1931,7 +1931,7 @@ previous_env012_installed_candidate:
     evidence: /workspace/.hy4-preview-migration-20261018-01/scope-20261019-01/results/w8a8-integration-01.json
   production_source_experiment_id: env-011
   patch_format: standard Git diff including untracked additions
-  local_review_artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env012
+  local_review_artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env012
   test_changes_removed: true
   changed_files_vs_official: 15
   checked_files_note: includes unchanged ignored setuptools-scm _version.py
@@ -1982,7 +1982,7 @@ previous_env012_architecture_review:
     head: 4de8376680304c8f16c9c7209f7fc8d37aaaf554
     copied_changes: false
   test_files_vs_official: 0
-  full_review: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env012/README.md
+  full_review: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env012/README.md
   full_patch: /Users/baai/Documents/ChatGPT/端到端推理优化/.cache/model-record-archives/20261102-record-reconciliation-01/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env012/full.patch
   necessity_not_proven:
   - attention/mla_prefill.py default automatic plan path
@@ -2053,7 +2053,7 @@ previous_env016_installed_candidate:
   rollback_command: docker exec hy4-preview python -B /workspace/.hy4-preview-migration-20261018-01/wrapper-check-20261019-01/commands/rollback.py
   rollback_scope: two env016 source files only; no service actions
   patch_format: standard Git diff including untracked additions
-  local_review_artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env016
+  local_review_artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env016
   test_changes_removed: true
   changed_files_vs_official: 12
   new_tests_run: false
@@ -2082,7 +2082,7 @@ previous_env017_installed_candidate:
   rollback_command: docker exec hy4-preview python -B /workspace/.hy4-preview-migration-20261018-01/fgv-mla-20261019-01/commands/rollback.py
   rollback_scope: three env017 files only; no service actions
   patch_format: standard Git diff including untracked additions
-  local_review_artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env017
+  local_review_artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env017
   test_changes_removed: true
   changed_files_vs_official: 12
   new_tests_run: false
@@ -2111,7 +2111,7 @@ latest_review:
   source_experiment_id: env-024
   installed_by: env-025
   source_patch_sha256: fc652cb227d43425d20296d1bb37712000bbd8b667f0b44bb65fd7a4e87ab4c7
-  report: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env026/README.md
+  report: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env026/README.md
   findings: *id005
   source_changed: false
   archive_receipt: /workspace/.hy4-preview-migration-20261018-01/installed-update-20261020-01/review-env026/archive-receipt.json
@@ -2140,7 +2140,7 @@ previous_env018_installed_candidate:
   rollback_command: docker exec hy4-preview python -B /workspace/.hy4-preview-migration-20261018-01/review-20261019-01/commands/rollback.py
   rollback_scope: five paths restoring env017 including deleted adapter; no service actions
   patch_format: standard Git diff including untracked additions
-  local_review_artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env018
+  local_review_artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env018
   test_changes_removed: true
   changed_files_vs_official: 11
   new_tests_run: false
@@ -2155,7 +2155,7 @@ latest_layout_fix:
   issue_id: review-layout-002
   status: resolved_source_and_affected_operator_scope
   full_model: not_run_user_hold
-  report: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env020/README.md
+  report: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env020/README.md
   evidence: /workspace/.hy4-preview-migration-20261018-01/layout-fix-20261020-01/probe-finished.json
 inherited_padding_capture_issue:
   issue_id: review-padding-capture-004
@@ -2195,7 +2195,7 @@ previous_env020_installed_candidate:
   rollback_command: docker exec hy4-preview python -B /workspace/.hy4-preview-migration-20261018-01/layout-fix-20261020-01/commands/rollback.py
   rollback_scope: single bf16_indexer.py restoring env018; no service actions
   patch_format: standard Git diff including untracked additions
-  local_review_artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env020
+  local_review_artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env020
   test_changes_removed: true
   changed_files_vs_official: 11
   new_tests_run: false
@@ -2208,7 +2208,7 @@ latest_padding_fix:
   experiment_id: env-021
   issue_id: review-padding-capture-004
   status: resolved_source_and_affected_operator_scope
-  report: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env021/README.md
+  report: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env021/README.md
   evidence: /workspace/.hy4-preview-migration-20261018-01/padding-fix-20261020-01/probe-finished.json
 previous_service07:
   status: prior_env011_process_alive_new_source_not_activated
@@ -2236,7 +2236,7 @@ latest_service_validation:
   source_patch_sha256: dab9c9eca5dfc26f08e7661d1f7c5900210063007452a20dd2d8e785cb2d2a95
   service_instance_id: e6fd341079ee54be365569b36e31f6bd2df599bd3191d496f1e95b9fbe81db9b
   status: passed_minimal_regression
-  report: docs/cases/20261018-hy4-preview-ppu03-migration/service-validation-env028/README.md
+  report: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/service-validation-env028/README.md
   evidence: /workspace/.hy4-preview-migration-20261018-01/restart-20261020-02/results/final-validation.json
   evidence_sha256: 0120df4c47d67c210636ebdc8c99ea01396a6eb2a4debf0e47f1f891d5fbbfed
   archive_receipt: /workspace/.hy4-preview-migration-20261018-01/restart-20261020-02/validation-archive-receipt.json
@@ -2265,7 +2265,7 @@ previous_env021_installed_candidate:
   rollback_command: docker exec hy4-preview python -B /workspace/.hy4-preview-migration-20261018-01/padding-fix-20261020-01/commands/rollback.py
   rollback_scope: single bf16_indexer.py restoring env020; no service actions
   patch_format: standard Git diff including untracked additions
-  local_review_artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env021
+  local_review_artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-review-env021
   test_changes_removed: true
   changed_files_vs_official: 11
   new_tests_run: false
@@ -2309,7 +2309,7 @@ previous_env025_installed_candidate:
   backup_sha256: 6ea4731a20d683c3691ac280ad2952181aa9385a99833b1809b6d8bd4b1ff5ca
   rollback_command: docker exec hy4-preview python -B /workspace/.hy4-preview-migration-20261018-01/installed-update-20261020-01/commands/rollback.py
   rollback_scope: four files restoring env021; no service actions
-  local_review_artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-installed-env025
+  local_review_artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-installed-env025
   test_changes_removed: true
   changed_files_vs_official: 11
   installed_import_receipt: /workspace/.hy4-preview-migration-20261018-01/installed-update-20261020-01/installed-check.json
@@ -2404,7 +2404,7 @@ previous_installed_env027:
   backup_sha256: 3a07136a6ea24807ef362f167fa5666a75d094857dcb7eb5f755dc440b54ebf9
   rollback_command: docker exec hy4-preview python -B /workspace/.hy4-preview-migration-20261018-01/installed-cleanup-20261020-01/commands/rollback.py
   rollback_scope: three files restoring env025; no service actions
-  local_review_artifact: docs/cases/20261018-hy4-preview-ppu03-migration/plugin-cleanup-env027
+  local_review_artifact: .cache/model-record-archives/20261112-qwen38-hy4-case-materials/files/docs/cases/20261018-hy4-preview-ppu03-migration/plugin-cleanup-env027
   test_changes_removed: true
   changed_files_vs_official: 11
   installed_check_receipt: /workspace/.hy4-preview-migration-20261018-01/installed-cleanup-20261020-01/installed-check.json
