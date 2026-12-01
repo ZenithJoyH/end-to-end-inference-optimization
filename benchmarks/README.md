@@ -78,3 +78,31 @@ python flash_attention_compare.py --candidate /path/to/main.py \
 
 退出码0表示所有测量有效完成，候选较慢也返回0；1表示执行或正确性失败，2表示证据不完整。
 失败和超时行保留在汇总中，不以成功shape掩盖它们。
+
+## Rerank / score 基准客户端 `rerank_perf.py`
+
+`rerank_perf.py` 面向 vLLM 0.32 pooling/classify 模式的 cross-encoder
+reranker，对 `POST /rerank`（body 含 model/query/documents）或
+`POST /score`（body 含 model/text_1/text_2）做可复现的并发压测；
+不使用 chat/completions。文本由固定英文词表按 `--seed` 生成，启动时通过
+`/tokenize`（或用 `--tokenizer` 指定本地 `tokenizer.json`）实测并校准到
+目标 token 长度（允许 ±2 token），实际 token 分布写入结果 JSON。
+
+预热请求不计入指标；`--rounds` 指定的每一轮测量全部保留，逐轮与总体输出
+样本数、耗时、requests/s、pairs/s、输入 tokens/s 及 P50/P90/P99/mean/max
+延迟。HTTP 非 200、连接错误、超时、返回 results 数量不符或 score 非有限值
+都会计入失败并以非零退出；`--allow-failure-rate` 可显式放宽测量轮失败率，
+但预热失败、轮次缺失或全部失败仍返回非零。结果 JSON 以
+`ensure_ascii=False, indent=2, sort_keys=True` 写出，便于 sha256，并留有
+空的软件版本字段供调用方填写。
+
+```bash
+python3 benchmarks/rerank_perf.py \
+  --base-url http://127.0.0.1:8000 --model BAAI/bge-reranker-v2-m3 \
+  --endpoint rerank --query-tokens 64 --doc-tokens 512 \
+  --docs-per-request 8 --concurrency 32 --num-requests 256 \
+  --warmup 8 --rounds 3 --output-json benchmark_results/rerank.json
+```
+
+`--dry-run` 只打印解析后的配置与一个样例请求体，不发送请求；使用
+`--endpoint score` 时 `--docs-per-request` 必须为 1。
