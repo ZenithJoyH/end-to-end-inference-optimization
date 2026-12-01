@@ -289,7 +289,7 @@ op-003 加 `VLLM_FL_QSA_SPLITK_PREFILL_WARPS`（默认 0=不干预），对比 A
 
 **formal 剩余**：文档同口径四场景（1K/4K/16K/64K、C64/N128）+ 正式精度（GPQA 198）。
 
-记录：[op-004f-ulp-gate-check.md](optimize/op-004f-ulp-gate-check.md)、[gate-ulp-aware.md](../../../../analysis/op-004f/gate-ulp-aware.md)、[gate_ulp_aware.py 归档副本](</Users/baai/Documents/ChatGPT/端到端推理优化/.cache/commit-batches-20261201-01/deferred-process-assets/analysis/op-004f/gate_ulp_aware.py>)（原相对路径 `../../../../analysis/op-004f/gate_ulp_aware.py`，SHA256 `1ac4d4bbab86ab52e60af8dbff53c6f6dd06ce336addb3f5f70f021cd02dda5e`）
+记录：[op-004f-ulp-gate-check.md](optimize/op-004f-ulp-gate-check.md)、[gate-ulp-aware.md](../../../../analysis/op-004f/gate-ulp-aware.md)、[gate_ulp_aware.py](../../../../analysis/op-004f/gate_ulp_aware.py)（SHA256 `1ac4d4bbab86ab52e60af8dbff53c6f6dd06ce336addb3f5f70f021cd02dda5e`；[原归档副本](</Users/baai/Documents/ChatGPT/端到端推理优化/.cache/commit-batches-20261201-01/deferred-process-assets/analysis/op-004f/gate_ulp_aware.py>)保留，原相对路径不变）
 ## 16. 2026-11-25 op-005：formal 1K/4K + 64K 稳定性探针（完成）
 
 口径：文档口径（输入 1024/4096、输出 1024、C64/N128、采样 T1.0/top_p0.95/top_k20、ignore_eos），生产默认服务，warmup1 + 正式 2 轮。
