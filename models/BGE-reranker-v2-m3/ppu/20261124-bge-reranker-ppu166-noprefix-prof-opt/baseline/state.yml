@@ -1,0 +1,194 @@
+schema_version: 4
+identity:
+  case_id: 20261124-bge-reranker-ppu166-noprefix-prof-opt
+  model: BGE-reranker-v2-m3
+  platform: ppu
+  host: PPU-166
+  baseline_id: 20261124-bge-reranker-ppu166-noprefix-baseline
+  topology: single-card TP1 PPU-ZW810E, CUDA_VISIBLE_DEVICES=1, vLLM 0.32.0 graph
+    PIECEWISE, prefix cache off
+stage: baseline
+current:
+  status: in_progress
+  candidate: null
+  next_action: measure no-profiler baseline for q64/d512 C64 N128 and extension d1024/d2048
+experiments: []
+metrics:
+- scenario_id: rerank-q64-d512-c64-n128
+  role: anchor_baseline
+  metric: p50_ms
+  value: 237.239
+  unit: ms
+  scope: 5 rounds all retained, 640 samples, q64/d512 C64 N128
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124/01-baseline/baseline-plain/baseline-plain-measure.json
+- scenario_id: rerank-q64-d512-c64-n128
+  role: anchor_baseline_steady
+  metric: p50_ms
+  value: 237.4
+  unit: ms
+  scope: rounds 2-5 median, 512 samples
+  evidence: same as above
+- scenario_id: rerank-q64-d512-c64-n128
+  role: anchor_baseline
+  metric: p99_ms
+  value: 1158.974
+  unit: ms
+  scope: 5 rounds all retained (round1 contains one ~1.16s stall)
+  evidence: same as above
+- scenario_id: rerank-q64-d512-c64-n128
+  role: anchor_baseline_steady
+  metric: p99_ms
+  value: 296.4
+  unit: ms
+  scope: rounds 2-5 median
+  evidence: same as above
+- scenario_id: rerank-q64-d512-c64-n128
+  role: anchor_baseline
+  metric: rps
+  value: 160.238
+  unit: request/s
+  scope: 5 rounds all retained
+  evidence: same as above
+- scenario_id: rerank-q64-d512-c64-n128
+  role: anchor_baseline_steady
+  metric: rps
+  value: 205.8
+  unit: request/s
+  scope: rounds 2-5 median
+  evidence: same as above
+- scenario_id: rerank-q64-d1024-c64-n64
+  role: anchor_baseline_steady
+  metric: p50_ms
+  value: 2081.148
+  unit: ms
+  scope: warmup 96 + 3 rounds x 64 all retained; steady anchor (first cold run 2043 ms
+    included first-shape compile and is superseded)
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124/01-baseline/revert-fg/revert-fg-d1024-steady.json
+- scenario_id: rerank-q64-d1024-c64-n64
+  role: anchor_baseline_steady
+  metric: rps
+  value: 18.769
+  unit: request/s
+  scope: warmup 96 + 3 rounds x 64
+  evidence: same as above
+- scenario_id: rerank-q64-d2048-c64-n64
+  role: anchor_baseline_steady
+  metric: p50_ms
+  value: 1850.427
+  unit: ms
+  scope: warmup 96 + 3 rounds x 64 all retained; steady anchor (first cold run 9784 ms
+    included first-shape compile and is superseded)
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124/01-baseline/revert-fg/revert-fg-d2048-steady.json
+- scenario_id: rerank-q64-d2048-c64-n64
+  role: anchor_baseline_steady
+  metric: rps
+  value: 11.311
+  unit: request/s
+  scope: warmup 96 + 3 rounds x 64
+  evidence: same as above
+profiling:
+  run_id: profile-steady-20261124T1140
+  mode: capture
+  method: torch profiler via POST /start_profile, record_shapes, gzip
+  window: 32 requests, concurrency 32, 4 scheduler steps (batch 1/14/14/3), q64/d512
+  trace_gz: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124/02-profile/traces-api/steady-q64-d512-c64-n32_rank0.1795491643607433521.pt.trace.json.gz
+  summary_txt: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124/02-profile/traces-api/steady-q64-d512-c64-n32_rank0.profiler_out.txt
+  local_analysis: .cache/bge-reranker-20261124 (external, not committed)
+  steady_step_14seq:
+    wall_ms: 60.6
+    kernel_total_ms: 54.3
+    mm_kernel_ppu_ms: 42.4
+    attention_cutlass_ms: 7.8
+    gelu_ms: 2.7
+    layernorm_ms: 1.3
+    gemm_shapes: M=8096, K/N = 1024x3072 (QKV), 1024x1024 (out proj), 1024x4096 (FFN1), 4096x1024 (FFN2), 12 layers
+    attention_shape: B=14, S=578, H=16, D=64
+  bottleneck_conclusion: GPU-bound steady state; GEMM 78% of kernel time; scheduler granularity
+    (max_num_batched_tokens=8192 => 14 seq/step) keeps GEMM M small
+remote_policy_version: 2
+remote_scope: remote
+remote_work_root: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker
+remote_case_dir: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124
+remote_authorized_by: inherited
+remote_inherited_from: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker
+remote_authorized_at: '2026-11-24'
+environment:
+  source_container:
+    name: bge-reranker
+    image_id: sha256:401ba13c964fb39cd28a20c0b7e0bb5a0ee93e58179fa67d528a9aaba3236841
+    image_ref: harbor.baai.ac.cn/flagos-inner-models-release/ppu-plugin32-base:latest
+    image_digest: sha256:082848bc04d7e46bb16b8e976df63652352d4c9a302b2eca4ae609184d3e0986
+    inspect_evidence: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124/00-control/source.inspect.json
+    inspect_sha256: a35e92cf5d588146c46325089a04b9c34c879853db91887e8e55436f9588fe9a
+    writable_layer: only /root/.cache,/root/.triton,/root/.flaggems,/usr/local/PPU_SDK/rtccache,/tmp
+      and .git/index; no product source change
+  optimization_container:
+    name: bge-reranker-opt-20261124
+    inspect_evidence: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124/00-control/optimization.inspect.json
+    inspect_sha256: 96d450c1167a3917d9607e1b1b45e74bcef995ef286c43179f7edb22dc13569f
+    flags: --privileged --security-opt label=disable --network host --ipc host
+      --shm-size 64m --device /dev/infiniband --device /dev/alixpu_ctl --device
+      /dev/alixpu --ulimit memlock=-1 --ulimit stack=67108864 -v /mnt:/mnt
+    note: source container is privileged; privileged mode is required for PPU device
+      nodes (/dev/alixpu_ppu*) and was reproduced identically
+  image_lineage: verified
+  image_lineage_evidence: both containers resolve to the same image id and registry
+    digest; source writable layer has no product source change
+  mount_parity: passed
+  mount_parity_evidence: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124/00-control/mount-comparison.json
+  mount_parity_sha256: 6d70a6cecdaacc9614c7d34c08761f113b1854508a9e9dd6e1dd0dbcaeab59d1
+  components:
+    vllm: /opt/vllm 5df63a7203cdb9328d824a27b682e77c7b9928be (0.32.0)
+    vllm_plugin_fl: /opt/vllm-plugin-FL f0e89ad3619b87a85c49e44c1c343e45ea58a289
+    flaggems: /opt/FlagGems 641c05713e7cf638117ca9e85ef5d6994282cdbb
+    flaggems_vllm: /opt/FlagGems-vllm 9ba4f102ecc65b0973dc6e8dacd5bd97999e8b6e
+    flagtree: 0.7.0+ppu.git4ed50e10
+    torch: 2.13.0
+    python: 3.12.3
+  device: PPU1 (CUDA_VISIBLE_DEVICES=1); PPU0 free, PPU2/PPU3 occupied by unrelated
+    containers
+service:
+  launcher: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124/00-control/start-model-plain.sh
+  launcher_sha256: ac6b55a4f675c3abd089c4619610940b500da65c9e73187d315de8315bb4b5b1
+  protocol_script: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124/00-control/run-protocol.sh
+  protocol_script_sha256: bd1ce941ca8a904025df6c39d910cc581ab9ede9592d24ef71b23a1f3b002ff5
+  profiler_launcher: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124/00-control/start-model-api-prof.sh
+  endpoint: http://127.0.0.1:18090
+  argv: /usr/local/bin/vllm serve /mnt/cpfs/baai-ea/flagos/models/bge-reranker-v2-m3
+    --served-model-name BGE-reranker-v2-m3 --runner pooling --convert classify
+    --pooler-config {"task":"classify"} --dtype bfloat16 --max-model-len 8192 --host
+    0.0.0.0 --port 18090 --compilation-config {"cudagraph_mode":"PIECEWISE"} --no-enable-prefix-caching
+  prefix_caching_enabled: false
+  prefix_caching_evidence: startup log line enable_prefix_caching=False
+  graph_mode: PIECEWISE
+  startup_note: cold container start took about 19 min (graph capture 950 s and per-shape
+    JIT) because /root caches were empty; service steady state is the target
+  smoke:
+    health_http: 200
+    models_ok: true
+    rerank_http: 200
+    score_http: 200
+    evidence_dir: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124/01-baseline/smoke
+workload:
+  scenario_id: rerank-q64-d512-c64-n128
+  endpoint: /rerank
+  query_tokens: 64
+  document_tokens: 512
+  docs_per_request: 1
+  concurrency: 64
+  requests_per_round: 128
+  rounds: 3
+  warmup_requests: 256
+  metric_role: latency_first (p50_ms, p99_ms primary; rps and input_token_throughput_tps
+    reported)
+  extensions:
+  - scenario_id: rerank-q64-d1024-c64-n64
+    document_tokens: 1024
+    requests: 64
+  - scenario_id: rerank-q64-d2048-c64-n64
+    document_tokens: 2048
+    requests: 64
+client:
+  path: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124/00-control/rerank_perf.py
+  sha256: 1eb8de6697e4fd37726a1752cca76328bb55344978504f013bf3433b441db9b3
+  local_source: benchmarks/rerank_perf.py

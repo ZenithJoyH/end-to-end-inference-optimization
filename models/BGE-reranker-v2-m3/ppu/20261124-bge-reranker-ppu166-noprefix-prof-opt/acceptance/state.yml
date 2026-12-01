@@ -1,0 +1,143 @@
+schema_version: 4
+identity:
+  case_id: 20261124-bge-reranker-ppu166-noprefix-prof-opt
+  model: BGE-reranker-v2-m3
+  platform: ppu
+  host: PPU-166
+  baseline_id: 20261124-bge-reranker-ppu166-noprefix-baseline
+  topology: single-card TP1 PPU-ZW810E, CUDA_VISIBLE_DEVICES=1, vLLM 0.32.0 graph
+    PIECEWISE, prefix cache off
+stage: acceptance
+experiments: []
+current:
+  status: accepted_performance_only
+  candidate: op-005-aten-gemm-narrow
+  next_action: prepare upstream vllm-plugin-FL patch and cross-model/platform validation
+acceptance_scope: performance_only
+candidate:
+  experiment_id: op-005-aten-gemm-narrow
+  summary: 'native plugin platform config: thead.yaml flagos_whitelist = 1812 _FULL_CONFIG names
+    minus 8 GEMM names; worker calls flag_gems.only_enable(include=whitelist), registering
+    1085 ATen ops instead of 1809; no custom env var and no code patch'
+  semantics_correction: 'op-006 proved this is NOT "GEMM-only exclusion": native GEMM/index/to_copy
+    blacklist ceiling is ~230 ms, while this include path reaches ~215 ms; gain comes
+    from the include-whitelist registration set and its effect on dispatch and compile-graph
+    composition (178 -> 28 Triton kernels; cache transplant does not transfer the gain)'
+  launcher: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/start-model-opt-20261125.sh
+  launcher_sha256: a426932c5ef698b9c778fa960f9678072e86d207aece1ece36da91a6029139f9
+  launcher_note: 'minimal 22-line launcher: PPU env + CUDA_VISIBLE_DEVICES=1 + frozen vllm serve
+    args with hardcoded port 18080; no custom environment variable and no code patch; whitelist
+    comes from the platform config file'
+  launcher_verified: '2026-11-25: launcher starts with no custom env on port 18080, /health 200,
+    /rerank 200, oplist 11, FlagTune 0'
+  platform_config:
+    path: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/thead-whitelist-20261125.yaml
+    sha256: b69910bc3a68559049ca15f36b91a4c5f762edefdc5f007ad826605af06cfbb8
+    content: complete thead.yaml with flagos_whitelist of 1812 operator names (no flagos_blacklist)
+    applied_to: 'container /opt/vllm-plugin-FL/vllm_fl/dispatch/config/thead.yaml (single plugin
+      copy; private /root copy removed)'
+    original_backup: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124/03-opt/thead-original-backup.yaml
+    original_backup_sha256: 9e194a2f38c7cdd9fa5afce5586772fc80a87076926a05696e443f397d08bd6d
+    rollback: restore the original thead.yaml backup (or delete the flagos_whitelist key) and restart
+  legacy_patch:
+    path: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124/03-opt/narrow-aten-gemm.patch
+    sha256: 43db1f6de47ca58cfee250cee3d63f6e9bc0b920c15fd03cbc61e82821b1b601
+    status: 'obsolete: replaced by native platform config flagos_whitelist; kept as historical
+      evidence only'
+  service_identity:
+    endpoint: http://127.0.0.1:18090
+    graph_mode: PIECEWISE
+    prefix_caching_enabled: false
+    dtype: bfloat16
+    max_model_len: 8192
+  superseded_candidate:
+    experiment_id: op-002-vendor-gemm
+    change: USE_FLAGGEMS=0 (full FlagGems ATen + Plugin flagos backend disable)
+    performance: p50 209.8 ms / rps 243.8
+    reason: faster but broader change surface; kept as the simplest fallback candidate
+accuracy:
+  formal_gate_applicable: false
+  reason: model exposes /rerank and /score only (no chat/completions generation); the
+    project's formal accuracy runner cannot drive it
+  candidate_numeric_check:
+    reference: CPU FP32 transformers, 29 pairs, frozen file from adaptation
+    max_abs_error: 0.005952
+    threshold: 0.02
+    ordering_queries: 12
+    ordering_identical: 12
+    evidence: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124/01-baseline/narrow-aten-gemm/accuracy.json
+  path_hit:
+    flaggems_oplist_size: 11
+    flagtune_mm_lines: 0
+    narrow_log_line: '[FlagGems] ATen narrow exclusion active'
+    default_off_regression:
+      p50_ms: 236.355
+      rps: 206.059
+      flagtune_mm_lines: 10
+performance:
+  scenario_id: rerank-q64-d512-c64-n128
+  role: candidate
+  values:
+    p50_ms: 214.8
+    p99_ms: 279.0
+    rps: 238.0
+  scope: 'R7d final: warmup 2048 + 6 rounds x 128, warm cache, median of rounds 3-6,
+    no profiler'
+  stability: 6/6 rounds 214.0-217.1 ms without stall; native control in the same run
+    had one 3.4 s stall and p50 median 247.1 ms
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124/01-baseline/op006-R7d-P1-op005/measure.json
+  native_config_variant:
+    p50_ms: 217.111
+    p99_ms: 279.268
+    rps: 237.642
+    scope: 'warmup 512 + 3 rounds, thead.yaml flagos_whitelist (no env/patch)'
+    evidence: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124/01-baseline/op006-R8-native-whitelist/measure.json
+  baseline_reference:
+    p50_ms: 237.239
+    p99_ms: 296.4
+    rps: 205.8
+    note: historical baseline steady-state rounds; R7d native control median p50 247.1
+      with one stall round
+  change_percent:
+    p50: -9.5
+    p99: -5.9
+    rps: 15.6
+extension_scenarios:
+- scenario_id: rerank-q64-d1024-c64-n64
+  baseline_p50_ms: 2081.148
+  candidate_p50_ms: 254.957
+  change_percent: -87.7
+  candidate_evidence: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124/01-baseline/narrow-aten-gemm/d1024.json
+- scenario_id: rerank-q64-d2048-c64-n64
+  baseline_p50_ms: 1850.427
+  candidate_p50_ms: 573.014
+  change_percent: -69.0
+  candidate_evidence: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124/01-baseline/narrow-aten-gemm/d2048.json
+unfinished:
+- 'upstream patch preparation and cross-model/cross-platform validation not done; patch currently
+  lives only in the remote evidence dir'
+- 'formal chat-scenario performance matrix not applicable (no chat/completions); only performance_only
+  bounded conclusion'
+- 'coverage gaps: >512 batch, full-8192 concurrent context, fp16, multi-card not tested'
+- 'default-off regression measured on this host/model only'
+- 'op-006 refuted all operator-level exclusion variants; do not re-open that path without new evidence'
+known_issues:
+- 'startup prints 245 benign "Attempted to load weight ... torch.float32 into parameter
+  torch.bfloat16" warnings: checkpoint/config are fp32 while the service runs --dtype bfloat16,
+  so vLLM casts each tensor at load (vllm/model_executor/models/utils.py:334). Present in
+  baseline logs too (245 per startup), not caused by the whitelist candidate; no perf/accuracy
+  impact'
+- 'candidate semantics: include-whitelist ATen path, not GEMM-only exclusion (corrected at op-006
+  completion, 2026-11-25)'
+- 'one run directory named invalid-revert-plain-vendor-envleak is actually an op-002 vendor repeat
+  because an empty USE_FLAGGEMS= env var disables FlagGems; it is not revert evidence'
+rollback:
+  action: unset VLLM_FL_FLAGOS_ATEN_EXCLUDE (or revert the plugin patch) and restart; restores
+    behavior identical to baseline
+  verified: true
+remote_scope: remote
+remote_work_root: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker
+remote_case_dir: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124
+remote_authorized_by: inherited
+remote_inherited_from: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker
+remote_authorized_at: '2026-11-24'

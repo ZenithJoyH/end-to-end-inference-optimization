@@ -1,0 +1,78 @@
+# p32k-diag-001 — 32K 长上下文与压力诊断
+
+执行前冻结，mode=baseline/performance_only。用户要求优先4K/32K，父目标P32768/D1024/C64/N128，最终四场景未关闭。当前同一65536服务最小回归和4K三phase已通过；本实验不改源码、启动参数或服务，不重跑198题。历史100000精度不能绑定当前配置。
+
+顺序：Prefill P32768/D1/C8/N8 → Decode P32768/D128/C8/N8 → Mixed P32768/D32/C8/N8，各2warm+全部3measure，末2warmspread10%、measure10%、600s/轮、1实例。缩减C/N/D用于低成本长上下文诊断；不能同4K或C64不同workload计算加速比。温度0/ignoreEOS、固定原生seed、prefixoff、无Profiler、同一TP16/budget2048/FULL_DECODE_ONLY。新shape预热仅为稳态准入，不优化冷启动。
+
+最后C64压力探针P32768/D64/C64/N64：原生1warm+1measure，每轮450s，最多900s模型benchmark时间（不含CPU预检），不声明稳态。若首轮超时原生保留部分/失败回执即停止，不继续第二轮，不自动重试。此项只能解释观测窗口内KV/排队/抢占；未到达高KV占用不能证明目标压力不存在。没有压力probe通过=正式性能通过的规则。
+
+每阶段2秒采集metrics，记录前后preemption增量和采样KV/running/waiting峰值（峰值下界），保留全部轮/失败。请求超时由原生runner终止精确client；之后最多120s观察队列排空，不重启服务。任何identity/source漂移、warmup失败、无效结果即停止。完整输入SHA和准确控制器/派发路径见state；所有外部产物保存在R。先保存脚本/配置和SHA，再派发一次。
+
+最小正确性：复核当前同一live process及四源码tree、已通过的65536 smoke/C8/16rankgraph回执；新长prompt由原生token/count结果检查。无新数值改动，正式或高风险晋级前再完整参考198题。后续任何优化须同配置比较并守护4K/32K，必要时新profile，不套旧prof002热点。
+
+本轮状态prepared/not_run；controller `commands/p32kdiag001-controller.py` SHA ccbc443c276d04e12c831cb0334482f26d46f235052cc454e6dd4b03f836c6f5，dispatcher SHA31c1f54d1eb05404ab65d225cc31aa0c7dc2fc4f52090d8cfd2128e6b240af23，inputSHA d5c801344618071a2b7c625f9b4853c2ba01edd096c6a4b69cdce23f07aac9e9。
+
+外部部署命令已保存本地`/tmp/hy4-p32k-diag001/upload-command.sh`，SHA cb6426201178d6370677cfa0ca34e9dc0313d46e528dd8f2cd06da3dd3ebee4f；只向R/commands和R/configs新增上述冻结文件，所有目标预检查不存在，exclusive写入；不覆盖历史产物。派发准确命令：`ssh PPU-03 python3 /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/commands/p32kdiag001-dispatch.py`。
+
+16:19:22UTC仅一次派发成功，dispatch receipt SHA `8ac212583313a9b6eb9fad265b3f02ff8f1b423af78cc4edfcd46bb6749460cc`，started SHA `411d18b169d9b4d61b3aff3db4f55b16283aad01603ff99c5e0dc39a3031d3ba`。四项原生dry通过，当前16:19:24开始Prefill；同live process和四源码tree核对通过，未重启服务、未改变生产代码。无终回执，不宣称32K结果完成。
+
+### 16:41 UTC 核验与 plan-011
+
+原p32k65536-diag001已16:27:50停止，incomplete；原生run-record为failed，原因仅两轮预热稳态未通过。两轮总吞吐1223.7539066514319/1354.9426209683404 token/s，耗时214.21954085305333/193.4783037621528秒，spread=10.174808312011832% > 冻结10%。均8/8零失败、input262144/output8且原生validation有效。没有测量轮，Decode/Mixed/pressure未运行；不丢轮、不将第二轮充当稳态结果。当前服务空闲，同进程/四源码tree核对通过。采样KV峰9.1119%、running1/waiting7、preemption增量0，只描述C8窗口，不说明C64压力。日志抽查的错误级别记录来自启动时的UNICM/不可用FA2导入；未证实本轮变慢来自编译，不将冷启动作为优化目标。
+
+原finished SHA3081ca8d199765ef0b9b8937553290de2cf24034463042d475515b91ed4829e4，原run SHA f74b6ec6cf1982afe689200cacdd1cd92fc37cad490e007b3948cc9ce6469c72，均保留原文件。
+
+按本地performance Skill baseline/performance_only恢复同一实验：新label p32k65536-diag002，三小阶段工作负载和case_id不变；固定4warm+全部3measure，末3warm仍10%、measure10%、600秒/轮。压力预算保持原1warm+1measure、450秒/轮，不声明稳态。仅更改测量准入契约，服务/源码/采样参数不改。未来同配置B/C/R一律用新契约；不能与v1拼轮或算改善。再次不稳即保留失败并转新profile/静态定位，不继续增加轮数追门槛。诊断性新契约不代表已有性能提升。
+
+执行前已冻结 successor inputs和全部SHA在state：controller `commands/p32kdiag002-controller.py` SHA 1d738ac4750135f3ead730f8b8d4d810a08a76c31b0cc7f00a2f05328e1cdc7c；dispatcher SHA ce9a3eb72c3ea61e765052bfb7d87edcceab37a154da3b1fa02b5bc88db91a15；inputSHA 1d502bc2e136fb4d6ae603b9ee033e77bbf4bf4c590611dd2f0b961d31f2bc06；bundleSHA 76b64bdd740b1bbd2fad7f45c273c04d7c12427052b6042b35b22052592f2f8b。部署命令 /tmp/hy4-p32k-diag002/upload-command.sh SHA 0192eee60a3c7a70c2047b26839f8fc82df955003a87c44c53a539be36af4926。准确派发命令：`ssh PPU-03 python3 /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/commands/p32kdiag002-dispatch.py`。当前prepared/not_run，exclusive新增，不覆盖任何旧输出。
+
+16:48:36UTC新契约已单次派发，dispatch SHA c478b695052ba911a4ab82bd3d661dfca05080c612a694dd23cb5d96e32d4033，started SHA 6c25a0eb1e22ae2db96737c1b6c34be2ec0088efc9834f608bde1d8c451e23ad。四项原生dry通过；16:48:38开始Prefill。尚无最终结果。继续只读当前diag002，禁止重跑diag001及任何成功旧步骤。
+
+17:11:54UTC只读核验：diag002 Prefill已有4warm+2measure共6份valid回执，各8/8零失败、input262144/output8；stdout四warm总吞吐约1354.72/1353.98/1354.54/1354.27，前两measure约1354.64/1353.48 token/s。上述为部分进度而非完成阶段统计；尚无原生run-record/phasefinished，最后一轮继续。瞬时running1/waiting7/KV6.2645%/累计preemption0，不作瓶颈归因。原控制器继续串行Decode/Mixed/pressure，无新启动或源代码变更。
+
+17:41:55UTC核验：Prefill已17:14:55完成并再次原生check_run通过，4warm+全部3measure有效，8/8零失败。测量total为1354.6414342716234/1353.4804327800703/1354.4436078377728 token/s，中位1354.4436078377728；p99TTFT中位191850.64987596124ms（客户端排队/调度代理）。末3warmspread0.0413449%，无抢占，采样KV峰9.11194%。run SHA c89fbc373be1288d356c215b85aeb356e12d20ca78f07cbb8ca61dda853466a4，phasefinished SHA5c721aa209c89f241c120a98fe3654f4ce3d1f6214231eb6e9cd0a7c59880f67。全部轮和guard值写入state。它仅为C8/D1诊断基线，无相对改善或正式验收结论。
+
+同一控制器17:14:55开始Decode；已有4warm+2measure全valid，8/8零失败input262144/output1024。首warm377.99s，后续约203.3–203.4s，全数保留；不转向冷启动优化，不在尚缺最后一轮时形成阶段结论。Mixed/压力待执行。只读检查全部冻结输入和live进程未变。
+
+18:11:57UTC核验：Decode已2026-10-28T17:45:16.491094+00:00完成，4warm+3measure再次原生check_run passed。三轮total1293.7151059462944/1293.9213348208536/1293.672094113581 token/s，中位1293.7151059462944；output中位5.033910918078966 token/s。p99TTFT/TPOT/ITL中位193566.9285153225/1340.460729232923/1979.714576387778ms，均为客户端代理。所有轮8/8零失败、input262144/output1024，全部warm/measure已写state。runSHA b156b9d3f9fa6320394ba5490eaf46115e785eed055e9a193e9e213c3303506c，phasefinishedSHA 18c3171a7a0c239d78bf570b947566b468bcac42a09e38cb3642e0225b9c65e1。采样preemptiondelta=0.0，KVpeak=0.7310909414486564，不能外推C64。
+
+同一controller17:45:16进入Mixed，18:11已4warm+2measure均valid，最后一轮继续，压力尚未开始。当前running3/waiting5/KV24.5239%/累计preemption0仅瞬时值。无整体终回执，继续只读现有任务。
+
+## 2026-10-28 18:41 UTC — 三阶段完成、压力预算停止与 plan-012
+
+Mixed 全部4 warmup+3measure原生check_run passed，总吞吐三轮1333.9246216/1333.9847144/1333.8756846 token/s；中位1333.9246216，output1.3013899。每轮8/8、零失败，input262144/output256。p99TTFT193425.373ms、TPOT1548.697ms、ITL1987.080ms均客户端代理；medianITL1463.522ms。完整实际轮见state。run-record SHA ff877952012d41a036695a03ee0e55582bc37c2842c90c4d329c3106a38fb44a。
+
+C64压力第一warmup命中预冻结450s预算（exit124）；第二轮未执行。原native run failed保留，诊断判定deferred-too-slow/incomplete。无有效完整吞吐/完成数，不从metrics token计数推导正式性能。采样KV峰45.5775%、running峰5/waiting峰63、preemption增量0；窗口未到高KV，不能排除完整目标容量压力。18:22:32控制器结束并排空，18:41再次idle，同live进程/四源码树核验通过。runSHA72313cbbf32ab97c743d3c9dd219f3bc61c930d004870dbe9413517292dc3ec2；总回执SHAbb43818cf2ae1f34bd385372cebbf89f76c44bfed69b95a9419cb69818683e54。
+
+plan-012：当前65536组合未有原始anchor累计收益；历史P1K100000结果不外推。大ITL尾部提示Prefill/Decode干扰但尚无算子归因，32K阶段与4K各自不同workload不能算加速比。先通过本地Profiling Skill capture→analyze建立当前16rank证据，再按框架浪费、已有算子替换、深优化排序；不盲改MoE、不继续扩大预热或重复压力。
+
+prof003契约在执行前冻结：4K P4096/D128/C8/N8 与32K P32768/D128/C4/N4，各2warm+1profile，900s/轮，温度0/ignoreEOS、seed42原生派生。C4/N4缩减用于控制trace体积且保留长上下文chunk、decodegraph及阶段干扰；不是正式C64。torch profiler shapes on、stack/memory off、gzip；期望16worker及frontend。通过实际shape/iteration/graph语义分阶段，无法证明则unknown，category时长和不能当关键路径。最近无profiler基线仅作上下文，不计算profile收益。
+
+只增加profiler配置并启新实例，源码/65536/TP16/budget2048/默认私有缓存保持；先fresh smoke/C8/16rankgraph双replay/dispatch及稳定字段检查。保存准确stop、profile与恢复launch、脚本SHA后执行；成功采集后精确停止profile，启动prof003-restored-001，freshminimum且无profiler字段。失败保留且不自动重试，先诊断实际成功步骤。trace/native输出留R/profiles/prof003及R/results/profiling-prof003。完整精度不在本次触发，65536 formal gate仍欠缺。
+
+prof003 input manifest SHA `af973f8694b20a4a787e0e27d86a38e2b46c48536778f2625261fd98d9df305c`；controller SHA `e023777cdd0a3f48a38f8c3d38978032604a8fc3ffee6e1f5c3f7c9af698df43`；dispatch SHA `8422aedf06ab924da1e05da895c24760c0b9dc264ac7bc3bc8c089c7c5fb8625`。上传采用exclusive创建，全部Python编译解析和两launcher bash -n通过。执行命令：`ssh PPU-03 'python3 /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/commands/prof003-dispatch.py'`，只派发一次。
+
+18:51:11UTC prof003唯一控制器已脱离SSH派发，dispatchreceipt SHA03194b591a0ba78d8d09648d34663d7e333f7fa41d39a197f972d348b880f1d5。18:51:17准确停止旧API805144及19进程树，stopSHA166056472c2ac715a0343bb39a7134ed0dbe20b2483718bc1cda5d99a1ef2d14。18:52:12尚在普通bind等待，未有新start回执；不能把旧service当live。原生6轮dry通过，隔离/image/mount核验通过。无需再次派发；新start/minimum/capture/恢复均由同controller串行执行。
+
+18:52:59UTC更新覆盖上条startpending：prof003已18:52:12首次启动rc0，plainbind第12次通过、启动前16卡各1MiB。startSHA cc3cd5d1b76e1d8ead13e10dd3929e7c76927edf59e7a68af18856a42efefc6e，launcherSHA77fc2868e9daad61710186dc220bdbd675cb17719365359f8b4b4234b7ecf26e。当前等待readiness/minimum，尚无采集/恢复完成回执；不重跑已成功stop/start。
+
+19:12:56UTC只读核验：prof003 minimum于19:00:51通过，回执SHA2988c74d7b7abe0fd255a94ef5ee24a0cc5793e3106cac44476acc3e2e4ad9ba；serviceSHAbe12c8c3657fe978b80eecdf20901845d63f95addefc104161bd9a3a704a2889，instance61a084fa00d2b198185e349c099f9d64504345625a11792db492f6c58236c0e9。新smoke/C8/graph双replay/16rank标准dispatch和只增profiler字段的配置核验通过，全部冻结inputSHA和同live进程再次只读通过。
+
+4K P4096D128C8N8两warm+一profile共3份native validation均valid、8/8零失败；trace目录观察到17文件共1370094067字节。尚无整体diagnostic.json或capture终回执，不能据文件数宣称完整rank/阶段通过。19:12已观测同原生客户端进入32K P32768D128C4N4第一warm（seed331723、profile=false）；没有新增请求、重启或改源码。等待同controller剩余采集及正常服务恢复；profiler时长不记为性能收益。
+
+19:44UTC：原生capture已19:41:20完成、6轮全部valid、两场景各17份trace共4,833,546,808字节。diagnostic UUID20552c64fdfe4a45b672cde2bc37c322，SHAf5100f0b0859fa2c3ac8234362b8c36be684c0255892c731a1964e46b915a44c；capture回执SHA276a7fa5cc5aa6c28975e307feb98d34ed96db61d9e025f922d9162f9db91621。profiler精确停止SHAe585956c71258115557819cc96297e8c435e2c6071e2a8b771e1a4fda88ffd1c；无profiler restored-001已19:42:23首次启动，startSHAc753d4cfde03f3a3f86f92780074a636215d7751a8d8585ee6ddb893076f2db3，minimum仍pending。
+
+预先冻结CPU-only分析prof003-analysis-001：等待现有恢复成功（最多1800s，失败不执行分析），随后冻结真实cycle/native/service/runtime SHA，再逐个解析34trace，all16rank统计、rank0/8详细shape/graph窗口；独立解析/分析总预算7200s、nice10、单CPU顺序、不发模型请求。graph correlation和execute GPU边界冲突记unknown，non-graph不冒充纯prefill；统计和不作关键路径/性能收益。首次失败保留partial不重试。脚本SHA 2b88edb7dc3c83bf1850781e3741b73ad746a77d925c9e9e63481b715d191221；launcherSHA 2a11ab410bd5ae1b3a5ed0fc7c9aa857ae0d695b7b6658614bb6c88f2ad98fff；dispatcherSHA 4b59042e4f8a4ce5a9975547713816f08f6b24b2e3429d1d16b42da1d9c6cabd。命令与依赖见state，AST/区间合并/graph分类/冲突拒绝synthetic验证passed。
+
+19:46:13UTC分析队列已单次派发，dispatchSHA4d6e03c7a9c532cdcbec829d2a19f8724b25e3db2a405afee6e01a96917d4030；preparedSHA16b58bb9f4c98177a15e8f376a10f8f250e1902e66f635982d69d4483c571ffa；controllerstartedSHAba75180d8cc551ec3d8edbde4be6e411b8feca4ab94b7ad958c11cb31aec9df4。19:46:46仍只等待原恢复minimum完成，未开始重CPU解析，不发送模型请求。原prof003控制器正常恢复中，不重派发任何cycle/start/analysis。
+
+
+20:14UTC只读核验：prof003 cycle已19:57:09完整结束，无profiler服务prof003-restored-001的freshminimum通过。cycleSHA20b428e3e39700054511711c2e5793df3186882d39b447d5f9453a9a9636c717，minimumSHA0c32f6241b67891860fcf28691f140ecc595b6163a621df605678ff6657c0515；serviceSHAf870c60989335fab007b489124190577b74897efe8965b5b142696d4b90153ea、instanceada6bee1a53c30c5898c7e5e3160666e01dfb16cd6a328c86d50776d60fbf276，runtimeSHAe139679324367073e0a3cd298687748b67b53ff157d360bd48eca09f6338741f。API2278001/startticks593238708与现场完全匹配，启动参数无profiler。完整65536配置/性能上下文和四源码树均保持；无fullgate。
+
+既有CPU分析已19:57:19开始，input manifest SHA4c887c6c6dfa5bb023aefd11e1dd926c0263786931fde3ed10d9047b03c43b6e，startedSHA3cea1b5354c1e5d6a4fc3ddd44915525687e0e877199852a71f70c28322ee36b。34份trace的SHA/时间/rank文件名清单已通过（inventorySHA5d34d349aa36270eec7bccf5911d66e5cb90b6adad1db4a94e94ee2a9d4e04dc）；20:14解析完成17/34，即4K全部16rank和frontend，32K继续。现有分析进程CPU99.5%、累计CPU16m59s，正常工作；未新增分析、模型请求或源码变更。整体finished尚无，不能把4K局部解析当两场景完整归因。完成后解释graph关联与non-graph混合边界，再按当前源码选择单变量实验。
+
+
+20:41:53UTC只读核验：现有CPU分析完成28/34（4K全部16rank+frontend；32K的rank0–10），32K余下5rank和frontend继续，终回执尚无。CPU99.6%、累计CPU44m29s/elapsed44m39s，持续推进，无异常或重复派发。rank0/8详细摘要的graphlaunch均127、GPUexecute窗口重叠0；32K GPUexecute数192/191，4K144/144。phase状态仍partial，非graph部分明确为prefill/mixed混合，不能据部分摘要推定纯Prefill热点、关键路径或通信失衡。全部证据齐全后再读源码并决定优化点。本轮无模型请求、服务/源码变更或完整精度重测。
+
+
+21:11UTC确认prof003 CPU分析20:51:10结束，34/34 SHA/时间/rank/JSON通过，每case16rank+frontend。finishedSHA488d5ef1b28c6af433789bcc43251cc50f98cf5ae3ea066d7384087fcfd94e92；controllerSHAc55d0274364146634d2462ac6032e860af9b15272e267d9b67f17a3b8d0b4c86。全部worker阶段状态partial，GPUexecute重叠0；unknown保留，non-graph仅称prefill/mixed。当前源码与shape核对将长上下文BF16sum/BMM映射到Indexer QK→ReLU/weight→head32sum→TopK链路。plan013优先现有归约实现精确性筛选op006；稀疏attention替换和精确顺序深优化为后备。无新源码/服务变更或收益，旧28/34状态已被覆盖。

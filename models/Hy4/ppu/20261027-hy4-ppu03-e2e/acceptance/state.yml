@@ -1,0 +1,126 @@
+schema_version: 4
+identity:
+  case_id: 20261027-hy4-ppu03-e2e
+  model: Hy4
+  platform: ppu
+  host: PPU-03
+  baseline_id: anchor-hy4-delivery-20261027
+  topology: TP16:device0-device15
+stage: acceptance
+current:
+  status: incomplete
+  candidate: null
+  next_action: 优先Profiling与性能优化，完整精度延期；最终参考198题>=90%及四场景B/C/R仍必需
+experiments: []
+metrics: []
+policy_version: '0.15'
+policy_date: '2026-09-07'
+sop_version: '0.40'
+acceptance_scope: diagnostic
+accuracy_status: incomplete
+performance_status: incomplete
+target:
+  model_path: /mnt/cpfs/models/Hy4-testing-W8A8
+  source_container_name: hy4
+  optimization_container_name: hy4-opt-20261027-01
+  remote_work_root: /mnt/nfs/users/jinghao/hy4/optimize
+  remote_case_dir: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e
+  image_lineage: verified
+  mount_parity: passed
+  optimization_image_id: sha256:9950298ac7668a87290cba92729a617bef95c5245763c8cbba8dd642e85d2044
+  source_image_id: sha256:dcfc456313fe0e9ae8444134bd37849c6bda7084eca3feef98a388db26f7bdbe
+  source_mount_manifest: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/manifests/source.inspect.json
+  optimization_mount_manifest: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/manifests/optimization.inspect.json
+  mount_diff: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/manifests/mount-comparison.json
+required_scenarios:
+- p1024-d1024-c64-n128
+- p4096-d1024-c64-n128
+- p16384-d1024-c64-n128
+- p32768-d1024-c64-n128
+objective:
+  primary: 稳态总token吞吐（input+output），用户指定优先提高总吞吐
+  guards:
+  - TTFT
+  - TPOT/ITL
+  - 正确性
+  - 稳定性
+  acceptance_threshold: null
+  accuracy_threshold: 90.0
+  completion_criteria: 阈值未冻结，只报告客观变化，不能宣布达标
+  accuracy_metric: GPQA Diamond accuracy percent
+  threshold_authorization: 用户本轮回复：90吧；正式评测前冻结
+  accuracy_protocol: 适配交付参考协议：hy4_gpqa_reference，198原始请求及最终段评分；用户本轮明确选择覆盖项目默认task
+adaptation_handoff:
+  source_paths:
+  - path: /Users/baai/Documents/ChatGPT/新模型适配/models/Hy4-testing-W8A8/ppu/frameworks/vllm-plugin-fl/README.md
+    sha256: be7a4ec18c0d09fe6ea2b18784c29b65904348f5e0f571a104ee7bfa6defca87
+  - path: /Users/baai/Documents/ChatGPT/新模型适配/models/Hy4-testing-W8A8/ppu/frameworks/vllm-plugin-fl/acceptance/README.md
+    sha256: 084e74ef19433f250005b062392b26ab93d1021fad494a7ed4eee446b6d91410
+  - path: /Users/baai/Documents/ChatGPT/新模型适配/models/Hy4-testing-W8A8/ppu/frameworks/vllm-plugin-fl/acceptance/launcher.md
+    sha256: 44dd80c359a16acfb60fd7e508b0865bbeb8e4e1ed5bd18b1508d0380e569b18
+  - path: /Users/baai/Documents/ChatGPT/新模型适配/models/Hy4-testing-W8A8/ppu/frameworks/vllm-plugin-fl/environment/environment-analysis.md
+    sha256: c15ddf680c0299e203fba2b63b81acbb75daaceb6836be37477627648f84bd95
+  read_date: '2026-10-27'
+  imported_gpqa_score_percent: 91.41414141414141
+  imported_erqa_score_percent: 61.75000000000001
+  formal_gate_inherited: false
+  notes: 历史交付事实，原8010已获授权临时停止；上游分数不继承gate
+environment_evidence:
+  lineage_check:
+    path: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/manifests/lineage-check.json
+    sha256: e01deab4a04b908104f8fd846e25c1e2d206f4b0512377bad80c7b101ab2e88f
+  preflight_summary:
+    path: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/manifests/preflight-summary.json
+    sha256: 89c5d064e81cb339b63c7343153d0a47ee8cfd8790759c63a830631487f18ac4
+  code_equal_source_before_clone_source_after: true
+  optimization_model_started: true
+  source_service_stopped: true
+  port8011_free: false
+baseline_launcher:
+  path: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/commands/start-baseline.sh
+  sha256: 0493806ec50540eecec795202810c987b82ebcba8586fecf662ccc7d03674774
+  syntax_check: passed
+  executed: true
+source_stop_authorization: 用户明确允许暂时停止源hy4容器内8010推理服务，保留容器与适配代码
+accuracy_protocol_authorization: 用户回复：沿用适配交付的参考协议
+formal_protocol_gap: 现有项目formal wrapper/gate固定gpqa_diamond_generative_cot；需形成明确、冻结参考task的原生门禁兼容方案，不能改名或伪造默认task回执
+runtime_baseline:
+  service_manifest: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/manifests/baseline-service-001.json
+  sha256: f2d56c104ba21146ee834e753844d05a281b753e225d9b578727b3b3dd71b971
+  service_instance_id: c2f464f3925649d555435dfbda1bb0ba4ced5b2657c75b440fd8d5ad796c8db6
+  api_pid: 452
+  kv_capacity_tokens: 329622
+  graph_mode: FULL_DECODE_ONLY
+  graph_capture_sizes_count: 11
+  graph_ranks: 16
+  graph_replays_per_rank_min: 2
+  one_shot_observer_removed: true
+  prefix_cache_state: disabled
+  weight_identity_scope: 246分片的size/mtime/header SHA和小型模型配置文件SHA；非全部权重字节SHA
+baseline_correctness:
+  smoke_passed: 3
+  c8_passed: 8
+  GPQA_sanity_unique_samples: 10
+  GPQA_sanity_filter_rows: 20
+  GPQA_sanity_strict_correct: 10
+  GPQA_sanity_flexible_correct: 3
+  timeouts: 0
+  formal_gate: false
+  evidence: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/manifests/baseline-sanity-reviewed-004.json
+pending_baseline_formal_accuracy:
+  run_label: baseline-reference-001
+  role: baseline-only, not finalcandidate
+  native_run_dir: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/results/accuracy-reference/Hy4-testing-W8A8-reference-formal/7c9a349620924b0b876992c0bbe8c2ac
+  monitor_id: hy4
+  threshold_fraction: 0.9
+  score: null
+  gate: null
+  status: canceled-user-priority
+user_priority_override:
+  instruction: 可以将精度测试的频率降低，主要放到提升性能上
+  date: '2026-10-27'
+  policy: full formal accuracy deferred during low-risk performance exploration; minimal
+    functional/boundary/graph checks stay; final reference198>=90% unchanged; high-risk
+    changes require appropriate accuracy evidence
+  current_action: cancel current partial fullaccuracy client, preserve all artifacts
+    and modelservice; resume performance profiling/targeted, no formalacceptanceclaim

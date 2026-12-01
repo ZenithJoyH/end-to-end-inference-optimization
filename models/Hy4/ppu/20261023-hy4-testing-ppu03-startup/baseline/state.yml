@@ -1,0 +1,978 @@
+schema_version: 4
+identity:
+  case_id: 20261023-hy4-testing-ppu03-startup
+  model: Hy4
+  platform: ppu
+  host: PPU-03
+  baseline_id: not-established-adaptation-only
+  topology: TP16-PPU-ZW810E
+stage: baseline
+current:
+  status: 82_unique_actualPrefill_controller_dispatched
+  candidate: null
+  next_action: Read existing82 nativecontroller/service42 receipts; no duplicate stage/start/requests. Three sameoriginalred64
+    shared->generic->shared. Record all78Prefill deltas/fullfirst2Qlayout/projectedKV beforeandafterup. Alwayscleanup noadoption.
+  runtime: &id002
+    service: 42
+    pid: 2754921
+    start_ticks: '565407785'
+    status: 82temporary_Prefill_diagnostic_initializing
+    observer: kv_prefill82
+    active_validation_actors: 1
+    active_actor:
+      pid: 2754901
+      start_ticks: '565407716'
+      script: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/kv-prefill-82/assets/controller82.py
+    performance: paused
+    last_stopped_service:
+      service: 41
+      pid: 2478201
+      start_ticks: '565041267'
+experiments: []
+metrics: []
+startup_adaptation:
+  authorization: User explicitly requested multimodal adaptation/startup; performance optimization remains paused. User supplied
+    day0 ZIP and changed remote workspace to /mnt/nfs/users/jinghao/hy4.
+  remote_workspace_original: /mnt/nfs/users/jinghao/hy4
+  remote_workspace_canonical: /mnt/nfs/users/jinghao/hy4
+  remote_case_root: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup
+  remote_root_precheck:
+    owner_uid: 0
+    mode: '0755'
+    disk_free_bytes: 6184859860992
+    existing_entries:
+    - vLLM-hy-v4-day0(3).zip
+  model_path: /mnt/cpfs/models/Hy4-testing-W8A8
+  architecture: HYV4VLForConditionalGeneration
+  model_type: hy_v4_vl
+  container: hy4-preview-perf-20261021-01
+  reference_zip:
+    path: /mnt/nfs/users/jinghao/hy4/vLLM-hy-v4-day0(3).zip
+    sha256: 40dae04d40576334115f9e06d532f513bac0459026cbe18cc749b6b3751a3310
+  optimization: paused
+  heartbeat: paused
+  local_artifacts: /private/tmp/hy4-testing-adapt-20261023-01
+  adaptation_design:
+    extension: Plugin model/config/processor registry; current PPU text stack reused
+    model_files:
+    - vl_config.py
+    - vl_processor.py
+    - vl_preprocess.py
+    - vl_vision.py
+    - vl_model.py
+    existing_changes:
+    - 'registration.py: lazy multimodal registration'
+    - 'attention.py: reference MRoPE 2D-position layout handling'
+    - 'model.py: token axis -1 supports 1D and 3D position tensors'
+    installed_vllm: read_only
+    FlagGems: unchanged
+    FlagGems-vllm: unchanged
+    vision_encoder_graph: not_advertised_in_initial_port
+    language_graph: FULL_AND_PIECEWISE unchanged; new verification required
+  next_commands:
+    stage: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/stage_adapter.py
+    probe: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/probe_adapter.py
+  startup: ready
+  old_service: stopped_exact_639612_545238117
+  evidence:
+  - path: /private/tmp/hy4-testing-adapt-20261023-01/inspection.json
+    sha256: e8828f004adac803b613c49195c0029b3bc04b46be936db463d97d59cf8d2038
+  - path: /private/tmp/hy4-testing-adapt-20261023-01/vision-source.json
+    sha256: 9d39e1cc06620120f912e2b21947aa5ca6ec7768dd9640e82ada1a86cc78ceaa
+  - path: /private/tmp/hy4-testing-adapt-20261023-01/runtime-more.json
+    sha256: ecd38a13c5ad6d968ebe9eabd2ff75d5b6ad2674c648643cc74b65f2b601d2e5
+  - path: /private/tmp/hy4-testing-adapt-20261023-01/reference-zip.json
+    sha256: 2c2344f5b167d945ce0f1439ea47737241f0d0d4f7564c3d3bac2f7fc0948105
+  - path: /private/tmp/hy4-testing-adapt-20261023-01/compat.json
+    sha256: 55c54d355585ae5341f2b477923f93763a52f937ea04a1475cc419ba488a1de5
+  - path: /private/tmp/hy4-testing-adapt-20261023-01/proposed-manifest.json
+    sha256: a700a42b5416233099995b3234d9f21124609554fc1bc47eec6e82bdf9850895
+  pending_startup_commands:
+    remote_directory: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands
+    sha256:
+      launch.sh: 18fcf41659b5b3a9b998e27e1955ffa3775b079ff29ed2a2c89263a694378292
+      start.py: 70e8021a3427aefd3b3d1a2e6831704a5ec236e98accbefcb3497518e07eb7de
+      switch.py: 781a021748e50893357274c8770417a9024ae396ae396c3e44df528351b38a9e
+      stop_old.py: ae1fa87da315a016ab16ce3224c63a657e71bc702b05d2f6389df14c0d89fd0e
+      argv.json: b109680b5f031f49cd467e8e3ede88eb3e0ff7376ca1e20dc3a37499951ee56f
+      install.py: b0ec6e98ad91b5cc5e14ff7df4ff0295a596227e9b31cc5b38f3d228eef83f9c
+    initial_service_limits:
+      concurrent_sequences: 32
+      image_per_prompt: 1
+      video_per_prompt: 1
+      image_max_pixels: 262144
+      video_max_pixels: 524288
+      video_max_frames: 8
+      video_max_image_size: 256
+    scope: bounded initial multimodal bring-up; checkpoint and tokenizer unmodified; no performance measurement
+    execution: executed_once
+  cpu_probe:
+    status: passed
+    evidence: /tmp/hy4-testing-adapt-20261023-01/probe-v8.txt
+    sha256: 481226651228420d9a760e91d0848e48778eb7bc30f0b0294364a994b16c14ec
+    checks:
+    - config
+    - image_normalization
+    - video_timestamps
+    - text_image_video_mrope
+    - registry
+    - registered_mixed_media
+    - actual_processor_cache
+    - AutoProcessor
+  installed_files:
+    attention.py:
+      sha256: 93e71bf5b20a4b87341b3424475eac6ed079ef9151d5ab1abfc4ba2c5e67bfa3
+      before_sha256: f5f1e02fda3faeee1816334477b460cd293cbf4fb35dc74523e99a008ee401d1
+    model.py:
+      sha256: aa2a5cac7b5a5ce93b35d4bb3328c455496c2360c309561f6e04fdf89e2c9f95
+      before_sha256: b71967e29c0c1af463621982fe0334cbd9ae10c70ba1eea9d07bb802076b9757
+    registration.py:
+      sha256: 9c83b2932486c160586544b46d24e5ad79c882cb7cbbe164737ae853303e9534
+      before_sha256: d21b0a48e79259c20ddf14e9a57b9d745bde6fbea63a0262c2fb1c17338f9801
+    vl_config.py:
+      sha256: 256f83f65caa344b3b297ad74098ba619e625b64e5fd5a7cb0cd1414a2ecd5a4
+      before_sha256: null
+    vl_model.py:
+      sha256: 36f5e71e75fab41862b94abdbdfc8472106fe7b7a4d1c944f7b5e1cbcc04f893
+      before_sha256: null
+    vl_preprocess.py:
+      sha256: 66c4b01356c2a16dc17893ba7363664d232cb81e64fef2d22e68c6ecd77ea7ad
+      before_sha256: null
+    vl_processor.py:
+      sha256: 6f66daa5ef17f9ac35f2e09e0c662b877e9e0d83d178fd1613aee7f8c4536c7c
+      before_sha256: null
+    vl_vision.py:
+      sha256: 8b6ff83caba1006a819e534ee72e82555ff243686431700182178c53b7b04885
+      before_sha256: null
+  functional_smoke_plan:
+    command: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/smoke.py 04
+    sha256: 1942c684c4145ca8d163ee97b1d7efc60f0751ab0aaf0a67fa49fbd070a92dc5
+    cases:
+    - text_17_plus_25
+    - red_image_96x96
+    - blue_image_96x96
+    max_tokens: 128
+    request_timeout_seconds: 600
+    execution: completed_text_correct_red_wrong_blue_correct
+    classification: functional_smoke_only
+    scope: historical service04; failure preserved
+  attempt01_repair:
+    finding: Checkpoint mixes vision tensors across eight shards; AutoWeightsLoader groups contiguous prefixes and invokes
+      strict child finalize too early. Repair single-pass routing before readiness.
+    evidence: /tmp/hy4-testing-adapt-20261023-01/weight-order-inspection.json
+    command: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/stop_attempt01.py
+    sha256: cda5c00871a159583703f47677784ad5c816f2428ffa2940a909d10208425ca7
+    execution: exact_stop_passed
+  attempt02_plan:
+    command: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/install_restart02.py
+    sha256: 9c29b7053d4499c90a6020a9b98942d265d47c3e1d986183e98b5a52f0a0b032
+    files_changed:
+    - vl_model.py
+    - vl_vision.py
+    manifest:
+      attention.py:
+        sha256: 93e71bf5b20a4b87341b3424475eac6ed079ef9151d5ab1abfc4ba2c5e67bfa3
+        before_sha256: f5f1e02fda3faeee1816334477b460cd293cbf4fb35dc74523e99a008ee401d1
+      model.py:
+        sha256: aa2a5cac7b5a5ce93b35d4bb3328c455496c2360c309561f6e04fdf89e2c9f95
+        before_sha256: b71967e29c0c1af463621982fe0334cbd9ae10c70ba1eea9d07bb802076b9757
+      registration.py:
+        sha256: 9c83b2932486c160586544b46d24e5ad79c882cb7cbbe164737ae853303e9534
+        before_sha256: d21b0a48e79259c20ddf14e9a57b9d745bde6fbea63a0262c2fb1c17338f9801
+      vl_config.py:
+        sha256: 256f83f65caa344b3b297ad74098ba619e625b64e5fd5a7cb0cd1414a2ecd5a4
+        before_sha256: null
+      vl_model.py:
+        sha256: 36f5e71e75fab41862b94abdbdfc8472106fe7b7a4d1c944f7b5e1cbcc04f893
+        before_sha256: null
+      vl_preprocess.py:
+        sha256: 1b57324105e05a97204f640028809334e4e229ff0c500bde1714cd9957d8e220
+        before_sha256: null
+      vl_processor.py:
+        sha256: 6f66daa5ef17f9ac35f2e09e0c662b877e9e0d83d178fd1613aee7f8c4536c7c
+        before_sha256: null
+      vl_vision.py:
+        sha256: 0bea46c242d7265c87b8ca39a8f390964e03e0172ec3e3d101c02e40c5c48d1a
+        before_sha256: null
+    gate: staging-v9 complete CPU checks and interleaved-loading regression must pass
+    execution: executed_once
+    cpu_probe:
+      status: passed
+      path: /tmp/hy4-testing-adapt-20261023-01/probe-v9.txt
+      sha256: 4650eae963f7301521b0ea851bf84715320f0ac4489666122c7c2715104cf7a0
+      additional_checks:
+      - interleaved_stream_single_finalize
+      - complete_qkv
+      - missing_qkv_rejected
+      - unknown_tensor_rejected
+      - old_contiguous_prefix_failure_reproduced
+  video_smoke_plan:
+    command: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/video_smoke.py 04
+    sha256: 9483abe569348e9623b66f3ae2cc0b2b71b30b28ecf8a376bf378099b455be68
+    fixture: '8 frames at 2 FPS: first four red, last four blue; 96x96 MP4; verify decoded frames before request'
+    max_tokens: 128
+    timeout_seconds: 600
+    execution: not_executed_on_04_due_image_failure; executed_once_on_05_and_passed
+    classification: functional_smoke_only
+  attempt02_result:
+    status: failed_before_readiness
+    weights_loaded: 246/246 in 187.84 seconds; strict text/vision loading completed
+    failure: startup dummy string prompt passed through token-list replacement
+    log_sha256: 95d9cf118f2cd503389a9cc62f867f2d62a7ad2bc0c89b5b726ed64920d84cc1
+    actual_exit: API and workers exited; PPU-SMI all devices idle; no container stop
+    evidence: /tmp/hy4-testing-adapt-20261023-01/failure02-inspection.json
+  attempt03_plan:
+    command: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/install_restart03.py
+    sha256: 1f47cdcf9778326d9bc5cdde28a3ca8800bf8711ff067bbd8819216bd9ccc985
+    change: vl_preprocess.py string prompt encoding before token replacement
+    manifest:
+      attention.py:
+        sha256: 93e71bf5b20a4b87341b3424475eac6ed079ef9151d5ab1abfc4ba2c5e67bfa3
+        before_sha256: f5f1e02fda3faeee1816334477b460cd293cbf4fb35dc74523e99a008ee401d1
+      model.py:
+        sha256: aa2a5cac7b5a5ce93b35d4bb3328c455496c2360c309561f6e04fdf89e2c9f95
+        before_sha256: b71967e29c0c1af463621982fe0334cbd9ae10c70ba1eea9d07bb802076b9757
+      registration.py:
+        sha256: 9c83b2932486c160586544b46d24e5ad79c882cb7cbbe164737ae853303e9534
+        before_sha256: d21b0a48e79259c20ddf14e9a57b9d745bde6fbea63a0262c2fb1c17338f9801
+      vl_config.py:
+        sha256: 256f83f65caa344b3b297ad74098ba619e625b64e5fd5a7cb0cd1414a2ecd5a4
+        before_sha256: null
+      vl_model.py:
+        sha256: 36f5e71e75fab41862b94abdbdfc8472106fe7b7a4d1c944f7b5e1cbcc04f893
+        before_sha256: null
+      vl_preprocess.py:
+        sha256: 66c4b01356c2a16dc17893ba7363664d232cb81e64fef2d22e68c6ecd77ea7ad
+        before_sha256: null
+      vl_processor.py:
+        sha256: 6f66daa5ef17f9ac35f2e09e0c662b877e9e0d83d178fd1613aee7f8c4536c7c
+        before_sha256: null
+      vl_vision.py:
+        sha256: 0bea46c242d7265c87b8ca39a8f390964e03e0172ec3e3d101c02e40c5c48d1a
+        before_sha256: null
+    cpu_probe:
+      status: passed
+      path: /tmp/hy4-testing-adapt-20261023-01/probe-v10.txt
+      sha256: e319119f8b2a6b8b1a45b40c229c4a6fd811ba34cef65a0ef2ef2e47403db8ab
+      additional_checks: real startup registry dummy image/video/mixed at actual 100000 maxlen and initial media limits; string/token
+        prompts equal
+    execution: executed_once
+  attempt03_result:
+    status: failed_before_readiness
+    failure: FlagGems avg_pool3d requires 5D; reference merger supplied torch-legal 4D unbatched input
+    log_sha256: 523c1bd1c332fb7f74b2c5462b79cbc967cf6349cfa8b6b4be045f0884cbf661
+    actual_exit: API and worker processes exited; all PPU idle
+    evidence: /tmp/hy4-testing-adapt-20261023-01/failure03-inspection.json
+  pool_fix_probe:
+    command: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/probe_adapter_v11.py staging-v11
+    sha256: f19f5d703187dddacc98c76ee15aa055cc631c10d15d3a572cb86545ed1a6942
+    scope: CPU integration regressions plus 3 bounded BF16 avg_pool3d synthetic shape checks on PPU0 vs CPU bitwise reference;
+      no model benchmark or accuracy evaluation
+    execution: passed
+    evidence: /tmp/hy4-testing-adapt-20261023-01/probe-v11.txt
+    evidence_sha256: 4acfc08fb0fe8d1f3b23c20445a733754cd199e98b6c12318be36530a2f51f27
+  attempt04_plan:
+    command: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/install_restart04.py
+    sha256: f84d4d6d5687e5fd86b46742770083fef41b112480b3bd3495f3a339eef81a79
+    change: vl_vision.py explicit batch dimension for avg_pool3d; squeeze restores reference layout
+    manifest:
+      attention.py:
+        sha256: 93e71bf5b20a4b87341b3424475eac6ed079ef9151d5ab1abfc4ba2c5e67bfa3
+        before_sha256: f5f1e02fda3faeee1816334477b460cd293cbf4fb35dc74523e99a008ee401d1
+      model.py:
+        sha256: aa2a5cac7b5a5ce93b35d4bb3328c455496c2360c309561f6e04fdf89e2c9f95
+        before_sha256: b71967e29c0c1af463621982fe0334cbd9ae10c70ba1eea9d07bb802076b9757
+      registration.py:
+        sha256: 9c83b2932486c160586544b46d24e5ad79c882cb7cbbe164737ae853303e9534
+        before_sha256: d21b0a48e79259c20ddf14e9a57b9d745bde6fbea63a0262c2fb1c17338f9801
+      vl_config.py:
+        sha256: 256f83f65caa344b3b297ad74098ba619e625b64e5fd5a7cb0cd1414a2ecd5a4
+        before_sha256: null
+      vl_model.py:
+        sha256: 36f5e71e75fab41862b94abdbdfc8472106fe7b7a4d1c944f7b5e1cbcc04f893
+        before_sha256: null
+      vl_preprocess.py:
+        sha256: 66c4b01356c2a16dc17893ba7363664d232cb81e64fef2d22e68c6ecd77ea7ad
+        before_sha256: null
+      vl_processor.py:
+        sha256: 6f66daa5ef17f9ac35f2e09e0c662b877e9e0d83d178fd1613aee7f8c4536c7c
+        before_sha256: null
+      vl_vision.py:
+        sha256: 8b6ff83caba1006a819e534ee72e82555ff243686431700182178c53b7b04885
+        before_sha256: null
+    gate: CPU full regression and three BF16 PPU pooling shapes passed bitwise reference
+    execution: executed_once
+  attempt04_result:
+    startup: ready
+    functional: text passed; red wrong reproduced twice; blue color correct with hallucinated arrow
+    diagnosis: optimize/state.yml#vl-correctness-001
+    stop: exact idle API712074/ticks547231835 and descendants stopped; container retained
+    log_sha256: 8b96d35b5aa12403bb068a1d1750144b55c1e2e138d54fd631e9768af74e490a
+  attempt05_plan:
+    command: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/install_restart05.py
+    sha256: eb9955afccff39b6ab94162aa905de9e3014fe52702d0055a8e941b5e61e13c9
+    change: Only vision learned-position interpolation input made contiguous
+    manifest:
+      attention.py:
+        sha256: 93e71bf5b20a4b87341b3424475eac6ed079ef9151d5ab1abfc4ba2c5e67bfa3
+        before_sha256: f5f1e02fda3faeee1816334477b460cd293cbf4fb35dc74523e99a008ee401d1
+      model.py:
+        sha256: aa2a5cac7b5a5ce93b35d4bb3328c455496c2360c309561f6e04fdf89e2c9f95
+        before_sha256: b71967e29c0c1af463621982fe0334cbd9ae10c70ba1eea9d07bb802076b9757
+      registration.py:
+        sha256: 9c83b2932486c160586544b46d24e5ad79c882cb7cbbe164737ae853303e9534
+        before_sha256: d21b0a48e79259c20ddf14e9a57b9d745bde6fbea63a0262c2fb1c17338f9801
+      vl_config.py:
+        sha256: 256f83f65caa344b3b297ad74098ba619e625b64e5fd5a7cb0cd1414a2ecd5a4
+        before_sha256: null
+      vl_model.py:
+        sha256: 36f5e71e75fab41862b94abdbdfc8472106fe7b7a4d1c944f7b5e1cbcc04f893
+        before_sha256: null
+      vl_preprocess.py:
+        sha256: 66c4b01356c2a16dc17893ba7363664d232cb81e64fef2d22e68c6ecd77ea7ad
+        before_sha256: null
+      vl_processor.py:
+        sha256: 6f66daa5ef17f9ac35f2e09e0c662b877e9e0d83d178fd1613aee7f8c4536c7c
+        before_sha256: null
+      vl_vision.py:
+        sha256: 1ec771be80594cb988f76ea5f14b6b44dcdcbbfb3e7eec5b805493f7f274b38b
+        before_sha256: null
+    gate: five actual checkpoint grids with WorkerFL registrations passed numerical CPU reference; v12 CPU integration and
+      PPU pooling regressions passed
+    execution: executed_once
+    pid: 1048489
+    start_ticks: '547438245'
+    new_service_root: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/service-05
+  attempt05_smoke_plan:
+    scope: same text/red/blue inputs; short red-to-blue video if images pass; functional only
+    commands:
+      smoke.py: 1942c684c4145ca8d163ee97b1d7efc60f0751ab0aaf0a67fa49fbd070a92dc5
+      video_smoke.py: 9483abe569348e9623b66f3ae2cc0b2b71b30b28ecf8a376bf378099b455be68
+    status: passed_text_images_video
+  source_audit05:
+    status: passed
+    path: /tmp/hy4-testing-adapt-20261023-01/source-audit05.json
+    sha256: 23fd8ff25528ab35976cebcfac5aa8341dae7fd4395010ed4d9ec746ce14d6f8
+    scope: '21 files: installed adapter, preserved HY4 files, worker, exact dispatch indexer and TopK; three repository heads
+      and both Gems statuses; model config unchanged'
+    audit_correction: Initial local audit expected dispatch indexer SHA on same-named model-layer file; corrected full path,
+      model-layer file always matched initial snapshot
+  attempt05_result:
+    status: ready_functional_smoke_passed
+    service:
+      status: starting
+      pid: 1048489
+      start_ticks: '547438245'
+      time: 1792758538.8162885
+      argv:
+      - serve
+      - /mnt/cpfs/models/Hy4-testing-W8A8
+      - --served-model-name
+      - hy4
+      - --host
+      - 0.0.0.0
+      - --port
+      - '8010'
+      - --trust-remote-code
+      - --reasoning-parser
+      - hy_v4
+      - --tensor-parallel-size
+      - '16'
+      - --max-model-len
+      - '100000'
+      - --max-num-batched-tokens
+      - '2048'
+      - --max-num-seqs
+      - '32'
+      - --gpu-memory-utilization
+      - '0.85'
+      - --compilation-config
+      - '{"cudagraph_mode":"FULL_AND_PIECEWISE","cudagraph_capture_sizes":[1,2,4,8,16,32,64,128,256,512]}'
+      - --no-enable-prefix-caching
+      - --limit-mm-per-prompt
+      - '{"image": 1, "video": 1}'
+      - --mm-processor-kwargs
+      - '{"images_kwargs": {"max_pixels": 262144}, "videos_kwargs": {"max_pixels": 524288, "max_frames": 8, "video_max_image_size":
+        256}}'
+      - --chat-template-content-format
+      - string
+      log: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/service-05/service.log
+    health: 200
+    source_sha256:
+      attention.py: 93e71bf5b20a4b87341b3424475eac6ed079ef9151d5ab1abfc4ba2c5e67bfa3
+      model.py: aa2a5cac7b5a5ce93b35d4bb3328c455496c2360c309561f6e04fdf89e2c9f95
+      registration.py: 9c83b2932486c160586544b46d24e5ad79c882cb7cbbe164737ae853303e9534
+      vl_config.py: 256f83f65caa344b3b297ad74098ba619e625b64e5fd5a7cb0cd1414a2ecd5a4
+      vl_model.py: 36f5e71e75fab41862b94abdbdfc8472106fe7b7a4d1c944f7b5e1cbcc04f893
+      vl_preprocess.py: 66c4b01356c2a16dc17893ba7363664d232cb81e64fef2d22e68c6ecd77ea7ad
+      vl_processor.py: 6f66daa5ef17f9ac35f2e09e0c662b877e9e0d83d178fd1613aee7f8c4536c7c
+      vl_vision.py: 1ec771be80594cb988f76ea5f14b6b44dcdcbbfb3e7eec5b805493f7f274b38b
+    worker_ranks_seen:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    metrics: running=0 waiting=0 preemptions=0
+    graph: startup mixed PIECEWISE 10/10 and decode FULL 6/6 capture complete; no all-rank replay observer claim
+    functional_outputs:
+      text: '42'
+      image_red: 红色
+      image_blue: 蓝色
+      video: 红色→蓝色
+    same_failed_red_request_and_fixture: true
+    independent_review:
+      path: /tmp/hy4-testing-adapt-20261023-01/functional-review05-independent.json
+      sha256: 116eda89830a4caa2da6ef9a8856d76464fed1ef667b2fb5f195298c7fd5cb50
+    readiness_evidence:
+      path: /tmp/hy4-testing-adapt-20261023-01/ready-status-05.json
+      sha256: c7495adfdb9bd7430efe51c58d5278f6654cbf533ca1f3fae404d9a31e9484bd
+    service_log_prefix:
+      bytes: 674022
+      sha256: be2d753749e4182f32d0894c8076edc266c4a539e0dbd88d9a249b035c9e6ee2
+    scope: 4 bounded startup functional requests only; formal accuracy and performance not run
+    remote_evidence: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/service-05
+    performance: user_paused
+  historical_attempt04_readiness_evidence:
+    path: /tmp/hy4-testing-adapt-20261023-01/ready-status-04.json
+    sha256: 5d2b78976052f516ede9e100eb954d748239c594c87b6131ba240cfc9d3e5e93
+  readiness_evidence:
+    path: /tmp/hy4-testing-adapt-20261023-01/ready-status-05.json
+    sha256: c7495adfdb9bd7430efe51c58d5278f6654cbf533ca1f3fae404d9a31e9484bd
+  historical_service04:
+    pid: 712074
+    start_ticks: '547231835'
+    time: 1792756474.7128277
+    log: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/service-04/service.log
+    status: stopped_after_semantic_mismatch
+  new_service:
+    status: stopped_exact
+    pid: 1271494
+    start_ticks: '549060420'
+    time: 1792774760.5657132
+    argv:
+    - serve
+    - /mnt/cpfs/models/Hy4-testing-W8A8
+    - --served-model-name
+    - hy4
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8010'
+    - --trust-remote-code
+    - --reasoning-parser
+    - hy_v4
+    - --tensor-parallel-size
+    - '16'
+    - --max-model-len
+    - '100000'
+    - --max-num-batched-tokens
+    - '2048'
+    - --max-num-seqs
+    - '32'
+    - --gpu-memory-utilization
+    - '0.85'
+    - --compilation-config
+    - '{"cudagraph_mode":"FULL_AND_PIECEWISE","cudagraph_capture_sizes":[1,2,4,8,16,32,64,128,256,512]}'
+    - --no-enable-prefix-caching
+    - --limit-mm-per-prompt
+    - '{"image": 4, "video": 1}'
+    - --mm-processor-kwargs
+    - '{"images_kwargs": {"max_pixels": 262144}, "videos_kwargs": {"max_pixels": 524288, "max_frames": 8, "video_max_image_size":
+      256}}'
+    - --chat-template-content-format
+    - string
+    log: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/service-10/service.log
+    observer: false
+    reference_override: false
+    enforce_eager: false
+  active_diagnostic_service:
+    version: '20'
+    pid: 1926290
+    start_ticks: '553690172'
+    status: starting_graph_combined_precision28
+    observer: false
+    enforce_eager: false
+    source: clamp17+TP27 unchanged
+    config_delta: emulate_precision_casts true
+    previous19: stopped_and_27evidence_frozen
+    performance: paused
+  historical_service08:
+    status: stopped_exact
+    pid: 1082832
+    start_ticks: '548810196'
+    time: 1792772258.3231566
+    argv:
+    - serve
+    - /mnt/cpfs/models/Hy4-testing-W8A8
+    - --served-model-name
+    - hy4
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8010'
+    - --trust-remote-code
+    - --reasoning-parser
+    - hy_v4
+    - --tensor-parallel-size
+    - '16'
+    - --max-model-len
+    - '100000'
+    - --max-num-batched-tokens
+    - '2048'
+    - --max-num-seqs
+    - '32'
+    - --gpu-memory-utilization
+    - '0.85'
+    - --compilation-config
+    - '{"cudagraph_mode":"FULL_AND_PIECEWISE","cudagraph_capture_sizes":[1,2,4,8,16,32,64,128,256,512]}'
+    - --no-enable-prefix-caching
+    - --limit-mm-per-prompt
+    - '{"image": 4, "video": 1}'
+    - --mm-processor-kwargs
+    - '{"images_kwargs": {"max_pixels": 262144}, "videos_kwargs": {"max_pixels": 524288, "max_frames": 8, "video_max_image_size":
+      256}}'
+    - --chat-template-content-format
+    - string
+    log: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/service-08/service.log
+    observer:
+      remote: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/live_vision_observer12.py
+      sha256: c0c26333fe70acc6469705d3aee034031af5e6a9b8f66700525d471beb6a2d3b
+      bytes: 15350
+  current_readiness14:
+    health: 200
+    metrics:
+      num_requests_running: 0.0
+      num_requests_waiting: 0.0
+      num_preemptions_total: 0.0
+      request_success_total: 7.0
+    source: Original22 SHA including v12 vision repair; observer bootstrap removed; no reference override; graph original
+      FULL_AND_PIECEWISE
+    evidence:
+      eager-diagnosis-13/independent/result.json:
+        remote: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/eager-diagnosis-13/independent/result.json
+        sha256: c891759339ab6eabd6f9d10c0c62eeae41f76edd0b161197614258a83b0f0645
+        status: passed_raw_eager13_audit
+      clean-graph-revalidation-14/requests/result.json:
+        remote: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/clean-graph-revalidation-14/requests/result.json
+        sha256: a8fe66064bbfc5723e2bc14585c8bcaa6fe211a80088ba035f80912b3b542332
+        status: completed_original_clean_graph_revalidation
+      clean-graph-revalidation-14/independent/result.json:
+        remote: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/clean-graph-revalidation-14/independent/result.json
+        sha256: 054cc7d0b67ca332f441c218af7fffe503f1face82ae098013363a533595a631
+        status: passed_raw_clean14_audit
+      diagnostic-evidence-14.json:
+        remote: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/diagnostic-evidence-14.json
+        sha256: 44bdbf5035dbcc4a0e72387530840a935db96a72efa7dd295f9efa871f6f2dd4
+        status: frozen_diagnostics_correctness_unresolved
+      diagnostic-evidence-14-independent.json:
+        remote: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/diagnostic-evidence-14-independent.json
+        sha256: 938af8f7efb9bd244678b2a8f6b4604dde26d5cc903e6cd94ae53ea009ae13f6
+        status: passed_independent_sha_and_prefix_check
+  historical_service11:
+    status: stopped
+    pid: 1277517
+    start_ticks: '552293615'
+    time: 1792807092.5181308
+    argv:
+    - serve
+    - /mnt/cpfs/models/Hy4-testing-W8A8
+    - --served-model-name
+    - hy4
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8010'
+    - --trust-remote-code
+    - --reasoning-parser
+    - hy_v4
+    - --tensor-parallel-size
+    - '16'
+    - --max-model-len
+    - '100000'
+    - --max-num-batched-tokens
+    - '2048'
+    - --max-num-seqs
+    - '32'
+    - --gpu-memory-utilization
+    - '0.85'
+    - --compilation-config
+    - '{"cudagraph_mode":"FULL_AND_PIECEWISE","cudagraph_capture_sizes":[1,2,4,8,16,32,64,128,256,512]}'
+    - --no-enable-prefix-caching
+    - --limit-mm-per-prompt
+    - '{"image": 4, "video": 1}'
+    - --mm-processor-kwargs
+    - '{"images_kwargs": {"max_pixels": 262144}, "videos_kwargs": {"max_pixels": 524288, "max_frames": 8, "video_max_image_size":
+      256}}'
+    - --chat-template-content-format
+    - string
+    log: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/service-11/service.log
+    observer:
+      remote: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/live_language_observer15.py
+      sha256: 0952f4cf4c7674349f2f5345fc738d39063ce08dac35ee71f24f268f2a709487
+      bytes: 8837
+  historical_service12:
+    status: stopped
+    pid: 1284133
+    start_ticks: '552404695'
+    time: 1792808203.3154867
+    argv:
+    - serve
+    - /mnt/cpfs/models/Hy4-testing-W8A8
+    - --served-model-name
+    - hy4
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8010'
+    - --trust-remote-code
+    - --reasoning-parser
+    - hy_v4
+    - --tensor-parallel-size
+    - '16'
+    - --max-model-len
+    - '100000'
+    - --max-num-batched-tokens
+    - '2048'
+    - --max-num-seqs
+    - '32'
+    - --gpu-memory-utilization
+    - '0.85'
+    - --compilation-config
+    - '{"cudagraph_mode":"FULL_AND_PIECEWISE","cudagraph_capture_sizes":[1,2,4,8,16,32,64,128,256,512]}'
+    - --no-enable-prefix-caching
+    - --limit-mm-per-prompt
+    - '{"image": 4, "video": 1}'
+    - --mm-processor-kwargs
+    - '{"images_kwargs": {"max_pixels": 262144}, "videos_kwargs": {"max_pixels": 524288, "max_frames": 8, "video_max_image_size":
+      256}}'
+    - --chat-template-content-format
+    - string
+    - --enforce-eager
+    log: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/service-12/service.log
+    observer:
+      remote: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/live_language_observer16.py
+      sha256: 5ff6ef8d91c6c7a9987db61b465bf05d20c331af74ea475c775a9f4393ceb4ce
+      bytes: 11242
+    source_guard:
+      /workspace/vllm-plugin-FL/vllm_fl/models/hy4/__init__.py: db94f29d03dbbb4ebb9dedd21080a472094444ff51d7b5ccb251f2051174c23b
+      /workspace/vllm-plugin-FL/vllm_fl/models/hy4/bf16_indexer.py: adc9596ec97aba1f16962bdf65643cc477d7a08c14ee3744e044fe50531ff5d2
+      /workspace/vllm-plugin-FL/vllm_fl/models/hy4/bf16_sparse.py: ed851cf69f0c16a02b89902db76567f49d4b2f63d973952f3216eff002cdbcf8
+      /workspace/vllm-plugin-FL/vllm_fl/models/hy4/config.py: 7b3bb05804b6e97e7dccfb960028baba179cfa6261cdb4db638bc7e46ceecd25
+      /workspace/vllm-plugin-FL/vllm_fl/models/hy4/config_convertor.py: 53988a2b8c1f5a623f96fd5494e5d97bda17dc15d72ed6ae0c3a51a80d6c5dd0
+      /workspace/vllm-plugin-FL/vllm_fl/models/hy4/coverage.py: d3f78b2d4c9ce01ed5bf6481884a669fd8cb4719ac3250c2593672eca4c1f275
+      /workspace/vllm-plugin-FL/vllm_fl/models/hy4/flashmla_sparse.py: cabf71b12f3d8877a91862f5e0f2178ebb06215e5cd85d80ed0b008d0297e03e
+      /workspace/vllm-plugin-FL/vllm_fl/models/hy4/indexer.py: 7c242d9e26e9e1f72d4e2e0ee52f7148d024e1666d30677a01de7555a5b5ad2b
+      /workspace/vllm-plugin-FL/vllm_fl/models/hy4/loader.py: 9ae544989d4807eba8ffcd21cf5a791fa38cc224629021dade02352a21b10732
+      /workspace/vllm-plugin-FL/vllm_fl/models/hy4/runtime.py: f1b975ecb101362ace89a7b16ed20f74705911b0b2d8dda0c9e21d705849d364
+      /workspace/vllm-plugin-FL/vllm_fl/models/hy4/attention.py: 93e71bf5b20a4b87341b3424475eac6ed079ef9151d5ab1abfc4ba2c5e67bfa3
+      /workspace/vllm-plugin-FL/vllm_fl/models/hy4/model.py: aa2a5cac7b5a5ce93b35d4bb3328c455496c2360c309561f6e04fdf89e2c9f95
+      /workspace/vllm-plugin-FL/vllm_fl/models/hy4/registration.py: 9c83b2932486c160586544b46d24e5ad79c882cb7cbbe164737ae853303e9534
+      /workspace/vllm-plugin-FL/vllm_fl/models/hy4/vl_config.py: 256f83f65caa344b3b297ad74098ba619e625b64e5fd5a7cb0cd1414a2ecd5a4
+      /workspace/vllm-plugin-FL/vllm_fl/models/hy4/vl_model.py: 182a0d102736d2af6d4e4a319d9754f3863a5a343eadc5a277258639c1163547
+      /workspace/vllm-plugin-FL/vllm_fl/models/hy4/vl_preprocess.py: 66c4b01356c2a16dc17893ba7363664d232cb81e64fef2d22e68c6ecd77ea7ad
+      /workspace/vllm-plugin-FL/vllm_fl/models/hy4/vl_processor.py: 6f66daa5ef17f9ac35f2e09e0c662b877e9e0d83d178fd1613aee7f8c4536c7c
+      /workspace/vllm-plugin-FL/vllm_fl/models/hy4/vl_vision.py: 1ec771be80594cb988f76ea5f14b6b44dcdcbbfb3e7eec5b805493f7f274b38b
+      /workspace/FlagGems-vllm/src/flaggems_vllm/ops/top_k_per_row_decode.py: a956a465923a2e34f4779d49a597282ce57ca0bc7c34b3c6d8d6cbb2a193bb82
+      /workspace/vllm-plugin-FL/vllm_fl/dispatch/backends/flaggems/impl/bf16_indexer.py: 954b3049ed829fd69547fb76ae0f043da0cffa74a5b70885283ddf8097abb8a4
+      /workspace/vllm-plugin-FL/vllm_fl/worker/worker.py: 6c27efd6498d28f997926a4e44d2d14fddd0d0a50b5ee73288bda3f14a6f9b31
+      /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/launch.sh: 18fcf41659b5b3a9b998e27e1955ffa3775b079ff29ed2a2c89263a694378292
+  current_service: &id001
+    service: '31'
+    pid: 112702
+    start_ticks: '560931782'
+    status: starting_observed56_retained55vision_47language
+    observer: graph_snapshot56
+    active_validation_actors: 1
+    performance: paused
+    service30: precisely_stopped_in56_new_receipt
+  current_runtime: *id001
+  current_diagnostic_service: *id001
+multi_image_adaptation:
+  id: multi-image-001
+  authorization: User requests multiple images in one request; performance remains paused
+  design: Existing processor/grid/vision/MRoPE paths support multiple images; widen only service image limit from1 to4; same
+    source, weights, remaining argv and media pixel bounds
+  image_limit: 4
+  video_limit: 1
+  precheck: service05 exact identity/source healthy and idle; PPU-03 connectivity passed
+  cpu_probe_command: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/probe_multiimage01.py
+  cpu_probe_sha256: f2d2909c78eca2213fed3b4e89189db323ce55974b3dff641d31f9a24fabd53a
+  status: unresolved_original_semantic_failures
+  required_device_checks:
+  - 2 red-blue
+  - 2 reversed
+  - 4 varied sizes and repeated nonadjacent shape
+  - 4 duplicate images and repeated request
+  - 5 rejected
+  - text/single-image/video regression
+  independent_static_review: Multi-image processor, embeddings and MRoPE same semantics as day0; no new code defect found;
+    live verification required
+  cpu_probe_result: passed; 4 processor order/cache cases and 4-image/mixed dummy
+  commands:
+    stop_attempt05.py:
+      remote: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/stop_attempt05.py
+      sha256: c04774e994d4404928242d23c1195b9ee787b0c1455f9e876e8738f675b406ec
+    start_multiimage06.py:
+      remote: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/start_multiimage06.py
+      sha256: 3954b07dc6099e9e7a056f8861534d4605428a50d98c7aa928bbbb8ba1fed250
+    argv-multi-image-06.json:
+      remote: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/argv-multi-image-06.json
+      sha256: a1b0720a0fe51e71eb98a2566ac21e97d9594fb6bf7455fb6ea07e4c0e1331e8
+  stop_scope: idle service05 PID1048489/ticks547438245 and exact descendants only; container remains running
+  service06:
+    pid: 1057426
+    start_ticks: '548023327'
+    launch_receipt: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/service-06/launch.json
+    source: unchanged_from_service05
+    argv_change: --limit-mm-per-prompt image 1 -> 4, video unchanged 1
+    readiness: historical_ready_now_stopped_for_liveTP16_diagnosis
+    stop:
+      status: stopped
+      pid: 1057426
+      start_ticks: '548023327'
+      time: 1792770529.5879269
+      container_stopped: false
+      log_sha256: 052263fe3f1d0ecf2e7ca3a16fd6135a2bd5fc0befaff21386c5856896e46e28
+      log_bytes: 687201
+  stop05_result:
+    status: stopped
+    container_stopped: false
+    log_sha256: d9547236b31ddb47b41ecdee692c2b4733fd3ce958fd6bd2d0f72a4e356a35eb
+  pending_checks:
+    multiimage_smoke06.py:
+      remote_command: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/multiimage_smoke06.py
+      sha256: 4a7b67300c9b6088fa5e7657bca84af86110e31e86a7d689722af678de915b46
+    multiimage_mrope_oracle.py:
+      remote_command: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/multiimage_mrope_oracle.py
+      sha256: 8b3504923765caf77658576401fa7d9b302bce3da55762e5cb2757a077b7d102
+  smoke_contract:
+    positive_cases:
+    - two_images
+    - two_images_reversed
+    - four_varied_sizes
+    - four_with_duplicates
+    - four_exact_repeat
+    negative_case: five_images_HTTP400_explicit_image_limit
+    max_tokens: 256
+    temperature: 0
+    timeout_per_request_seconds: 600
+    acceptance: HTTP200 single choice, exact ordered color-only content, stop; afterward original text/image/video regressions
+    scope: bounded functional startup checks only
+  mrope_oracle:
+    status: passed_cpu_two_orders
+    artifact: /tmp/hy4-testing-adapt-20261023-01/multiimage-mrope-oracle-result.json
+    sha256: 1442be0f9dc749450a281da427674031df33ea96bf0c635b332068bff196413c
+    scope: hand-derived three-axis positions and continuation delta; no model inference
+  source_guard:
+    status: passed
+    artifact: /tmp/hy4-testing-adapt-20261023-01/source-audit06.json
+    sha256: e7ed05193bd3f1f1adaadea87e2114bdbdd1ebe17d2d2bf68dd13ca78bfa7694
+    files: 22
+    includes: CID, launch.sh, all adapter files and protected text stack/FG versions/config
+  regression08:
+    command: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/service06_multimodal_regression08.py
+    sha256: a3dbcdd7188c7f9f4342a3d09c76f95f3cdf808e75ca719ed0d4d8f3b308e226
+    status: failed_or_incomplete_bounded_regression
+    scope: Bounded functional range; 5 image rejection then original05 text/red96/blue96/video unchanged, 4colors ordered/reverse/duplicates96px.
+      tiny64 failure remains open regardless of result.
+    limits: 8requests maximum, 7model requests; temperature0; old requests max128, new4image max256;600s per request,1800s
+      total,0retry
+    exact_service: API1057426/start_ticks548023327; frozen full argv/source8 and idle/no preemptions before requests
+    stop: First semantic/HTTP/identity/preempt/resource/budget failure stops later requests; closes own HTTP client; bounded
+      readonly drain; remote outcome unknown if no valid response+idle+counter settle
+    review: Root and multi_image_review reviewed; unknown state uses started&&!settled rather than thread liveness
+    external_timeout_seconds: 1850
+    external_kill_grace_seconds: 30
+    evidence: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/service06-functional-regression08/result.json
+    result_sha256: 07080ab708c91d8dadd38058634fddc893624db47e0c8f0b752aaefc0b8aec71
+    elapsed_seconds: 46.1107881385833
+    requests_dispatched: 8
+    passed_cases:
+    - five_images_rejected
+    - text_42
+    - single_red96
+    - single_blue96
+    - original_video05
+    - four_colors_order
+    - four_colors_reverse
+    failed_case: four_colors_duplicates
+    failure_output: 红色，蓝色，红色，蓝色，红色
+    expected_output: 红色，蓝色，红色，蓝色
+    remote_request_outcome_unknown: false
+    final_counters:
+      num_requests_running: 0.0
+      num_requests_waiting: 0.0
+      num_preemptions_total: 0.0
+      request_success_total: 14.0
+    source_after_failure_unchanged: true
+    boundary: Four distinct96 images and reverse passed; repeated96 count mismatch and original tiny64 failures remain unresolved.
+      No formal accuracy or performance conclusion.
+    independent_review: 'multi_image_review: 6 positive model cases plus negative5image case passed; duplicate semantic count
+      failed; response settled and idle/preempt0,8source hashes unchanged'
+  client:
+    local: /tmp/hy4-testing-adapt-20261023-01/startup-commands/hy4_multi_image_client.py
+    remote: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/hy4_multi_image_client.py
+    sha256: a66b9e4c1918814179e642daf1957b0f208954bc5479f721b230ef14f1af5871
+    status: staged_not_executed
+    local_checks: 13 construction-only checks passed; no network/model requests
+    scope: Standard-library OpenAI-compatible client, 1–4 original PNG/JPEG/WebP, preserves duplicate and order, dry-run,
+      no resize/prompt rewrite/answer patch/retry
+    stage_receipt: /tmp/hy4-testing-adapt-20261023-01/multi-image-client-staged.json
+    stage_receipt_sha256: 981aa114224e9a49c731bb3a5de5905121da9c67a3880d0bf2d2204e9d83ead9
+  diagnosis_latest: 实际TP16视觉7824权重分片、6991同输入比较和1600原生MRoPE/worker交接检查完成；FP32/eager不同时修复三原失败。干净graph10原始7请求4通过3失败，658项证据独立复核；不宣称修复。
+  service07:
+    status: stopped_exact
+    pid: 1072402
+    start_ticks: '548637350'
+    time: 1792770529.866498
+    argv:
+    - serve
+    - /mnt/cpfs/models/Hy4-testing-W8A8
+    - --served-model-name
+    - hy4
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8010'
+    - --trust-remote-code
+    - --reasoning-parser
+    - hy_v4
+    - --tensor-parallel-size
+    - '16'
+    - --max-model-len
+    - '100000'
+    - --max-num-batched-tokens
+    - '2048'
+    - --max-num-seqs
+    - '32'
+    - --gpu-memory-utilization
+    - '0.85'
+    - --compilation-config
+    - '{"cudagraph_mode":"FULL_AND_PIECEWISE","cudagraph_capture_sizes":[1,2,4,8,16,32,64,128,256,512]}'
+    - --no-enable-prefix-caching
+    - --limit-mm-per-prompt
+    - '{"image": 4, "video": 1}'
+    - --mm-processor-kwargs
+    - '{"images_kwargs": {"max_pixels": 262144}, "videos_kwargs": {"max_pixels": 524288, "max_frames": 8, "video_max_image_size":
+      256}}'
+    - --chat-template-content-format
+    - string
+    log: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/service-07/service.log
+    observer:
+      sha256: 907f6923e370b82cf1c435d25b9dd460169b1ca6b1758b6db8cda92129d3f582
+      bytes: 12792
+      remote: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/live_vision_observer11.py
+    readiness: historical_observer_ready_now_stopped
+    stop:
+      status: stopped
+      pid: 1072402
+      start_ticks: '548637350'
+      time: 1792772258.0455172
+      container_stopped: false
+      log_sha256: d258bd5c2ab25dbb3fc7c9a0d21ec4b7f03d9ee0c31b17547c922a263e2cd330
+      log_bytes: 689512
+  service08:
+    status: stopped_exact
+    pid: 1082832
+    start_ticks: '548810196'
+    time: 1792772258.3231566
+    argv:
+    - serve
+    - /mnt/cpfs/models/Hy4-testing-W8A8
+    - --served-model-name
+    - hy4
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8010'
+    - --trust-remote-code
+    - --reasoning-parser
+    - hy_v4
+    - --tensor-parallel-size
+    - '16'
+    - --max-model-len
+    - '100000'
+    - --max-num-batched-tokens
+    - '2048'
+    - --max-num-seqs
+    - '32'
+    - --gpu-memory-utilization
+    - '0.85'
+    - --compilation-config
+    - '{"cudagraph_mode":"FULL_AND_PIECEWISE","cudagraph_capture_sizes":[1,2,4,8,16,32,64,128,256,512]}'
+    - --no-enable-prefix-caching
+    - --limit-mm-per-prompt
+    - '{"image": 4, "video": 1}'
+    - --mm-processor-kwargs
+    - '{"images_kwargs": {"max_pixels": 262144}, "videos_kwargs": {"max_pixels": 524288, "max_frames": 8, "video_max_image_size":
+      256}}'
+    - --chat-template-content-format
+    - string
+    log: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/service-08/service.log
+    observer:
+      remote: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/commands/live_vision_observer12.py
+      sha256: c0c26333fe70acc6469705d3aee034031af5e6a9b8f66700525d471beb6a2d3b
+      bytes: 15350
+current_runtime: *id002
+last_verified_clean47_runtime:
+  service: '28'
+  pid: 3578225
+  start_ticks: '557295466'
+  status: verified_healthy_idle_original7_terminal_red64_failed
+  candidate: finalHChead47+HC45/RMS42/TP33/clamp17
+  observer: false
+  original_argv: true
+  service27: precisely_stopped
+  performance: paused
+  request_success_total: 7
+  running: 0
+  waiting: 0
+  preemptions: 0
+  active_diagnostic_controllers: 0
+  review_sha256: cdfa3523e1e04a85e12a65c09240bcdf0f6ff0a583e123075c2d63d7752ee65a
+baseline_record_review:
+  reviewed_at: '2026-11-02'
+  classification: explicit-no-performance
+  original_status: 82_unique_actualPrefill_controller_dispatched
+  formal_target_coverage:
+  - scenario_id: p1024-d1024-c64-n128
+    status: not_run
+    metric_indices: []
+    scope: measurement-summary-only; original role/scope retained; no new formal validation
+    reason: 适配与视觉正确性定位；identity.baseline_id=not-established-adaptation-only，性能暂停。
+    evidence_pointer: state.yml#/identity/baseline_id
+  - scenario_id: p4096-d1024-c64-n128
+    status: not_run
+    metric_indices: []
+    scope: measurement-summary-only; original role/scope retained; no new formal validation
+    reason: 适配与视觉正确性定位；identity.baseline_id=not-established-adaptation-only，性能暂停。
+    evidence_pointer: state.yml#/identity/baseline_id
+  - scenario_id: p16384-d1024-c64-n128
+    status: not_run
+    metric_indices: []
+    scope: measurement-summary-only; original role/scope retained; no new formal validation
+    reason: 适配与视觉正确性定位；identity.baseline_id=not-established-adaptation-only，性能暂停。
+    evidence_pointer: state.yml#/identity/baseline_id
+  - scenario_id: p32768-d1024-c64-n128
+    status: not_run
+    metric_indices: []
+    scope: measurement-summary-only; original role/scope retained; no new formal validation
+    reason: 适配与视觉正确性定位；identity.baseline_id=not-established-adaptation-only，性能暂停。
+    evidence_pointer: state.yml#/identity/baseline_id
+  metrics_source: state.yml structured fields only; Markdown is not a numeric source
+  remote_revalidated: false
+  classification_basis:
+    source: state.yml#/identity/baseline_id
+    reason: 适配与视觉正确性定位；identity.baseline_id=not-established-adaptation-only，性能暂停。

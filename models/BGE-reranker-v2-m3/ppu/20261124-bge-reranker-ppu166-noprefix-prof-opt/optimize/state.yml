@@ -1,0 +1,135 @@
+schema_version: 4
+identity:
+  case_id: 20261124-bge-reranker-ppu166-noprefix-prof-opt
+  model: BGE-reranker-v2-m3
+  platform: ppu
+  host: PPU-166
+  baseline_id: 20261124-bge-reranker-ppu166-noprefix-baseline
+  topology: single-card TP1 PPU-ZW810E, CUDA_VISIBLE_DEVICES=1, vLLM 0.32.0 graph
+    PIECEWISE, prefix cache off
+stage: optimize
+current:
+  status: candidate_retained
+  candidate: op-005-aten-gemm-narrow
+  next_action: prepare upstream patch and cross-model/platform validation for the
+    include-whitelist candidate; acceptance records finalized
+scenario:
+  scenario_id: rerank-q64-d512-c64-n128
+  stage: mixed
+  objective: latency_first
+  primary_metrics:
+  - p50_ms
+  - p99_ms
+  guard_metrics:
+  - rps
+  - success_rate
+  - score_top1_agreement
+bottlenecks:
+  mixed:
+    summary: steady state GPU-bound; GEMM (mm_kernel_ppu) 78% of kernel time, attention
+      14%, gelu 5%, layernorm 2.4% in the FlagGems path
+    evidence: baseline/state.yml profiling
+  prefill:
+    summary: no separate decode; all work is single-pass prefill/encode
+  decode:
+    status: not_applicable
+    reason: cross-encoder pooling model has no autoregressive decode
+experiments:
+- experiment_id: op-001-mnbt65536
+  document: op-001-mnbt65536.md
+  scenario_id: rerank-q64-d512-c64-n128
+  status: failed
+  direction: framework/scheduling
+  variable: max-num-batched-tokens 8192 -> 65536
+  result: severe regression (p50 13.2 s, rps 4.85); compile-range dynamic-shape recompiles
+  decision: reverted
+- experiment_id: op-002-vendor-gemm
+  document: op-002-vendor-gemm.md
+  scenario_id: rerank-q64-d512-c64-n128
+  status: superseded
+  direction: operator/replace
+  variable: USE_FLAGGEMS=0 (FlagGems ATen + Plugin flagos backend off)
+  result: p50 237.2 -> 209.8 ms, p99 296.4 -> 274.6, rps 205.8 -> 243.8; d1024 2081
+    -> 240 ms, d2048 1850 -> 568 ms; accuracy 0.005952 / 12-12
+  decision: superseded by op-005; kept as simplest fallback candidate
+- experiment_id: op-003-vendor-attribution
+  document: op-003-vendor-attribution.md
+  scenario_id: rerank-q64-d512-c64-n128
+  status: resolved
+  direction: operator/replace
+  variable: 2x2 ablation FlagGems ATen layer x Plugin dispatch layer
+  result: gain comes from the FlagGems ATen registration layer, not Plugin dispatch
+  decision: resolved; fed into op-005/op-006
+- experiment_id: op-004-mnbt4096
+  document: op-004-mnbt4096.md
+  scenario_id: rerank-q64-d512-c64-n128
+  status: failed
+  direction: framework/scheduling
+  variable: max-num-batched-tokens 8192 -> 4096
+  result: startup ValidationError (must be >= max_model_len)
+  decision: failed-not-applicable
+- experiment_id: op-005-aten-gemm-narrow
+  document: op-005-aten-gemm-narrow.md
+  scenario_id: rerank-q64-d512-c64-n128
+  status: retained
+  direction: operator/replace
+  variable: 'native platform config: thead.yaml flagos_whitelist = 1812 _FULL_CONFIG names
+    minus 8 GEMM names; worker calls flag_gems.only_enable(include=whitelist); registers
+    1085 ops (native enable registers 1809); no custom env var, no code patch'
+  result: 'R7d final (warmup 2048 + 6 rounds, median rounds 3-6): p50 214.8 ms, p99
+    279.0 ms, rps 238.0, 6/6 stable without stall; native all-on control 247.1 ms (with
+    one 3.4 s stall round). d1024 255.0 ms, d2048 573.0 ms. Native-config variant
+    (2026-11-25, no env/patch, warmup 512 + 3 rounds): p50 217.1 ms, p99 279.3, rps 237.6,
+    oplist 11, FlagTune 0, accuracy 0.005952 / 12-12.'
+  accuracy: max_abs_error 0.005952 (tol 0.02), ordering 12/12
+  implementation_artifact: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/thead-whitelist-20261125.yaml
+  implementation_sha256: b69910bc3a68559049ca15f36b91a4c5f762edefdc5f007ad826605af06cfbb8
+  legacy_patch: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124/03-opt/narrow-aten-gemm.patch
+  legacy_patch_status: obsolete (custom env var + code patch no longer needed)
+  decision: 'retained (final candidate). Implemented natively via thead.yaml flagos_whitelist
+    (no custom env var, no code patch); semantics: include-whitelist registration path,
+    NOT GEMM-only exclusion.'
+- experiment_id: op-006-aten-small-ops
+  document: op-006-aten-small-ops.md
+  scenario_id: rerank-q64-d512-c64-n128
+  status: completed
+  direction: operator/replace + diagnostic
+  variable: 'full audit: 2x2 layer attribution, 724-op registration diff grouped into
+    G1-G8 + 158 unmappable bases, native reverse-exclusion bisection R1-R7d, compile
+    product and cache-transplant comparison'
+  result: 'Operator-level exclusion cannot reproduce the gain: native GEMM/index/to_copy
+    blacklist ceiling ~230 ms; all mapped groups (R3/R4/R6) and unmapped batches (R7a)
+    add nothing; small combos (R7d) stay >=230.4 ms. Compile products differ sharply
+    (178 vs 28 Triton kernels; 24 vs 7.7 MB cache); cache transplant does not transfer
+    the gain (native+op005 cache 228.8, op005+native cache 215.9). Final R7d: include
+    path 214.8 ms/238.0 rps vs native 247.1 ms/197.2 rps (with 3.4 s stall).'
+  decision: 'completed: reinforces op-005 include-whitelist candidate; pure native
+    blacklist approach closed (ceiling ~230 ms); mechanism is runtime registration
+    set + compile-graph composition, not a single operator.'
+decisions:
+- date: '2026-11-24'
+  decision: keep default max-num-batched-tokens=8192 (op-001 reverted)
+  reason: larger budget exceeded the [0,8192] compile range and triggered dynamic-shape
+    recompiles
+- date: '2026-11-25'
+  decision: final candidate = A (op-005 include-whitelist path)
+  reason: 'only path that stably reaches ~215 ms (p50 214.8 / rps 238, 6/6 rounds without
+    stall); native blacklist ceiling ~230 ms; op-002 USE_FLAGGEMS=0 (209.8 ms) kept
+    as simpler superseded fallback.'
+next_actions:
+- 'prepare upstream vllm-plugin-FL patch: document the switch as an include-whitelist
+  mode, keep default-off, keep _FULL_CONFIG fallback'
+- 'cross-model / cross-platform validation of the include-whitelist path before PR'
+- 'multi-batch/concurrency accuracy guard for the retained candidate'
+- 'optional: quantify remaining gap vs op-002 (209.8 ms) if a broader switch is acceptable'
+accuracy:
+  formal_accuracy_applicable: false
+  reason: model serves /rerank and /score only; no chat/completions generation path
+  candidate_check: score max-abs-delta 0.005952 vs CPU FP32 reference; ordering 12/12
+remote_policy_version: 2
+remote_scope: remote
+remote_work_root: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker
+remote_case_dir: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker/opt-20261124
+remote_authorized_by: inherited
+remote_inherited_from: /mnt/cpfs/baai-ea/flagos/jinghao/BGE-reranker
+remote_authorized_at: '2026-11-24'

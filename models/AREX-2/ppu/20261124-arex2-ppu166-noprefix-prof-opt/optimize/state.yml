@@ -1,0 +1,173 @@
+schema_version: 4
+identity:
+  case_id: 20261124-arex2-ppu166-noprefix-prof-opt
+  model: AREX-2
+  platform: ppu
+  host: PPU-166
+  baseline_id: 20261124-arex2-ppu166-noprefix-baseline
+  topology: single-card TP1 PPU-ZW810E, CUDA_VISIBLE_DEVICES=4, vLLM 0.32.0 graph
+    FULL_AND_PIECEWISE, prefix cache off
+stage: optimize
+current:
+  status: candidate_retained
+  candidate: fc-002-tp2 + fc-003-tp2-async + fc-004 first-touch autotune fix
+  next_action: hand off fc-004 to the systems team (per-host warmup + parsers + timeout); run eval
+    bundle bench_arex2.py for 4K-128K and DAU validation
+scenario:
+  scenario_id: d8k
+  stage: mixed
+  objective: latency_first
+  primary_metrics: [mean_tpot_ms, mean_ttft_ms]
+  guard_metrics: [output_throughput, greedy_output_identity]
+bottlenecks:
+  prefill:
+    summary: TP1 GEMM 86.6% of kernel time at 135-141 TFLOPS (measured peak); 32k attention 15.6%.
+      TP2 halves per-card compute and lifts single-step prefill 1.98x and 32k prefill 2.19x
+    evidence: baseline/state.yml profiling + 02-profile/prof-*.summary.txt
+  decode:
+    summary: TP1 GEMM 89.6%, single-request 27.7 ms/step at 1.97 TB/s (HBM peak). TP2 halves per-card
+      weight traffic -> TPOT 1.56-1.69x better
+    evidence: 02-profile/full-sim*.txt + 03-opt/*
+  mixed:
+    summary: TP2 mixed batches (c16 prefill+decode) show no TTFT gain (1.00x) because all-reduce
+      and serial two-step prefill dominate; throughput still 1.41x
+experiments:
+- experiment_id: fc-001-async-scheduling
+  document: fc-001-async-scheduling.md
+  scenario_id: d8k
+  status: failed
+  direction: framework/scheduling
+  variable: '--async-scheduling on TP1'
+  result: same-protocol A/B TPOT delta <=0.5%
+  decision: reverted (TP1)
+- experiment_id: op-001-shape-vendor-mm
+  document: op-001-shape-vendor-mm.md
+  scenario_id: d8k
+  status: failed
+  direction: operator/replace
+  variable: 'VLLM_FL_PPU_SHAPE_MM=1 shape whitelist to captured vendor BLAS mm'
+  result: >-
+    full-fidelity 64-layer / 45.3 GiB weight-stream offline A/B shows 28.23 vs 28.16 ms per decode
+    step (no gain); per-shape microbench gap was L2 measurement bias
+  decision: reverted
+- experiment_id: fc-002-tp2
+  document: fc-002-tp2.md
+  scenario_id: d8k
+  status: retained
+  direction: framework/topology
+  variable: '--tensor-parallel-size 1 -> 2 on PPU4+PPU5 ICN2 pair, async off on both sides'
+  result: >-
+    TP1 -> TP2: d1k TPOT 27.88 -> 16.52 ms (1.69x), median TTFT 492.5 -> 305.4 ms; d8k TTFT
+    3528.4 -> 1770.3 ms (1.99x), TPOT 37.60 -> 24.03 ms (1.56x), output 123.3 -> 212.2 tok/s;
+    p1024d1024c16 TPOT 40.56 -> 25.35 ms, tok/s 317.0 -> 438.2; p8192 TPOT 55.68 -> 33.38 ms;
+    p32768 TTFT 32351.6 -> 25708.0 ms, TPOT 65.77 -> 40.30 ms; pure prefill 8k 3589 -> 1979 ms
+    (1.81x), 32k 19342 -> 8835 ms (2.19x)
+  accuracy: greedy outputs identical to source adapted TP1 service on 4 prompts
+  decision: retained; TP2 becomes the mainline topology
+- experiment_id: fc-003-tp2-async
+  document: fc-003-tp2-async-scheduling.md
+  scenario_id: d8k
+  status: retained
+  direction: framework/scheduling
+  variable: '--async-scheduling on TP2'
+  result: >-
+    TP2 async off -> on: TPOT d1k 16.52/16.52, d8k 24.03/24.07, p1024d1024c16 25.35/25.99,
+    p8192 33.38/33.92, p32768 40.30/40.35 ms -> neutral within noise (|delta| <= 2.5 percent);
+    TTFT deltas unstable due to per-shape compile first-touch; greedy outputs byte-identical
+  decision: retained per user instruction (no regression, no numerical change)
+- experiment_id: fc-004-first-touch-autotune-fix
+  document: fc-004-first-touch-autotune-fix.md
+  scenario_id: p4096-cold-first-request
+  status: retained
+  direction: framework/runtime-config
+  variable: pre-tuned FlagGems DB (FLAGGEMS_CACHE_DIR) + warmup-arex2.sh + VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS=3600
+    + reasoning/tool parsers
+  result: >-
+    cold tune DB first 4K request took 116.7 s (PPU-166) / 125.4 s (PPU-167) and with a 60 s RPC
+    deadline reproduced the eval-bundle death (RPC call to sample_tokens timed out ->
+    EngineDeadError). Root cause: ~92-114 candidate configs benchmarked per new shape key.
+    After host-side warmup: first 4K request 22.7 s (0 new autotune lines), second request 1.13 s;
+    new length bucket 22.0 s then 1.35 s. USE_FLAGTUNE=0 only halves the cost (123 -> 53.9 s).
+    Tune DB is per-host (166 DB did not hit on 167).
+  accuracy: reasoning parser puts CoT into message.reasoning, content clean; tool parser returns
+    finish_reason=tool_calls with correct arguments
+  decision: retained; ship launcher + warmup script, run warmup once per host
+decisions:
+- date: '2026-11-24'
+  decision: deliver TP2 + async scheduling as the optimized configuration; no quantization
+  reason: user explicitly approved TP2 and async scheduling and excluded quantization
+- date: '2026-11-24'
+  decision: do not pursue per-shape kernel dispatch or TP1 async scheduling
+  reason: both measured without net gain (op-001, fc-001)
+payload:
+  roofline:
+    bf16_gemm_tflops: 135.7
+    hbm_copy_tbps: 1.93
+  delivered:
+    config: TP2 + --async-scheduling + --no-enable-prefix-caching
+    endpoint: http://127.0.0.1:18084
+    devices: PPU4+PPU5 (ICN2)
+    kv_cache_tokens: 1825701
+    launcher: 00-control/start-model-tp2-async.sh
+    host_20261126: PPU-167
+    container_20261126: arex-2-opt-20261126
+    tune_cache: /root/.flaggems (in-container path, baked into image layer; per-host warmed DB)
+    flagtune_model_cache: /root/.flagtree/flagtune_models (in-container, baked)
+    use_flagtune: 0 (use pre-tuned DB directly; cost model kept installed but disabled)
+    packaged_image: harbor.baai.ac.cn/flagos-inner-models-release/ppu-plugin32-base:arex2-opt-tp2-20261127
+    packaged_image_id: sha256:046b9074689e16a0eef3c3e69370b3f8283b80ebea84748a5258453778521502
+    packaged_image_first_4k_ttft_s: 1.27
+    warmup: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2/warmup-arex2.sh
+    rpc_timeout_seconds: 3600
+    xgboost: 3.4.1 installed and retained (2026-11-26 user decision); FlagTune cost model thead-zw810e
+      v1.1.0 active, autotune lines 0; first-touch after install ~174 s one-time, restart ~2 min,
+      first 4K 1.32 s, steady 1.13 s
+    delivered_script: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2/start-model-opt-tp2-async.sh
+    delivered_script_sha256: 1f57a417885fc490864f27e40263c80b37b452ad75840a4574e04e3134fc78ce
+    delivered_script_note: minimal version (env setup + one exec command, no env knobs)
+    delivered_note: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2/start-model-opt-tp2-async.md
+    original_adaptation_launcher_untouched: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2/start-model.sh
+      (sha256 e65248b2eddb0ae698a7e69c7e79a8459ec98ef05979c2abd0027cf9b97d26a6)
+remote_policy_version: 2
+remote_scope: remote
+remote_work_root: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2/opt-20261124
+remote_authorized_by: inherited
+remote_inherited_from: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2
+remote_authorized_at: '2026-11-24'
+record_identity_review:
+  date: '2026-12-01'
+  scope: historical_record_metadata_only_no_runtime_verification
+  identity_basis:
+  - baseline/state.yml#/identity
+  - acceptance/state.yml#/identity
+  - optimize/README.md#第一轮：诊断 + 两个候选被否
+  - optimize/fc-002-tp2.md
+  - optimize/fc-004-first-touch-autotune-fix.md
+  correction: Restore immutable PPU-166 TP1 anchor identity; the prior identity.topology
+    mixed the origin, TP2 deployment and later PPU-167 delivery.
+  previous_identity_topology: PPU-ZW810E. round-1/2 on PPU-166 (TP1 PPU4; TP2 PPU4+PPU5
+    ICN2). 2026-11-26 environment moved to PPU-167 / container arex-2-opt-20261126 (same
+    image id 401ba13c..., image_lineage verified, mount_parity passed), TP2 on PPU4+PPU5,
+    vLLM 0.32.0 graph FULL_AND_PIECEWISE, prefix cache off, bf16, no quantization
+  historical_measurement_scopes:
+  - host: PPU-166
+    topology: TP1 PPU4
+    scope: original baseline, fc-001 and op-001
+  - host: PPU-166
+    topology: TP2 PPU4+PPU5 ICN2
+    scope: fc-002 cross-topology comparison and fc-003; comparison numbers remain historical
+      deployment observations, not same-topology software acceptance
+  - host: PPU-166 -> PPU-167
+    topology: TP2 PPU4+PPU5
+    scope: fc-004 reproduction, verification and image delivery; exact stage conditions
+      remain in the experiment document
+  current_candidate_scope: Historical delivered candidate recorded on PPU-167 TP2, not
+    a TP1 candidate bound to this anchor; no runtime status verified on 2026-12-01.
+  resume_rule: Before new runs, resolve the actual Host/topology/anchor and create the
+    corresponding case with scripts/case_records.py init; do not bind this TP1 anchor
+    or its gates to a TP2/PPU-167 service.
+  preserved_fields: All experiments, metrics, decisions, current status/candidate/next_action,
+    payload and acceptance fields unchanged.
+  original_record_archive: /Users/baai/Documents/ChatGPT/端到端推理优化/.cache/model-record-archives/20261201-record-audit-01/before-models.zip
+  original_record_sha256: e7d4c57160552c25cf29b27a6690d5d53fd66ebf06d1a174383b6488cebc6a50
+  original_record_archive_sha256: c502884d2fe55f7a56e084c73110f301db7521ac330f43e63b0ce63d37e8fade

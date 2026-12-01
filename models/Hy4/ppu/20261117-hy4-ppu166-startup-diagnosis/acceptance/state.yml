@@ -1,0 +1,16 @@
+schema_version: 4
+identity:
+  case_id: 20261117-hy4-ppu166-startup-diagnosis
+  model: Hy4
+  platform: ppu
+  host: PPU-166
+  container: hy4
+  baseline_id: not-established-component-verification-only
+  topology: PPU-166 single node; TP not recorded
+stage: acceptance
+current:
+  status: not_run
+  candidate: null
+  next_action: 启动、精度与性能均未执行；本案例仅诊断与加载修复
+experiments: []
+metrics: []

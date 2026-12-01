@@ -1,0 +1,151 @@
+schema_version: 4
+identity:
+  case_id: 20261124-arex2-ppu166-noprefix-prof-opt
+  model: AREX-2
+  platform: ppu
+  host: PPU-166
+  baseline_id: 20261124-arex2-ppu166-noprefix-baseline
+  topology: single-card TP1 PPU-ZW810E, CUDA_VISIBLE_DEVICES=4, vLLM 0.32.0 graph
+    FULL_AND_PIECEWISE, prefix cache off
+stage: baseline
+current:
+  status: measured
+  candidate: null
+  next_action: profiling-driven candidates in optimize/
+experiments: []
+metrics:
+- scenario_id: p1024-d128-c1
+  role: anchor_decode_floor
+  metric: mean_tpot_ms
+  value: 27.77
+  unit: ms
+  scope: conc1, 16 reqs, prefix cache off, warmed
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2/opt-20261124/02-profile/concsweep/c1.json
+- scenario_id: p1024-d128-c8
+  role: anchor_decode_steady
+  metric: mean_tpot_ms
+  value: 37.6
+  unit: ms
+  scope: conc8, 16 reqs, prefix cache off, warmed (warm-r1 37.625 / c8 37.65)
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2/opt-20261124/02-profile/concsweep/c8.json
+- scenario_id: p1024-d1024-c16
+  role: anchor
+  metric: mean_tpot_ms
+  value: 40.54
+  unit: ms
+  scope: round2 of 2 (round1 42.87), 32 reqs, prefix cache off
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2/opt-20261124/01-baseline/baseline-v1/p1024d1024c16-r2.json
+- scenario_id: p1024-d1024-c16
+  role: anchor
+  metric: mean_ttft_ms
+  value: 11457.9
+  unit: ms
+  scope: round2 of 2, 32 reqs
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2/opt-20261124/01-baseline/baseline-v1/p1024d1024c16-r2.json
+- scenario_id: p8192-d256-c4
+  role: anchor
+  metric: mean_ttft_ms
+  value: 14355.5
+  unit: ms
+  scope: round2 (round1 11552.4), 8 reqs
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2/opt-20261124/01-baseline/baseline-v1/p8192d256c4-r2.json
+- scenario_id: p8192-d256-c4
+  role: anchor
+  metric: mean_tpot_ms
+  value: 60.38
+  unit: ms
+  scope: round2, 8 reqs
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2/opt-20261124/01-baseline/baseline-v1/p8192d256c4-r2.json
+- scenario_id: p32768-d256-c2
+  role: anchor
+  metric: mean_ttft_ms
+  value: 36259.5
+  unit: ms
+  scope: round1 (round2 33777.6 in profile bench), 4 reqs
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2/opt-20261124/01-baseline/baseline-v1/p32768d256c2-r1.json
+- scenario_id: p32768-d256-c2
+  role: anchor
+  metric: mean_tpot_ms
+  value: 76.03
+  unit: ms
+  scope: round2, 4 reqs
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2/opt-20261124/01-baseline/baseline-v1/p32768d256c2-r2.json
+- scenario_id: ctx1k-c1
+  role: decode_context_slope
+  metric: mean_tpot_ms
+  value: 27.16
+  unit: ms
+  scope: conc1, out64, input 1024
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2/opt-20261124/02-profile/ctxscale/ctx1024.json
+- scenario_id: ctx8k-c1
+  role: decode_context_slope
+  metric: mean_tpot_ms
+  value: 28.12
+  unit: ms
+  scope: conc1, out64, input 8192
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2/opt-20261124/02-profile/ctxscale/ctx8192.json
+- scenario_id: ctx32k-c1
+  role: decode_context_slope
+  metric: mean_tpot_ms
+  value: 29.4
+  unit: ms
+  scope: conc1, out64, input 32768
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2/opt-20261124/02-profile/ctxscale/ctx32768.json
+profiling:
+  run_id: profile-20261124T1700-arex2-noprefix
+  mode: capture
+  method: torch profiler via vLLM --profiler-config (POST /start_profile), record_shapes, gzip
+  service_instance_id: arex2-noprefix-prof-18080
+  traces:
+    prefill_8k: 02-profile/traces/prof-8k.trace.json.gz (rank0.1795511604048617757)
+    prefill_32k: 02-profile/traces/prof-32k.trace.json.gz (rank0.1795511732787329910)
+    decode_c8: 02-profile/traces/prof-1k256.trace.json.gz (rank0.1795511797500476352)
+    decode_c1: 02-profile/traces/prof-b1.trace.json.gz (rank0.1795511893231514993)
+  summaries: 02-profile/prof-8k.summary.txt, prof-32k.summary.txt, prof-1k256.summary.txt
+  roofline_probe: 02-profile/roofline-probe.txt (peak bf16 GEMM 135.7 TFLOPS, copy 1.93 TB/s)
+remote_policy_version: 2
+remote_scope: remote
+remote_work_root: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2/opt-20261124
+remote_authorized_by: inherited
+remote_inherited_from: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2
+remote_authorized_at: '2026-11-24'
+environment:
+  source_container:
+    name: arex-2
+    image_id: sha256:401ba13c964fb39cd28a20c0b7e0bb5a0ee93e58179fa67d528a9aaba3236841
+    image_ref: harbor.baai.ac.cn/flagos-inner-models-release/ppu-plugin32-base
+    inspect_evidence: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2/opt-20261124/00-control/source.inspect.json
+    writable_layer: only caches (/root/.cache,/root/.triton,/root/.flaggems,/usr/local/PPU_SDK/rtccache,/tmp); no product source change
+  optimization_container:
+    name: arex-2-opt-20261124
+    created: '2026-11-24T08:23:22Z'
+    inspect_evidence: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2/opt-20261124/00-control/optimization.inspect.json
+    flags: --privileged --security-opt label=disable --network host --ipc host --shm-size 64m
+      --device /dev/infiniband --device /dev/alixpu_ctl --device /dev/alixpu
+      --ulimit memlock=-1 --ulimit stack=67108864 -v /mnt:/mnt --init
+  image_lineage: verified
+  mount_parity: passed
+  mount_parity_evidence: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2/opt-20261124/00-control/mount-comparison.json
+  mount_parity_sha256: 51038ad609836a3fbbee4a248d36487410aa4c53fc72b87b3c6184bc2fc8b266
+  components:
+    vllm: /opt/vllm 5df63a7203cdb9328d824a27b682e77c7b9928be (0.32.0+empty)
+    vllm_plugin_fl: /opt/vllm-plugin-FL f0e89ad3619b87a85c49e44c1c343e45ea58a289
+    flaggems: /opt/FlagGems 641c05713e7cf638117ca9e85ef5d6994282cdbb
+    flaggems_vllm: /opt/FlagGems-vllm 9ba4f102ecc65b0973dc6e8dacd5bd97999e8b6e
+    flagtree: 0.7.0+ppu.git4ed50e10
+    torch: 2.13.0
+    python: 3.12.3
+  device: PPU4 (CUDA_VISIBLE_DEVICES=4); PPU0/2/3/9/10 occupied by unrelated work
+service:
+  launcher: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2/opt-20261124/00-control/start-model-prof.sh
+  launcher_sha256: 9a56e73f07678ae060e21bfea0d5315b8df3811bc16f30d15889a4a5a3134c5d
+  endpoint: http://127.0.0.1:18080
+  prefix_cache: false (--no-enable-prefix-caching)
+  graph: FULL_AND_PIECEWISE, cudagraph_capture_sizes [1,2,4,8,16,32,64]
+  argv: /usr/local/bin/python3 -m vllm.entrypoints.openai.api_server --model /mnt/cpfs/baai-ea/flagos/models/AREX-2
+    --served-model-name AREX-2 --host 127.0.0.1 --port 18080 --tensor-parallel-size 1
+    --max-model-len 262144 --max-num-seqs 64 --gpu-memory-utilization 0.90
+    --limit-mm-per-prompt {"image":1,"video":0} --no-enable-prefix-caching
+    --compilation-config {"cudagraph_mode":"FULL_AND_PIECEWISE","cudagraph_capture_sizes":[1,2,4,8,16,32,64]}
+    (+ --profiler-config.* endpoints only, profiling not started during perf runs)
+  cold_start_minutes: 35

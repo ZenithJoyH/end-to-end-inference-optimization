@@ -1,0 +1,415 @@
+schema_version: 4
+identity:
+  case_id: 20261027-hy4-ppu03-e2e
+  model: Hy4
+  platform: ppu
+  host: PPU-03
+  baseline_id: anchor-hy4-delivery-20261027
+  topology: TP16:device0-device15
+stage: baseline
+current:
+  status: reduced-baselines-complete; formal-reference-canceled-user-priority
+  candidate: null
+  next_action: 原路径C8基线归档；op001的C64三阶段匹配基线在optimize记录；完整参考198题>=90%延期到批次/晋级/最终
+experiments: []
+metrics:
+- scenario_id: p1024-d1024-c64-n128
+  role: baseline
+  metric: output_throughput
+  value: null
+  unit: token/s
+  scope: not_run
+- scenario_id: p4096-d1024-c64-n128
+  role: baseline
+  metric: output_throughput
+  value: null
+  unit: token/s
+  scope: not_run
+- scenario_id: p16384-d1024-c64-n128
+  role: baseline
+  metric: output_throughput
+  value: null
+  unit: token/s
+  scope: not_run
+- scenario_id: p32768-d1024-c64-n128
+  role: baseline
+  metric: output_throughput
+  value: null
+  unit: token/s
+  scope: not_run
+- scenario_id: p1024-d1-c8-n8-prefill
+  role: baseline
+  metric: total_token_throughput
+  value: 1973.5299420026088
+  unit: token/s
+  scope: C8/N8 milestone; median of all 3 measured rounds
+- scenario_id: p1024-d1-c8-n8-prefill
+  role: baseline
+  metric: p99_ttft_ms
+  value: 4111.23842054978
+  unit: ms
+  scope: C8/N8 milestone; median of all 3 measured rounds
+- scenario_id: p1024-d1-c8-n8-prefill
+  role: baseline
+  metric: mean_ttft_ms
+  value: 2534.154502209276
+  unit: ms
+  scope: C8/N8 milestone; median of all 3 measured rounds
+- scenario_id: p1024-d1-c8-n8-prefill
+  role: baseline
+  metric: duration
+  value: 4.154991432093084
+  unit: s
+  scope: C8/N8 milestone; median of all 3 measured rounds
+- scenario_id: p1024-d1-c8-n8-prefill
+  role: baseline
+  metric: total_token_throughput
+  value: 1974.1336610707233
+  unit: token/s
+  scope: 'recovery-v2: shape coverage +12warm/3measure, process median of all rounds'
+- scenario_id: p1024-d1-c8-n8-prefill
+  role: baseline
+  metric: mean_ttft_ms
+  value: 2531.7335493164137
+  unit: ms
+  scope: 'recovery-v2: shape coverage +12warm/3measure, process median of all rounds'
+- scenario_id: p1024-d1-c8-n8-prefill
+  role: baseline
+  metric: p99_ttft_ms
+  value: 4110.341424569488
+  unit: ms
+  scope: 'recovery-v2: shape coverage +12warm/3measure, process median of all rounds'
+- scenario_id: p128-d128-c8-n8-decode
+  role: baseline
+  metric: total_token_throughput
+  value: 109.03902356235767
+  unit: token/s
+  scope: recovery-v2 shape coverage+12warm/3measure; median of all measured rounds, round-p99 median not pooled
+- scenario_id: p128-d128-c8-n8-decode
+  role: baseline
+  metric: output_throughput
+  value: 54.519511781178835
+  unit: token/s
+  scope: recovery-v2 shape coverage+12warm/3measure; median of all measured rounds, round-p99 median not pooled
+- scenario_id: p128-d128-c8-n8-decode
+  role: baseline
+  metric: p99_ttft_ms
+  value: 1800.4370201937854
+  unit: ms
+  scope: recovery-v2 shape coverage+12warm/3measure; median of all measured rounds, round-p99 median not pooled
+- scenario_id: p128-d128-c8-n8-decode
+  role: baseline
+  metric: p99_tpot_ms
+  value: 140.86358564634492
+  unit: ms
+  scope: recovery-v2 shape coverage+12warm/3measure; median of all measured rounds, round-p99 median not pooled
+- scenario_id: p128-d128-c8-n8-decode
+  role: baseline
+  metric: p99_itl_ms
+  value: 134.4480741303414
+  unit: ms
+  scope: recovery-v2 shape coverage+12warm/3measure; median of all measured rounds, round-p99 median not pooled
+- scenario_id: p1024-d128-c8-n8-mixed
+  role: baseline
+  metric: total_token_throughput
+  value: 428.7115513713904
+  unit: token/s
+  scope: recovery-v2 shape coverage+12warm/3measure; all measured rounds median, round-p99 median not pooled
+- scenario_id: p1024-d128-c8-n8-mixed
+  role: baseline
+  metric: output_throughput
+  value: 47.63461681904337
+  unit: token/s
+  scope: recovery-v2 shape coverage+12warm/3measure; all measured rounds median, round-p99 median not pooled
+- scenario_id: p1024-d128-c8-n8-mixed
+  role: baseline
+  metric: mean_ttft_ms
+  value: 2990.3866222593933
+  unit: ms
+  scope: recovery-v2 shape coverage+12warm/3measure; all measured rounds median, round-p99 median not pooled
+- scenario_id: p1024-d128-c8-n8-mixed
+  role: baseline
+  metric: p99_ttft_ms
+  value: 4339.750054506585
+  unit: ms
+  scope: recovery-v2 shape coverage+12warm/3measure; all measured rounds median, round-p99 median not pooled
+- scenario_id: p1024-d128-c8-n8-mixed
+  role: baseline
+  metric: p99_tpot_ms
+  value: 158.78210091919408
+  unit: ms
+  scope: recovery-v2 shape coverage+12warm/3measure; all measured rounds median, round-p99 median not pooled
+- scenario_id: p1024-d128-c8-n8-mixed
+  role: baseline
+  metric: p99_itl_ms
+  value: 622.0671070273966
+  unit: ms
+  scope: recovery-v2 shape coverage+12warm/3measure; all measured rounds median, round-p99 median not pooled
+- scenario_id: p1024-d128-c8-n8-mixed
+  role: baseline
+  metric: mean_e2el_ms
+  value: 21277.887338772416
+  unit: ms
+  scope: recovery-v2 shape coverage+12warm/3measure; all measured rounds median, round-p99 median not pooled
+policy_version: '0.15'
+policy_date: '2026-09-07'
+sop_version: '0.40'
+acceptance_scope: diagnostic
+accuracy_status: incomplete
+performance_status: incomplete
+target:
+  model_path: /mnt/cpfs/models/Hy4-testing-W8A8
+  source_container_name: hy4
+  optimization_container_name: hy4-opt-20261027-01
+  remote_work_root: /mnt/nfs/users/jinghao/hy4/optimize
+  remote_case_dir: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e
+  image_lineage: verified
+  mount_parity: passed
+  optimization_image_id: sha256:9950298ac7668a87290cba92729a617bef95c5245763c8cbba8dd642e85d2044
+  source_image_id: sha256:dcfc456313fe0e9ae8444134bd37849c6bda7084eca3feef98a388db26f7bdbe
+  source_mount_manifest: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/manifests/source.inspect.json
+  optimization_mount_manifest: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/manifests/optimization.inspect.json
+  mount_diff: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/manifests/mount-comparison.json
+required_scenarios:
+- p1024-d1024-c64-n128
+- p4096-d1024-c64-n128
+- p16384-d1024-c64-n128
+- p32768-d1024-c64-n128
+objective:
+  primary: 稳态总token吞吐（input+output），用户指定优先提高总吞吐
+  guards:
+  - TTFT
+  - TPOT/ITL
+  - 正确性
+  - 稳定性
+  acceptance_threshold: null
+  accuracy_threshold: 90.0
+  completion_criteria: 阈值未冻结，只报告客观变化，不能宣布达标
+  accuracy_metric: GPQA Diamond accuracy percent
+  threshold_authorization: 用户本轮回复：90吧；正式评测前冻结
+  accuracy_protocol: 适配交付参考协议：hy4_gpqa_reference，198原始请求及最终段评分；用户本轮明确选择覆盖项目默认task
+adaptation_handoff:
+  source_paths:
+  - path: /Users/baai/Documents/ChatGPT/新模型适配/models/Hy4-testing-W8A8/ppu/frameworks/vllm-plugin-fl/README.md
+    sha256: be7a4ec18c0d09fe6ea2b18784c29b65904348f5e0f571a104ee7bfa6defca87
+  - path: /Users/baai/Documents/ChatGPT/新模型适配/models/Hy4-testing-W8A8/ppu/frameworks/vllm-plugin-fl/acceptance/README.md
+    sha256: 084e74ef19433f250005b062392b26ab93d1021fad494a7ed4eee446b6d91410
+  - path: /Users/baai/Documents/ChatGPT/新模型适配/models/Hy4-testing-W8A8/ppu/frameworks/vllm-plugin-fl/acceptance/launcher.md
+    sha256: 44dd80c359a16acfb60fd7e508b0865bbeb8e4e1ed5bd18b1508d0380e569b18
+  - path: /Users/baai/Documents/ChatGPT/新模型适配/models/Hy4-testing-W8A8/ppu/frameworks/vllm-plugin-fl/environment/environment-analysis.md
+    sha256: c15ddf680c0299e203fba2b63b81acbb75daaceb6836be37477627648f84bd95
+  read_date: '2026-10-27'
+  imported_gpqa_score_percent: 91.41414141414141
+  imported_erqa_score_percent: 61.75000000000001
+  formal_gate_inherited: false
+  notes: 上游未冻结最低阈值，不视为低于阈值；残余数值与batch不变性限制保留；当前服务8010健康，launcher SHA一致
+environment:
+  host: PPU-03
+  devices: 16
+  device_model: PPU-ZW810E
+  device_memory_mib: 98304
+  driver: 2.1.1-rbd225
+  source_image_id: sha256:dcfc456313fe0e9ae8444134bd37849c6bda7084eca3feef98a388db26f7bdbe
+  source_mounts:
+  - Source: /mnt
+    Destination: /mnt
+    RW: true
+    Propagation: rprivate
+  source_service:
+    port: 8010
+    tp: 16
+    max_model_len: 100000
+    max_num_seqs: 64
+    max_num_batched_tokens: 2048
+    graph: FULL_DECODE_ONLY
+    prefix_cache: true
+  performance_prefix_cache_required: false
+environment_evidence:
+  lineage_check:
+    path: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/manifests/lineage-check.json
+    sha256: e01deab4a04b908104f8fd846e25c1e2d206f4b0512377bad80c7b101ab2e88f
+  preflight_summary:
+    path: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/manifests/preflight-summary.json
+    sha256: 89c5d064e81cb339b63c7343153d0a47ee8cfd8790759c63a830631487f18ac4
+  code_equal_source_before_clone_source_after: true
+  optimization_model_started: true
+  source_service_stopped: true
+  port8011_free: false
+baseline_launcher:
+  path: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/commands/start-baseline.sh
+  sha256: 0493806ec50540eecec795202810c987b82ebcba8586fecf662ccc7d03674774
+  syntax_check: passed
+  executed: true
+source_stop_authorization: 用户明确允许暂时停止源hy4容器内8010推理服务，保留容器与适配代码
+accuracy_protocol_authorization: 用户回复：沿用适配交付的参考协议
+formal_protocol_gap: 'resolved: reference_protocol opt-in validated; formal evaluation/gate not_run'
+runtime_baseline:
+  service_manifest: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/manifests/baseline-service-001.json
+  sha256: f2d56c104ba21146ee834e753844d05a281b753e225d9b578727b3b3dd71b971
+  service_instance_id: c2f464f3925649d555435dfbda1bb0ba4ced5b2657c75b440fd8d5ad796c8db6
+  api_pid: 452
+  kv_capacity_tokens: 329622
+  graph_mode: FULL_DECODE_ONLY
+  graph_capture_sizes_count: 11
+  graph_ranks: 16
+  graph_replays_per_rank_min: 2
+  one_shot_observer_removed: true
+  prefix_cache_state: disabled
+  weight_identity_scope: 246分片的size/mtime/header SHA和小型模型配置文件SHA；非全部权重字节SHA
+baseline_correctness:
+  smoke_passed: 3
+  c8_passed: 8
+  GPQA_sanity_unique_samples: 10
+  GPQA_sanity_filter_rows: 20
+  GPQA_sanity_strict_correct: 10
+  GPQA_sanity_flexible_correct: 3
+  timeouts: 0
+  formal_gate: false
+  evidence: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/manifests/baseline-sanity-reviewed-004.json
+prefill_milestone:
+  status: complete
+  warmup_stability_relative_spread: 0.01804775333947066
+  measured_rounds: 3
+  requests_per_round: 8
+  independent_service_instances: 1
+  native_run_revalidation: passed
+  evidence: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/manifests/baseline-prefill-summary-001.json
+  quantile_note: p99字段为每轮原生P99的进程内中位数，不是24请求合并P99；TTFT含网络/排队/调度
+decode_attempt_001:
+  status: incomplete
+  warmup_completed: 6
+  measured_rounds: 0
+  relative_spread: 0.401832791495602
+  evidence: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/results/perf/baseline-c8-002-decode/run-record.json
+  cold_shape_cache_clue: 同期214文件，moe_align stage1/stage4、cumsum scan、scaled_mm；相关而非精确编译耗时归因
+recovery_prefill_milestone:
+  status: complete
+  native_revalidation: passed
+  warmup_relative_spread: 0.002287136994053481
+  evidence: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/manifests/baseline-prefill-recovery-002-summary.json
+  source_identity_unchanged: true
+  source_identity_evidence: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/manifests/baseline-after-shape-prewarm-service.json
+recovery_decode_milestone:
+  status: complete
+  native_revalidation: passed
+  warmup_relative_spread: 0.030940111696970262
+  evidence: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/manifests/baseline-c8-recovery-002-decode-summary.json
+  sha256: 67560cc8cdcf6f4df5524ab57719fd816aeae2eadd4af9056c47f106159c4233
+  independent_service_instances: 1
+recovery_mixed_milestone:
+  status: complete
+  native_revalidation: passed
+  warmup_relative_spread: 0.0009961038233316391
+  evidence: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/manifests/baseline-c8-recovery-002-mixed-summary.json
+  sha256: 0cd9d6c32c9160ae5a15132b8610f6edce5271f5a29b639724e361a27594bf27
+  independent_service_instances: 1
+formal_accuracy_run:
+  run_label: baseline-reference-001
+  mode: formal-gate
+  role: baseline-restored2048
+  covered_experiment_ids: []
+  associated_blocker: diag-003
+  status: canceled-user-priority
+  config:
+    path: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/configs/baseline-reference-001.json
+    sha256: 0bbe314306a1b95045a8854cb3542a86be4425da8971b022f46352c021f0fff9
+  contract:
+    path: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/configs/reference-accuracy-contract-v1.json
+    sha256: 3140fdea52467c30ca39b6f2d804c1dda445b8a28a731d26b319ef921165e94d
+  service:
+    path: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/manifests/baseline-reference-001-service.json
+    sha256: b2ff61da8601006d673fbd011e7dc5ca973502d79fb69a60f7f232004a46efdf
+    service_instance_id: 0ebb66faef173d3a57e96293415b9891a663239bf93fa3af23cffd66c41ad474
+  metric: exact_match,none
+  expected_unique_samples: 198
+  threshold_fraction: 0.9
+  threshold_percent: 90.0
+  actual_native_uuid_path: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/results/accuracy-reference/Hy4-testing-W8A8-reference-formal/7c9a349620924b0b876992c0bbe8c2ac
+  native_locator: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/manifests/baseline-reference-001-native-run.json
+  controller_finished_receipt: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/manifests/baseline-reference-001-formal-finished.json
+  preflight: passed, zero modelrequests, logSHAcd67549de1b0576e0560ba364744f795c37a8dea57b7019f7a7e3a053ba0a532
+  gate: not_issued
+  performance_may_resume: targeted diagnostic after client drains and minimal checks; no formal acceptance
+  no_overlapping_gpu_work: true
+  started_at: '2026-10-27T07:14:27.806109+00:00'
+  native_frozen_inputs_sha256: ed5f479e44414efc28aaf55c31864afc6a0f2fea4e3daea55973a2f9dfa6d5aa
+  last_observed_at: '2026-10-27T07:24:28.683620+00:00'
+  unique_completed_response_ids: 33
+  progress_definition: unique chatcmpl IDs in original native completed-response log, not finalsample/scorevalidation
+  request_errors_observed: 0
+  active_requests_observed: 64
+  monitor:
+    automation_id: hy4
+    kind: heartbeat
+    status: PAUSED
+    cadence_minutes: 30
+    target_thread_id: 01a17b78-320b-76f2-9ecb-b39af5055e17
+    name: HY4 参考精度跟进
+    notifications: completion/failure/action required only; unchanged and normalprogress quiet
+    cleanup: paused through automation_update after user priority change
+    skill: skills/inference-accuracy-evaluation/SKILL.md
+  native_log: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/logs/baseline-reference-001-formal.log
+  controller_log: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/logs/baseline-reference-001-formal-controller.log
+  partial_evidence:
+    raw_responses: 52
+    artifact: /mnt/nfs/users/jinghao/hy4/optimize/20261027-hy4-ppu03-e2e/results/baseline-reference-001-partial-responses.jsonl
+    sha256: 39b5e8a9d408d9e16e4204f7db7378fee959e64415f7de06e86665ec211b3248
+    formal_score: null
+    gate: null
+minimal_regression_control:
+  original2048_repeat_strict_gpqa10: 0.9
+  same_inputs_as_original10: true
+  affected_doc8_answer: B, initialbaselineC/goldC
+  C1_answers:
+  - C
+  - C
+  C8_identical_request_answers:
+  - C
+  - C
+  - D
+  - D
+  - C
+  - B
+  - C
+  - C
+  interpretation: defaulttask10 exact100% notstableoracle inunchangedsource; preservefailure, requirefull frozenreference90
+    beforeperformance
+  source_reproduction_sha256: 5f6a3a51e7672c9f24e923f1bd427aee2ff3943bf4ac0d2ce7026a7d5dacc522
+user_priority_override:
+  instruction: 可以将精度测试的频率降低，主要放到提升性能上
+  date: '2026-10-27'
+  policy: full formal accuracy deferred during low-risk performance exploration; minimal functional/boundary/graph checks
+    stay; final reference198>=90% unchanged; high-risk changes require appropriate accuracy evidence
+  current_action: cancel current partial fullaccuracy client, preserve all artifacts and modelservice; resume performance
+    profiling/targeted, no formalacceptanceclaim
+baseline_record_review:
+  reviewed_at: '2026-11-02'
+  classification: structured-measurements
+  original_status: reduced-baselines-complete; formal-reference-canceled-user-priority
+  formal_target_coverage:
+  - scenario_id: p1024-d1024-c64-n128
+    status: incomplete
+    metric_indices:
+    - 0
+    scope: measurement-summary-only; original role/scope retained; no new formal validation
+    reason: 已列出原始观测；是否满足正式基线契约仍以原回执和稳态/身份条件为准。
+  - scenario_id: p4096-d1024-c64-n128
+    status: incomplete
+    metric_indices:
+    - 1
+    scope: measurement-summary-only; original role/scope retained; no new formal validation
+    reason: 已列出原始观测；是否满足正式基线契约仍以原回执和稳态/身份条件为准。
+  - scenario_id: p16384-d1024-c64-n128
+    status: incomplete
+    metric_indices:
+    - 2
+    scope: measurement-summary-only; original role/scope retained; no new formal validation
+    reason: 已列出原始观测；是否满足正式基线契约仍以原回执和稳态/身份条件为准。
+  - scenario_id: p32768-d1024-c64-n128
+    status: incomplete
+    metric_indices:
+    - 3
+    scope: measurement-summary-only; original role/scope retained; no new formal validation
+    reason: 已列出原始观测；是否满足正式基线契约仍以原回执和稳态/身份条件为准。
+  metrics_source: state.yml structured fields only; Markdown is not a numeric source
+  remote_revalidated: false

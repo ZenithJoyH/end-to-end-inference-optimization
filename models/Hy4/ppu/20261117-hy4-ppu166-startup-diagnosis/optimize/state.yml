@@ -1,0 +1,421 @@
+schema_version: 4
+identity:
+  case_id: 20261117-hy4-ppu166-startup-diagnosis
+  model: Hy4
+  platform: ppu
+  host: PPU-166
+  container: hy4
+  baseline_id: not-established-component-verification-only
+  topology: PPU-166 single node; TP not recorded
+stage: optimize
+acceptance_scope: diagnostic
+accuracy_status: not_run
+performance_status: not_run
+current:
+  status: user-restarted-service-ready-evaluation-command-preparation-only
+  script: /mnt/cpfs/baai-ea/flagos/jinghao/hy4/start-model.sh
+  remote_work_root: null
+  restrictions: 用户已自行重启；本次只提供GPQA Diamond与ERQA各C32触发命令，不代为提交或改服务/源码/缓存
+  weights: /mnt/cpfs/baai-ea/flagos/models/Hy4-testing-3-W8A8-no-MTP
+  served_model_name: Hy4-opt2
+  first_error: 'ValueError: Unexpected HY4 checkpoint parameter: model.dfly_layers.0.input_layernorm.weight'
+  error_location: /workspace/vllm-plugin-FL/vllm_fl/models/hy_v4.py:2558
+  failure_time_Beijing: '2026-11-17 08:33:34'
+  service_current_processes: 1
+  service_pid: 6495
+  service_start_ticks: '59929923'
+  endpoint: http://10.12.0.166:8012/v1/chat/completions
+  health_status: 200
+  models_status: 200
+  max_model_len: 65536
+  graph_mode: FULL_DECODE_ONLY
+  prefix_caching: true
+work_units:
+- id: startup-analysis-001
+  executor: /root/ppu166_startup_readonly (builtin fallback; dsh read-only permission
+    configuration not verified; no dsh task launched)
+  inputs: 用户脚本路径、实际hy4容器及对应启动日志
+  expected: 首个有效异常、调用链/配置原因、证据路径和SHA、最小修复建议及未证实项
+  dependencies: 精确连接、容器路径与执行器权限核实
+  total_budget_seconds: 1200
+  soft_observe_seconds: 120
+  stop: 首个不允许操作或证据不足就保存缺口；不通过重启试错
+  acceptance: 主Agent核对实际异常/脚本关键行及执行路径；不以执行器自述代替证据
+  status: delivered-and-parent-evidence-reviewed
+  delivery:
+    path: /tmp/hy4-ppu166-startup-analysis-001-report.json
+    sha256: b66577fb1f7644a20c12ddc67fc3b845b55ba60138a57e017bd9f4035d9e8313
+- id: dfly-mainline-skip-001
+  executor: /root/ppu166_startup_readonly follow-up; builtin fallback reused after
+    prior dsh entry permission gap, no prior dsh task
+  authorization: 用户明确DFLY暂不需要，只跑常规主干，要求166/hy4限域跳过DFLY并保留其他严格检查，不修改权重
+  inputs: prior confirmed loader/current checkpoint evidence; fresh source/process/mount
+    guard required
+  expected: minimal single runtime file patch + focused CPU tests exercising actual
+    loader/strictunknown and exact82-key coverage; localbackup, SHA, rollback, no
+    GPU/service action
+  total_budget_seconds: 1200
+  soft_observe_seconds: 120
+  acceptance: review exactdiff; all82DFLY skipped; similar nonDFLY unknown still raises;
+    original MTP behavior and strict required loading preserved; original modelfiles
+    stat/header/index fingerprints unchanged
+  stop: source drift, active service/shared source hazard, test failure stops deployment;
+    no automatic rollback or model retry
+  status: delivered-runtime-fix-and-CPU-contract-parent-reviewed
+main_agent_exceptions:
+- category: AGENTS5.5例外1/2/3/5
+  reason: 规则/上下文、精确派发所需连接与入口预检、任务下发和本地记录维护
+  scope: 限PPU-166；不由主Agent做深入源码/日志分析
+experiments:
+- experiment_id: diag-001
+  document: diag-001.md
+  status: in_progress
+- experiment_id: fix-001
+  document: fix-001.md
+  status: installed-CPU-verified-service-not-started
+execution_precheck:
+  connection: passed PPU-166
+  remote_host_python: 3.6; use raw, no environment change
+  container_image: sha256:ede6143d835ff452f55578bbceccbedb943b620b7a1e24c67b1f38bb044dad10
+  container_workdir: /mnt/cpfs/baai-ea/flagos/jinghao
+  mounts: /mnt -> /mnt RW
+  dsh: /usr/local/bin/dsh 0.2.2-rc.1; help verified, task never started
+  fallback_reason: two permission configuration parsing attempts incomplete; no unverified
+    permission granted
+  local_evidence: /tmp/hy4-ppu166-entry-precheck-002-result.json
+first_evidence:
+  path: /tmp/hy4-ppu166-startup-analysis-001-inspect-result.json
+  sha256: 7ce608509549f2024e40710a65c4bf4dd8429d6ebecd60ae2ef0c934c5789e5c
+checkpoint_loader_findings:
+  classification: new-checkpoint-DFLY-parameters-not-supported-by-current-loader
+  checkpoint_config:
+    num_hidden_layers: 78
+    num_nextn_predict_layers: 0
+    dfly_num_hidden_layers: 5
+    dfly_enable_hidden_correction: true
+    dfly_mtp_fusion: slot0
+    dfly_block_size: 7
+  loader:
+    path: /workspace/vllm-plugin-FL/vllm_fl/models/hy_v4.py
+    sha256: 5a8da60af59264876dd7e8ceb499daf0f1ff93ac15c3211c518eb8079750d321
+    skip_line: 2453
+    skips_prefix: model.mtp_layers.
+    strict_unknown_line: 2558
+  config_sha256: 4f80f82e4cd4976f4ce3b940175653ce3ecf81265844bb4d1d182e4eb543fda2
+  index_sha256: c5f1629ced73fc7166e9cf4a92bb03c366a8221a5032711e19c22e91e1bbb2ae
+  index_special_parameters_scope: DFLY/MTP keys inspected by executor; final counts
+    await summary
+  source_evidence:
+    path: /tmp/hy4-ppu166-startup-analysis-001-source-result.json
+    sha256: ab617a630bfcf93643fa2fde076e29d6580710f42b733404979ede9b8b3fc3b2
+  not_primary_cause:
+  - DecodeFULL graph execution
+  - GPU memory allocation
+  - NCCL bootstrap
+  repair_boundary: Need matching DFLY implementation or model-owner-confirmed auxiliary-disabled
+    path; do not drop whole shard or swallow all unknown parameters.
+  DFLY_parameter_count: 82
+  DFLY_shard: model-00245-of-00245.safetensors
+  constructor_forward: HYV4Model constructs num_hidden_layers=78 self.layers; forward
+    self.layers -> hc_head -> norm; no DFLY branch in actual HYV4Model/HYV4ForCausalLM/VL
+    wrapper
+validation:
+  main_agent_review: targeted raw error context, script21/32/36, loader2453/2558,
+    constructor2179/forward and VL wrapper108-114 checked
+  remote_changes: false
+  startup_retry: false
+  GPU_model_requests: 0
+  fix_implemented: false
+  still_unknown: DFLY intended semantics and whether it can be omitted for ordinary
+    inference; startup after eventual fix and correctness not tested
+fix_preflight:
+  source_before_sha256: 5a8da60af59264876dd7e8ceb499daf0f1ff93ac15c3211c518eb8079750d321
+  source_candidate_sha256: df9f222e523b81858deaf24104a4b2cee2effe2d792f7149db673a90b2cf597e
+  source_path: /workspace/vllm-plugin-FL/vllm_fl/models/hy_v4.py
+  container_and_private_source: fresh exact image/mount checked; /workspace not shared
+    mount
+  service_processes: []
+  port8012_listeners: []
+  parent_diff_review: one comment and startswith singleprefix to tuple exact model.mtp_layers./model.dfly_layers.;
+    other source unchanged
+  CPU_tests: 36 actual full loader AST checks passed original/candidate and installed
+    container
+  installed: true
+  backup_local: /tmp/hy4-ppu166-dfly-skip-001-original.py
+  preflight_local: /tmp/hy4-ppu166-dfly-skip-001-preflight-result.json
+fix_result:
+  source: /workspace/vllm-plugin-FL/vllm_fl/models/hy_v4.py
+  before_sha256: 5a8da60af59264876dd7e8ceb499daf0f1ff93ac15c3211c518eb8079750d321
+  after_sha256: df9f222e523b81858deaf24104a4b2cee2effe2d792f7149db673a90b2cf597e
+  receipt:
+    path: /tmp/hy4-ppu166-dfly-skip-001-apply-result.json
+    sha256: 570fe07e1394a8ac3f263bfa894a6b161d80e7deb32fd293f8e764ed2f703723
+  status: passed-single-runtime-file-applied-CPU-contract-model-files-unchanged
+  DFLY_keys: 82
+  CPU_contract_checks: 36
+  model_manifest_before: 4253009421c752222ffe51107697656125e1ab6aef039477a894b6c6e448f76d
+  model_manifest_after: 4253009421c752222ffe51107697656125e1ab6aef039477a894b6c6e448f76d
+  model_files: 255
+  metadata_preserved:
+    uid: 0
+    gid: 0
+    mode: 420
+    preserved: true
+  runtime_files_changed: 1
+  model_requests: 0
+  service_actions: 0
+  backup: /tmp/hy4-ppu166-dfly-skip-001-original.py
+  explicit_rollback: /tmp/hy4-ppu166-dfly-skip-001-rollback.py
+  rollback_executed: false
+  limitations: CPU loading-contract only; no model load/graph/accuracy/runtime performance
+    verification
+  private_path_evidence:
+    path: /tmp/hy4-ppu166-dfly-skip-001-private-path-result.json
+    sha256: a46c9e40545bffe1aa010754e07f5eb91fdbb2f13724f0df08fc92213c1b5b12
+  report:
+    path: /tmp/hy4-ppu166-dfly-skip-001-report.json
+    sha256: 4dd4f8abc9643727499ed66a9be5874ce4cf431baed9cb16d1696119655534d9
+  parent_review: exact diff, actual full loader AST test code/all36 results, source/hash/process/metadata/weight/privatepath
+    evidence reviewed
+metrics: []
+external_MM_latest_result:
+  user_id: 2714
+  request_id: d6462a38-ae1a-4623-98a2-2ed57c22e2a4
+  batch_id: 30559
+  eval_model: Hy4-MMBench-MMStar-C32-high-thinking-20261117-04
+  query_status: readonly-result-verified-MMStar-unscored
+  platform_finished: true
+  platform_status: S
+  datasets_progress: 2/2
+  all_within_threshold: null
+  MMBench:
+    status: S
+    accuracy_percent: 90.9
+    totalCount: 1000
+    cachedCount: 1000
+    refusalRate: 0.0
+    platform_baselineAccuracy_fraction: 0.912
+    platform_absDiff_fraction: -0.003
+    baseline_identity_verified: false
+  MMStar:
+    platform_status: S
+    accuracy: null
+    totalCount: 0
+    cachedCount: 0
+    samplesUrl: ''
+    errorClassifyUrl: ''
+    evidence_status: no-effective-score-or-sample-evidence
+    interpretation: no available score; not a zero score or verified successful evaluation
+    cause: not supplied by platform result API
+  progress_receipt: /tmp/hy4-mm-result-readonly-014-progress-result.json
+  progress_sha256: 151a03afac33408584040e0fe4658bef3bf7a28954d7ae8608cb9e71cd11caad
+  diffs_receipt: /tmp/hy4-mm-result-readonly-014-diffs-result.json
+  diffs_sha256: 39dd2e970e2ffc82c41a47633ce91d9e612325e0c249487974ec5bd5e51c3f80
+  operations: read-only AutoEval list/progress/diffs only; no evaluation/model/remote/service actions
+GPQA_paired_export_analysis:
+  issue_id: hy4-export-paired-012-013
+  status: offline-pairing-and-content-audit-complete-no-rerun
+  old_file: /Users/baai/Downloads/Hy4-ptg-v1-GPQA Diamond-samples (2).json
+  old_file_sha256: 28e4bd3aa3e9558c47245795b4b97c6b914476f5a9984493a35e93e228139e40
+  new_file: /Users/baai/Downloads/hyv4-ptg-GPQA Diamond-samples .json
+  new_file_sha256: 145faa8f1670df829ea675ea07af6be32d9c9a9cfc5b46ccda3be8ed1344b175
+  pairing:
+    count: 198
+    method: unique exact doc_hash plus independent document/ordered choices/gold/target_hash/prompt_hash/raw arg0 equality
+    all_inputs_equal: true
+    doc_id_not_used_as_matching_key: true
+  old_correct: 181
+  new_correct: 176
+  both_correct: 174
+  both_wrong: 15
+  correct_to_wrong: [18, 47, 48, 110, 147, 185, 186]
+  wrong_to_correct: [29, 159]
+  score_change_mechanisms:
+    old_completed_correct_to_new_unfinished_at_cap: [48, 110, 147, 185]
+    completed_final_changed_to_wrong: [47, 186]
+    old_unfinished_but_strict_awarded_correct_to_new_completed_wrong: [18]
+    completed_final_changed_to_correct: [29, 159]
+    old_unfinished_but_strict_correct_to_new_completed_correct: [90]
+  old_cap_unclosed_ids: [18, 32, 71, 81, 88, 90, 145]
+  new_cap_unclosed_ids: [32, 48, 71, 81, 88, 110, 145, 147, 185]
+  old_cap_strict_correct_ids: [18, 90]
+  new_cap_strict_correct_ids: []
+  old_completion_total: 3005093
+  new_completion_total: 2950835
+  old_completion_mean: 15177.2373737374
+  new_completion_mean: 14903.20707070707
+  old_completion_median: 9407
+  new_completion_median: 9017.5
+  response_byte_identical_ids: [70]
+  recorded_parameter_comparison:
+    common: temperature0.9 top_p1 top_k-1 do_samplefalse max_gen_toks60645 until[</s>]; no seed recorded
+    old_reasoning_effort_present: false
+    old_thinking_present: false
+    new_reasoning_effort: high
+    new_thinking: true
+    only_recorded_differences: reasoning_effort and thinking added
+  input171_defect: same incomplete four identical options in both versions, both wrong; not a newly introduced cause
+  root_cause_confidence: score-composition-explained; parameter-causality-unconfirmed
+  limitations:
+    - same recorded inputs and budget do not prove identical HTTP payload/server/tokenizer histories
+    - omission of thinking or reasoning_effort in old args does not mean thinking was disabled; both versions show reasoning output
+    - no seed/actual adapter payload/finish_reason, so sampling and execution causes cannot be isolated
+    - no modified scores; old cap passes preserved as official strict metric outcomes
+  A_report: /tmp/hy4-export-paired-audit-012-report.json
+  A_report_sha256: e57f48c181b151a46859eebffefc76eceed69d78dba0151e5a2f947a5fec1b1e
+  paired_metadata: /tmp/hy4-export-paired-audit-012-pairs.json
+  paired_metadata_sha256: b324ec60e4f0f3fa192182fdfa219d079eb4b1703fc56c1e2b1d662830c0b7bc
+  B_report: /tmp/hy4-export-flip-review-013.json
+  B_report_sha256: 4db3b9167c818a73780e4a23b577319062cdc42b008555938eb1d93ea945f18e
+  operations: local readonly analysis only; zero model/network/remote/rerun/rescoring/source actions
+GPQA_export_response_analysis:
+  issue_id: hy4-export-audit-010-011
+  status: offline-analysis-complete-no-rerun
+  classification: output-budget-exhaustion-evidence-plus-input-option-defect-and-final-answer-mismatches
+  sources:
+    samples:
+      path: /Users/baai/Downloads/hyv4-ptg-GPQA Diamond-samples .json
+      bytes: 26373828
+      sha256: 145faa8f1670df829ea675ea07af6be32d9c9a9cfc5b46ccda3be8ed1344b175
+    error_classify:
+      path: /Users/baai/Downloads/hyv4-ptg-GPQA Diamond-error-classify.json
+      bytes: 3267601
+      sha256: f39b5b854e07497d93d913e2ca69604c071e346aab785690832a717d894004f7
+  rows: 396
+  filters: two filters each198; not396 independent questions
+  strict_correct: 176
+  strict_wrong: 22
+  reconstructed_accuracy_percent: 88.88888888888889
+  recorded_generation_arguments:
+    path: arguments.gen_args_0.arg_1
+    all_rows_identical: true
+    reasoning_effort: high
+    thinking: true
+    do_sample: false
+    temperature: 0.9
+    top_p: 1
+    top_k: -1
+    max_gen_toks: 60645
+    until: ['</s>']
+    proof_scope: runner sample generation argument record; not outgoing HTTP payload or accepted server settings
+  actual_think_close_tag: '</think:opensource>'
+  budget_reached_and_unclosed:
+    count: 9
+    ids: [32, 48, 71, 81, 88, 110, 145, 147, 185]
+    correct: 0
+    strict_invalid_ids: [48, 71, 88, 145, 147, 185]
+    strict_letters_from_unclosed_thought_ids: [32, 81, 110]
+    finish_reason: not_exported
+  completed_wrong:
+    count: 13
+    strict_extraction_agrees_with_explicit_final: 13
+    confirmed_parser_misgrade: 0
+    input_options_indistinguishable_ids: [171]
+    remaining_final_reference_mismatches: 12
+  input_options:
+    171: four identical choices ln(2) = with missing right hand formula in both doc.choices and recorded prompt
+    other_partial_duplicate_ids: [89, 126]
+    other_partial_duplicates_correct: true
+  completion_token_median:
+    correct: 8217.5
+    wrong: 50926.5
+  completion_token_mean:
+    correct: 11593.039772727272
+    wrong: 41384.545454545456
+  classification_export_labels: 20 hesitant,1 reasoning_error,1 truncated; labels not accepted as root-cause proof
+  missing_evidence:
+    - no exact request/batch/endpoint binding; same176of198 is compatible with30531, not unique proof
+    - no previous91.41percent-run sample responses, so no paired analysis of net5 decline
+    - no raw HTTP payload, finish_reason, seed, ignore_eos or max_gen60645 derivation
+    - no independent adjudication of scientific ground truth or numerical backend cause
+  A_report: /tmp/hy4-export-structure-audit-010-report.json
+  A_sha256: be1803891163b54ef468fc117d39f0a11aa43a913c58be74e45db625d54d28cf
+  B_report: /tmp/hy4-export-error-review-011.json
+  B_sha256: c042f295b1d6ec45580a40f48e03d91d03463b7c7deb4d90292295ca303d30e4
+  main_agent_review: sourceSHA verified; raw17/32/48/171 usage/genargs/choices/responseSHA/tails matched; independent22-row table and all13 structural checks reviewed
+  source_changes: 0
+  model_requests_or_reruns: 0
+  score_adjustment: none
+GPQA_parameter_readonly_diagnosis:
+  issue_id: hy4-gpqa-args-audit-008-009
+  status: readonly-audit-complete-historical-payload-unavailable-root-cause-unconfirmed
+  classification: configuration-semantics-and-historical-evidence-gap
+  old_batch: 30527
+  new_batch: 30531
+  score_drop_percentage_points: 2.52525252525251
+  correct_count_arithmetic: 181 to176 of198; not a paired sample analysis
+  current_static_confirmed:
+    reasoning_effort: vLLM explicitly accepts and passes high to template; missing None removed by merge_kwargs; actual HY4 template defaults high
+    thinking: not a consumed control in the current HY4 template; top-level thinking is not a declared ChatCompletionRequest field; examined conversion ignores extra thinking
+    enable_thinking: vLLM may derive this from reasoning_effort; HY4 template does not consume it
+    preserved_thinking: distinct template variable controlling preserved historical reasoning; not the user's thinking flag
+    generation_defaults: temperature0.9 top_p1 top_k-1
+    source_sha256: df9f222e523b81858deaf24104a4b2cee2effe2d792f7149db673a90b2cf597e
+    chat_template_sha256: 11b12531403da5726b7e1f6003f479043b05999e6746d39af949cbcdfd715c35
+    generation_config_sha256: 001b5da7349623a53ce45b6d75a9e29e1b7b0a0532b30589b7ca9a480f137546
+  historical_limitations:
+    - actual evaluator outgoing payload/runner generation config unknown; all four legitimate log/sample reads returned403
+    - same live API identity observed, but older template manifest has size/mtime only, not old byteSHA
+    - no paired sample or seed/token/truncation evidence, so no cause attributed to parameters/randomness/cache
+    - browser fallback did not read completed task content or establish authenticated login
+  A_report: /tmp/hy4-eval-args-audit-008-report.json
+  A_report_sha256: 4da955e51a178d036ed1b15ae01b262ebc1ca0596f5a75ba17b95988cb61cb03
+  A_browser_receipt: /tmp/hy4-eval-args-audit-008-browser-fallback.json
+  A_browser_sha256: 817208110b5191d031ee87b0e347cb0c6e2211aea4c9f904ac8501443e306026
+  B_report: /tmp/hy4-server-args-static-009-report.json
+  B_report_sha256: a4ec58bc6e6410451aab60266ac0459cf2b44fa1e12d372d58af5b009a1f9d16
+  reproduction: not_run_user_explicitly_forbids
+  source_or_service_changes: 0
+  tests_or_model_requests: 0
+  gate_status: no_new_gate_or_legacy_threshold_claim
+external_GPQA_Math500_result:
+  user_id: 2714
+  user_id_source: exact match from GET user_evaluations user_id2714; user subsequently confirmed
+  request_id: 71163fe2-310d-4da1-9879-e3716d7945c4
+  batch_id: 30531
+  eval_model: Hy4-GPQA-Math500-C32-high-thinking-20261117-03
+  finished: true
+  status: S
+  datasets_progress: 2/2
+  GPQA_Diamond:
+    accuracy_percent: 88.88888888888889
+    totalCount: 198
+    cachedCount: 198
+    refusalRate: 0.0
+  Math500:
+    native_metric_name: math_500_0fewshot_@avg1
+    accuracy_percent: 96.2
+    totalCount: 500
+    cachedCount: 500
+    refusalRate: 0.0
+  progress_receipt: /tmp/eval-result-nlp-007-progress-result.json
+  progress_sha256: 6ae50da65a5f7da807947f78d649a2ede441d90e4ee518beeccacb1e5ce58c35
+  diffs_receipt: /tmp/eval-result-nlp-007-diffs-result.json
+  diffs_sha256: f6b0da865ffa7293469ce1374c168d1a565c975dbccee1b74b3ef30e3781abe6
+  limitations: queries bind exact task name/request/batch and datasets; endpoint/gen_kwargs not returned; no proof of thinking/reasoning parameter application or legacy gate
+  read_only_query: true
+  evaluation_submissions_by_agent: 0
+external_GPQA_result:
+  request_id: ac955395-1338-4718-b789-eabe4c70cbb9
+  batch_id: 30527
+  eval_model: Hy4-GPQA-Diamond-C32-20261117-02
+  platform: AutoEval
+  dataset: GPQA Diamond
+  finished: true
+  status: S
+  datasets_progress: 1/1
+  accuracy_percent: 91.4141414141414
+  totalCount: 198
+  cachedCount: 198
+  refusalRate: 0.0
+  inferred_correct_count: 181
+  inferred_correct_count_basis: arithmetic from accuracy times totalCount, not an API correctCount field
+  baselineAccuracy: null
+  all_within_threshold: null
+  result_scope: external platform score only; not legacy private reference gate or freshness proof
+  progress_receipt: /tmp/hy4-ppu166-eval-result-readonly-004-progress-result.json
+  progress_sha256: 2e6e61762fa774ab0243ebf43f4b88008f39584d41199997cbd6a907be86f7f3
+  diffs_receipt: /tmp/hy4-ppu166-eval-result-readonly-004-diffs-result.json
+  diffs_sha256: f6eeccae4f6248f54af9d99ac2fd03e4c39a5d356446f05169dc9842a2f6bb07
+  read_only_query: true
+  evaluation_submissions_by_agent: 0

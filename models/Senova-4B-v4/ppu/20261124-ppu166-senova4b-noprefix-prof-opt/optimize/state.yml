@@ -1,0 +1,226 @@
+schema_version: 4
+identity:
+  case_id: 20261124-ppu166-senova4b-noprefix-prof-opt
+  model: Senova-4B-v4
+  platform: ppu
+  host: PPU-166
+  baseline_id: 20261124-ppu166-senova4b-prefix-off-baseline
+  topology: single-card TP1 PPU-ZW810E, CUDA_VISIBLE_DEVICES=11, vLLM 0.32.0 graph
+    FULL_AND_PIECEWISE, prefix cache off
+stage: optimize
+current:
+  status: diagnostic_completed
+  candidate: USE_FLAGGEMS 窄黑名单 BL-GM（GEMM 家族 + 顶层点/拷贝类 20 项）：3.217 req/s(+2.3%)、TPOT
+    16.94(-3.3%)、TTFT 2533(+5.5%)；已写入交付脚本 start-model-opt.sh；正式 accuracy gate 仍待环境修复
+  next_action: run formal accuracy gate when lm_eval stack is usable; then decide
+    deployment
+experiments:
+- experiment_id: prof-001
+  direction: profiling
+  variable: none (diagnostic capture)
+  scenario: chat-1024-1024-c64-n128 decode-heavy + in8192 prefill + mixed
+  result: decode batch64 GPU 12.15-14.14 ms/step; GEMM 7.03 ms/step (49.7%), GDN decode
+    2.73 (19.3%), flash attention 2.20 (15.5%), lm_head 1.07 (7.5%), CPU gap ~3.25
+    ms/step
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/02-profile/
+  document: prof-001.md
+  decision: diagnostic_completed
+  scenario_id: chat-1024-1024-c64-n128
+- experiment_id: c1-nofg
+  direction: operator/replace
+  variable: USE_FLAGGEMS=0
+  scenario: chat-1024-1024-c64-n128
+  result: retained candidate; 3.233 req/s (+3.1%), 3311 output tok/s (+3.1%), mean
+    TTFT 2021 ms (-22.2%), mean TPOT 17.35 ms (-0.2%)
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/03-experiments/c1-nofg/
+  document: c1-nofg.md
+  decision: retained_candidate
+  scenario_id: chat-1024-1024-c64-n128
+- experiment_id: c2-fg0-mnbt16384
+  direction: framework/scheduling
+  variable: c1 + max-num-batched-tokens 16384
+  scenario: chat-1024-1024-c64-n128
+  result: not retained; throughput unchanged 3.233 req/s, mean TTFT 2646 ms (+31%
+    vs c1), mean TPOT 16.75 ms (-3.5% vs c1)
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/03-experiments/c2-fg0-mnbt16384/
+  document: c1-nofg.md
+  decision: not_retained
+  scenario_id: chat-1024-1024-c64-n128
+- experiment_id: final-verify
+  direction: verification
+  variable: c1 fresh instance repeat
+  scenario: chat-1024-1024-c64-n128
+  result: 3.240 req/s, 3318 output tok/s, mean TTFT 2079 ms, mean TPOT 17.25 ms, 128/128
+    success
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/04-verify/final-bench/
+  document: c1-nofg.md
+  decision: reproduced
+  scenario_id: chat-1024-1024-c64-n128
+- experiment_id: op-gemm-splitk
+  direction: operator/split-K-stream-K
+  variable: M=64 decode GEMM 的 Triton split-K kernel（graph-opaque custom op 集成）
+  scenario_id: gemm-m64-decode-suite
+  document: op-gemm-splitk.md
+  decision: not_retained
+  result: vendor 全通 7.35 ms/1.14 TB/s（读 roof 1.68 的 68%）；Triton split-K 仅 down +8%、qkv
+    +3%，gate_up -17%、lm_head -15%；混合全通 7.14 ms(-2.8%)，服务 E2E 无收益（TPOT 17.30 vs 17.25），低于噪声；FlagGems
+    stream-K/vendor 环境开关均无效
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/06-gemm-opt/
+- experiment_id: gdn-001
+  direction: operator/attribution
+  variable: GDN decode 归因；VLLM_ENABLE_FLA_PACKED_RECURRENT_DECODE=0 路径 A/B
+  scenario_id: chat-1024-1024-c64-n128
+  document: gdn-001-attribution.md
+  decision: diagnostic_completed
+  result: recurrent kernel 2.895 ms/step（profiled，24×120.6us），隔离同 shape 2.03-2.20
+    ms/step=1.59 TB/s（读 roof 95%）；state 流量 3.22 GB/step，bf16；kernel 调参无收益；update 路径
+    TPOT 18.34 vs 17.25（-6.3%）已否决；可行方案 P1 conv 融合(-0.8~1.0% TPOT)、P2 FP8 state(理论
+    -5~6%，需精度门禁)
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/07-gdn-opt/
+- experiment_id: delivery-launcher
+  direction: delivery
+  variable: start-model-opt.sh（c1 配置的交付脚本，放用户指定根目录）
+  scenario_id: chat-1024-1024-c64-n128
+  document: delivery-launcher.md
+  decision: delivered
+  result: 在 /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4 下交付 start-model-opt.sh（仅
+    USE_FLAGGEMS=0 与原冻结脚本不同），原 start-model.sh 未改动；冒烟 2 轮3.243/3.241 req/s、3319-3321
+    out tok/s、mean TPOT 17.25/17.14 ms，与 c1 一致
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/08-delivery/
+- experiment_id: flaggems-002
+  direction: operator/replace
+  variable: VLLM_FL_FLAGOS_BLACKLIST 窄黑名单（GEMM 家族 + 顶层点/拷贝类 20 项）替换 USE_FLAGGEMS=0
+  scenario_id: chat-1024-1024-c64-n128
+  document: flaggems-002-blacklist.md
+  decision: retained_candidate
+  result: 同窗口 A/B：基线 3.146 req/s / TTFT 2400 ms / TPOT 17.52；BL-GM 3.217 (+2.3%) /
+    TTFT 2533 / TPOT 16.94 (-3.3%)；c1(全关) 3.239 / 2192 / 17.16。收益来源为 GEMM 家族退出 FlagGems（prefill
+    GEMM 换 vendor ACBLAS，kernel 数 1152→512）。黑名单含 embedding/gather/topk/argmax/attention
+    会掉到 0.9-1.7 req/s；60+ 项全量黑名单启动即 CUDA illegal memory access。精度：chat 10/10 一致、maxerr
+    0.185；重放 GPQA 0.4242 / MMLU 0.6800。
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/09-flaggems-blacklist/
+metrics:
+- scenario_id: chat-1024-1024-c64-n128
+  role: candidate
+  metric: request_throughput
+  value: 3.2403
+  unit: req/s
+  scope: c1 fresh instance 3 rounds mean (final1-3), 128/128 success
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/04-verify/final-bench/final1.json
+- scenario_id: chat-1024-1024-c64-n128
+  role: candidate
+  metric: output_throughput
+  value: 3318.16
+  unit: output tok/s
+  scope: c1 fresh instance 3 rounds mean
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/04-verify/final-bench/final1.json
+- scenario_id: chat-1024-1024-c64-n128
+  role: candidate
+  metric: mean_ttft_ms
+  value: 2079.32
+  unit: ms
+  scope: c1 fresh instance 3 rounds mean
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/04-verify/final-bench/final1.json
+- scenario_id: chat-1024-1024-c64-n128
+  role: candidate
+  metric: mean_tpot_ms
+  value: 17.254
+  unit: ms
+  scope: c1 fresh instance 3 rounds mean
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/04-verify/final-bench/final1.json
+- scenario_id: chat-1024-1024-c64-n128
+  role: candidate
+  metric: p99_ttft_ms
+  value: 4470.67
+  unit: ms
+  scope: c1 fresh instance 3 rounds mean
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/04-verify/final-bench/final1.json
+- scenario_id: accuracy-replay
+  role: guard
+  metric: gpqa_diamond_exact_match
+  value: 0.4242
+  unit: ratio
+  scope: 198 formal acceptance docs replayed, answer-letter filter; baseline replay
+    0.4293 equals formal 0.4293; threshold 0.40
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/04-verify/accuracy-replay.json
+- scenario_id: accuracy-replay
+  role: guard
+  metric: mmlu_abstract_algebra_exact_match
+  value: 0.68
+  unit: ratio
+  scope: 100 formal acceptance docs replayed; baseline replay 0.68 equals formal 0.68;
+    threshold 0.55
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/04-verify/accuracy-replay.json
+- scenario_id: gemm-m64-decode-suite
+  role: diagnostic
+  metric: gemm_full_pass_vendor_ms
+  value: 7.347
+  unit: ms
+  scope: 129 GEMM / 8.402 GB 冷权重全通，3 次中位
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/06-gemm-opt/results/pass_base.json
+- scenario_id: gemm-m64-decode-suite
+  role: diagnostic
+  metric: gemm_full_pass_hybrid_ms
+  value: 7.142
+  unit: ms
+  scope: vendor + Triton split-K 按 shape 混合，3 次中位
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/06-gemm-opt/results/pass_base.json
+- scenario_id: gemm-m64-decode-suite
+  role: diagnostic
+  metric: cold_read_roof_tbs
+  value: 1.68
+  unit: TB/s
+  scope: 2 GB 自写流式读 kernel 冷权重实测
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/06-gemm-opt/results/pass_base.json
+- scenario_id: gdn-decode-b64
+  role: diagnostic
+  metric: gdn_recurrent_kernel_profiled_ms_step
+  value: 2.895
+  unit: ms
+  scope: 服务 profiler，24 次/step，56 个满 batch step 均值
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/07-gdn-opt/REPORT.md
+- scenario_id: gdn-decode-b64
+  role: diagnostic
+  metric: gdn_recurrent_kernel_isolated_ms_step
+  value: 2.03
+  unit: ms
+  scope: 同 shape 隔离复测 84.5us/layer × 24，1.59 TB/s
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/07-gdn-opt/bench_gdn.py
+- scenario_id: gdn-decode-b64
+  role: diagnostic
+  metric: gdn_state_traffic_gb_step
+  value: 3.22
+  unit: GB
+  scope: 24 层 × 64seq×32HV×128×128×2B×2 (bf16 读+写)
+  evidence: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/07-gdn-opt/REPORT.md
+profiling:
+  run_id: prof-001
+  mode: capture+analyze
+  method: torch profiler via POST /start_profile (graph instance, record_shapes, detailed_trace_annotation)
+    plus enforce-eager instance for shape attribution
+  decode_step_gpu_ms: 14.14
+  decode_step_cpu_gap_ms: 3.25
+  traces:
+  - /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/02-profile/traces-graph/rank0.1795502170730670746.pt.trace.json.gz
+  - /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/02-profile/traces-graph/rank0.1795502252156796260.pt.trace.json.gz
+  - /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt/02-profile/traces-graph/rank0.1795502337397895361.pt.trace.json.gz
+remote_policy_version: 2
+remote_scope: remote
+remote_work_root: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4
+remote_case_dir: /mnt/cpfs/baai-ea/flagos/jinghao/Senova-4B-v4/07-opt-20261124-noprefix-prof-opt
+remote_authorized_by: user
+remote_authorized_at: '2026-11-24'
+local_process_artifact_archive:
+  date: '2026-12-01'
+  scope: local_archive_only_not_remote_reverification
+  archive_root: /Users/baai/Documents/ChatGPT/端到端推理优化/.cache/model-record-archives/20261201-record-audit-01/files/models/Senova-4B-v4/ppu/20261124-ppu166-senova4b-noprefix-prof-opt
+  manifest: /Users/baai/Documents/ChatGPT/端到端推理优化/.cache/model-record-archives/20261201-record-audit-01/migration-manifest.json
+  manifest_sha256: 05bb9a617aa730c3bf6df918f6bd6b20d21bbcb64cc893638004a363ed427bbd
+  process_archive_sha256: eb6110dc9e219e104d63cca7b08433b6dbfbfa0dac965314d18b9ac12ae050dd
+  record_backup_sha256: c502884d2fe55f7a56e084c73110f301db7521ac330f43e63b0ce63d37e8fade
+  process_archive: /Users/baai/Documents/ChatGPT/端到端推理优化/.cache/model-record-archives/20261201-record-audit-01/process-artifacts.zip
+  file_count: 2
+  original_paths: See per-file original_relative_path/original_absolute_path in the
+    manifest; historical commands and raw embedded paths are unchanged.
+  restoration: Verify manifest SHA, restore selected files to a new directory for review,
+    then explicitly resolve current task/import bindings before any execution.

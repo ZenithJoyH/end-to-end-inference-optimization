@@ -1,0 +1,16 @@
+schema_version: 4
+identity:
+  case_id: 20261117-hy4-ppu166-startup-diagnosis
+  model: Hy4
+  platform: ppu
+  host: PPU-166
+  container: hy4
+  baseline_id: not-established-component-verification-only
+  topology: PPU-166 single node; TP not recorded
+stage: baseline
+current:
+  status: not_run
+  candidate: null
+  next_action: 完成 DFLY 加载修复的启动验证后再建立性能基线
+experiments: []
+metrics: []

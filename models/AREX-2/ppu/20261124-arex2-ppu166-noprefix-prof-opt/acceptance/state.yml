@@ -1,0 +1,22 @@
+schema_version: 4
+identity:
+  case_id: 20261124-arex2-ppu166-noprefix-prof-opt
+  model: AREX-2
+  platform: ppu
+  host: PPU-166
+  baseline_id: 20261124-arex2-ppu166-noprefix-baseline
+  topology: single-card TP1 PPU-ZW810E, CUDA_VISIBLE_DEVICES=4, vLLM 0.32.0 graph
+    FULL_AND_PIECEWISE, prefix cache off
+stage: acceptance
+current:
+  status: not_run
+  candidate: null
+  next_action: null
+experiments: []
+metrics: []
+remote_policy_version: 2
+remote_scope: remote
+remote_work_root: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2/opt-20261124
+remote_authorized_by: inherited
+remote_inherited_from: /mnt/cpfs/baai-ea/flagos/jinghao/arex-2
+remote_authorized_at: '2026-11-24'

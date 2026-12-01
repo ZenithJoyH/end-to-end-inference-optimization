@@ -1,0 +1,163 @@
+schema_version: 4
+identity:
+  case_id: 20261124-mineru-ppu166-noprefix-prof-opt
+  model: MinerU2.5-Pro-2605-1.2B
+  platform: ppu
+  host: PPU-166
+  baseline_id: 20261124-mineru-ppu166-noprefix-baseline
+  topology: single-card TP1 PPU-ZW810E, CUDA_VISIBLE_DEVICES=3, vLLM 0.32.0 graph
+    FULL, prefix cache off
+stage: optimize
+remote_case_dir: /mnt/cpfs/baai-ea/flagos/jinghao/MinerU/opt-20261124/20261124-mineru-ppu166-noprefix-prof-opt
+source_adaptation:
+  source_container: MinerU
+  source_container_id: f51834508e35715cfa4c1aefca4d8f10bd0d406ce2a40d34c6f918c4120ae621
+  adaptation_root: /mnt/cpfs/baai-ea/flagos/jinghao/MinerU
+  delivery: 03-acceptance/delivery/{service-config.json,source-revisions.txt,restore-steps.md}
+  launcher_sha256: 11701a9dce3d344a54d34e2aac5909976a799f29943d65e91bbecefe0372282a
+  model: /mnt/cpfs/baai-ea/flagos/models/MinerU2.5-Pro-2605-1.2B
+  stack: vLLM 0.32.0 (5df63a72, read-only) / vllm-plugin-FL f0e89ad3 / FlagGems 641c0571
+    / FlagGems-vllm 9ba4f10 / FlagTree 4ed50e10 / torch 2.13.0 / PPU-ZW810E 16 cards
+optimization_container: MinerU-opt-20261124
+container_isolation:
+  snapshot_image: mineru-adapt-snapshot:20261124
+  snapshot_image_id: sha256:dc4b7cbafece40294eeeda57be746a6e2d639593318f788f72fea59f196a0c5f
+  image_lineage: verified
+  mount_parity: passed
+  config_parity_except_image: true
+  evidence: opt-20261124/configs/{source-config.json,opt-inspect.json,mount-parity.txt,config-parity.json}
+current:
+  status: candidate-verified-performance-and-output-identity
+  candidate: opt-001 FlagGems 作用域收敛到 GEMM（VLLM_FL_FLAGOS_WHITELIST）
+  next_action: 正式精度/文档级回归 + prefix cache 开启态对照 + 是否平台化到 thead.yaml 的决策；
+    gemm-keep（FlagGems 保留 GEMM + 原生结构算子）已按 8 页 C=4 A/B 否决
+  workload: 同一张真实文档表格页 8 页、page 并发 4、MinerU 两步抽取（mineru_vl_utils 2.0.9 http-client）
+  measurement_protocol: 每变体 5 次重复、每次 1 页 warmup 不计、同容器同卡 3、graph FULL、prefix cache 关
+experiments:
+- experiment_id: profiling-01
+  document: 20261124-profiling-01.md
+  status: diagnostic-delivered
+  summary: decode 5.41 ms/token 为 host-bound；kernel 侧 96 个 GEMV 0.548 ms、文本 FA 0.450 ms、
+    lm_head 0.284 ms；vision encoder 仅 layout 阶段 0.44 s
+- experiment_id: profiling-02
+  document: 20261124-profiling-02-optimized.md
+  status: diagnostic-delivered
+  summary: 优化后同卡复测 content 3.31 ms/token（原样 5.42）；host 3.85→1.77 ms/token，device 持平；
+    新热点排序：原生 gemvt_op GEMM 0.575、文本 FA 0.433、lm_head 0.284、融合 epilogue 0.200；
+    FlagGems GEMM 在服务路径实际未生效，vision SDPA 回落原生 flash 并快 33%
+- experiment_id: profiling-03
+  document: 20261124-profiling-03-host-breakdown.md
+  status: diagnostic-delivered
+  summary: 优化后闭式预算 batch1 wall 3.18-3.25 ms = CPU 1.93（launch API 0.72、lm_head linear 0.573、
+    张量管理 0.38、采样收尾 0.15）+ device 1.64 - 重叠 0.39；batch4 host 摊薄到 0.40 ms/token、device 0.60
+- experiment_id: opt-003
+  document: 20261124-opt-003-blacklist-ab.md
+  status: rejected
+  hypothesis: 用户建议——只用黑名单关掉真正影响性能的 FlagGems 算子（bl-min 10 个；bl-max 近似全关）
+  result: 8 页 C=4 同卡各 5 次 -> baseline 43.42、bl-min 33.45（0.770x，比不改更慢）、
+    bl-max 69.08（1.591x，不如 whitelist 1.631x 且出现 37.0 离群）、gemm-only 70.83（1.631x）
+  mechanism: bl-min 闭式预算 wall 6.56 ms/step（whitelist 3.18），CPU 3.59（含 hggcEventSynchronize 1.545/step）、
+    device 4.98（含 at::native::elementwise_kernel 3.327/step 单次）——局部排除把大 elementwise 打回原生 fallback 并引入每步同步
+  decision: 否决黑名单路线；维持 opt-001 whitelist 为最终版本
+- experiment_id: opt-002
+  document: 20261124-opt-002-gemm-keep-ab.md
+  status: rejected
+  hypothesis: FlagGems 保留 GEMM（结构型算子黑名单）可回收 lm_head aten::linear 约 0.4 ms/step
+  result: 8 页 C=4 同卡三臂 A/B（各 5 次）-> baseline 43.42、gemm-keep 33.37（0.769x，延迟 +29.9%）、
+    gemm-only 70.83（1.631x，延迟 -39.1%）；15 次输出 markdown 逐字节一致
+  mechanism: 结构型算子回原生使 host 降低（单流 CPU 2.52->1.32 ms/step、lm_head linear 0.496->0.103），
+    但 device 代价更大（干净计时 wall 5.63->6.56 ms/step），混合分区反而更慢且出现双峰不稳定
+  decision: 否决，不写入部署脚本/平台配置；维持 opt-001
+- experiment_id: opt-001
+  document: 20261124-opt-001-flaggems-scope.md
+  status: candidate-verified-not-formally-accepted
+  config: VLLM_FL_FLAGOS_WHITELIST=mm,mm.out,addmm,addmm.out,bmm,bmm.out,linear
+  result:
+    baseline_pages_per_minute_median: 43.13
+    candidate_pages_per_minute_median: 70.49
+    no_flaggems_pages_per_minute_median: 71.21
+    speedup: 1.634
+    page_latency_s_median: {baseline: 5.55, candidate: 3.39}
+    host_cpu_ms_per_step: {baseline: 2.903, candidate: 0.8}
+    step_wall_ms: {baseline: 5.156, candidate: 3.547}
+    output_identity: markdown sha256 5b1da458c03444aa64a6ff87be0c737eb2677ddaeb819cde631499e9a9f81e37
+      identical across all three variants and all repeats
+    card12_replication: 同卡 12 复测 70.83 pages/min（median，5 次）、3.36 s/页，与卡 3 的 70.49 一致
+  artifacts: remote /mnt/cpfs/baai-ea/flagos/jinghao/MinerU/opt-20261124/results/{metrics.json,bench-*.json,cpu-graph*.json,decode-graph.json,gemm-microbench.json,offline-*.json}
+  launcher: /mnt/cpfs/baai-ea/flagos/jinghao/MinerU/start-model-opt.sh (sha256 ab70235b398d121430fe2e1e5a06de62717644e886f3c658961381c251e4ac44)
+  launcher_smoke: 简化版在容器内以 CUDA_VISIBLE_DEVICES=12 + 端口 8398 副本启动（追加 --no-enable-prefix-caching）->
+    health 200（60 s）、enable_prefix_caching=False、graph capture 完成、端口正常回收（2026-11-24 16:40）
+  launcher_note: 简化版 17 行；只保留 FlagGems 作用域变量、卡号、engine 必需参数与日志重定向；
+    追加参数透传（例：--no-enable-prefix-caching）；旧版保留为 start-model-opt.sh.bak
+  rollback: 删除该环境变量即回到 baseline；无源码/镜像改动
+metrics:
+- scenario_id: frozen-page-throughput
+  role: baseline
+  metric: pages_per_minute
+  value: 43.13
+  unit: pages/min
+  scope: 8 pages, page concurrency 4, graph FULL, prefix cache off, card 3
+- scenario_id: frozen-page-throughput
+  role: candidate
+  metric: pages_per_minute
+  value: 70.49
+  unit: pages/min
+  scope: same workload, VLLM_FL_FLAGOS_WHITELIST=GEMM
+- scenario_id: frozen-page-latency
+  role: baseline
+  metric: page_latency_mean
+  value: 5.55
+  unit: s
+  scope: same workload, median of 5 runs
+- scenario_id: frozen-page-latency
+  role: candidate
+  metric: page_latency_mean
+  value: 3.36
+  unit: s
+  scope: same workload, median of 5 runs, card 12
+- scenario_id: frozen-page-throughput-bl-min
+  role: rejected-candidate
+  metric: pages_per_minute
+  value: 33.45
+  unit: pages/min
+  scope: 8 pages, page concurrency 4, card 12, median of 5 runs, VLLM_FL_FLAGOS_BLACKLIST 10 structural ops
+- scenario_id: frozen-page-throughput-bl-max
+  role: rejected-candidate
+  metric: pages_per_minute
+  value: 69.08
+  unit: pages/min
+  scope: 8 pages, page concurrency 4, card 12, median of 5 runs, VLLM_FL_FLAGOS_BLACKLIST near-total
+- scenario_id: frozen-page-throughput-gemm-keep
+  role: rejected-candidate
+  metric: pages_per_minute
+  value: 33.37
+  unit: pages/min
+  scope: 8 pages, page concurrency 4, card 12, median of 5 runs, VLLM_FL_FLAGOS_BLACKLIST structural ops
+- scenario_id: frozen-page-throughput-gemm-only
+  role: candidate
+  metric: pages_per_minute
+  value: 70.83
+  unit: pages/min
+  scope: 8 pages, page concurrency 4, card 12, median of 5 runs, VLLM_FL_FLAGOS_WHITELIST=GEMM
+- scenario_id: decode-step-host
+  role: baseline
+  metric: cpu_ms_per_step
+  value: 2.903
+  unit: ms
+  scope: batch 4, 64 decode steps, CPU-only profiler
+- scenario_id: decode-step-host
+  role: candidate
+  metric: cpu_ms_per_step
+  value: 1.93
+  unit: ms
+  scope: batch 1, 256 decode steps, CPU+CUDA profiler (includes hggc launch API); 0.40 ms/token at batch 4
+not_verified:
+- 正式精度集与文档级回归（本轮只做变体间输出逐字节一致）
+- prefix cache 开启态的同等对照
+- vision encoder pad/cat 与 SDPA 布局优化（本轮占比 <10%）
+- attention backend 替换（未取得优于 FA3 的候选）
+remote_policy_version: 2
+remote_scope: remote
+remote_work_root: /mnt/cpfs/baai-ea/flagos/jinghao/MinerU/opt-20261124
+remote_authorized_by: user
+remote_authorized_at: '2026-11-24'

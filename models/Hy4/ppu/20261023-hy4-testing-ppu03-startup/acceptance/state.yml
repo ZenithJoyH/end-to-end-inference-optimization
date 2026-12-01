@@ -1,0 +1,38 @@
+schema_version: 4
+identity:
+  case_id: 20261023-hy4-testing-ppu03-startup
+  model: Hy4
+  platform: ppu
+  host: PPU-03
+  baseline_id: not-established-adaptation-only
+  topology: TP16-PPU-ZW810E
+stage: acceptance
+current:
+  status: 82_unique_actualPrefill_controller_dispatched
+  candidate: null
+  next_action: Read existing82 nativecontroller/service42 receipts; no duplicate stage/start/requests.
+    Three sameoriginalred64 shared->generic->shared. Record all78Prefill deltas/fullfirst2Qlayout/projectedKV
+    beforeandafterup. Alwayscleanup noadoption.
+  runtime: &id001
+    service: 42
+    pid: 2754921
+    start_ticks: '565407785'
+    status: 82temporary_Prefill_diagnostic_initializing
+    observer: kv_prefill82
+    active_validation_actors: 1
+    active_actor:
+      pid: 2754901
+      start_ticks: '565407716'
+      script: /mnt/nfs/users/jinghao/hy4/20261023-hy4-testing-ppu03-startup/kv-prefill-82/assets/controller82.py
+    performance: paused
+    last_stopped_service:
+      service: 41
+      pid: 2478201
+      start_ticks: '565041267'
+experiments: []
+metrics: []
+startup_adaptation:
+  baseline_record: ../baseline/state.yml
+  performance: not_run
+  accuracy: not_run
+current_runtime: *id001

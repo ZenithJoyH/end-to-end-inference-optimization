@@ -1,0 +1,21 @@
+schema_version: 4
+identity:
+  case_id: 20261124-mineru-ppu166-noprefix-prof-opt
+  model: MinerU2.5-Pro-2605-1.2B
+  platform: ppu
+  host: PPU-166
+  baseline_id: 20261124-mineru-ppu166-noprefix-baseline
+  topology: single-card TP1 PPU-ZW810E, CUDA_VISIBLE_DEVICES=3, vLLM 0.32.0 graph
+    FULL, prefix cache off
+stage: acceptance
+current:
+  status: not_run
+  candidate: null
+  next_action: null
+experiments: []
+metrics: []
+remote_policy_version: 2
+remote_scope: remote
+remote_work_root: /mnt/cpfs/baai-ea/flagos/jinghao/MinerU/opt-20261124
+remote_authorized_by: user
+remote_authorized_at: '2026-11-24'
