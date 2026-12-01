@@ -6,7 +6,7 @@
 
 | 现场信号 | 首个实验 | 历史结果与适用范围 |
 |---|---|---|
-| Fused MoE 某个 M 的 GEMM 很慢 | 从 graph 实际回放计数取 M，再查选择器最终使用的配置。按每 rank 的专家数、dtype 和路由集中度，分别改 GEMM1 或 GEMM2 的一个参数，计时含对齐、激活和归约的完整调用。 | Qwen3.6-35B 的新版主线在 M64 集中路由下，候选完整 MoE 调用慢 9.70%。更换基线后需复测完整入口。[主线复测](../../../../models/Qwen3.6-35B-A3B/metax/20261104-qwen36-mx59-pr1067-verification-001/optimize/pr1067-hardware-001.md) |
+| Fused MoE 某个 M 的 GEMM 很慢 | 从 graph 实际回放计数取 M，再查选择器最终使用的配置。按每 rank 的专家数、dtype 和路由集中度，分别改 GEMM1 或 GEMM2 的一个参数，计时含对齐、激活和归约的完整调用。 | Qwen3.6-35B 给出版本反例：对新版主线，M64 集中路由完整 MoE 反而慢 9.70%，提示更换基线后要重比完整入口；先取服务 shape 直方图再改单个参数。[主线复测](../../../../models/Qwen3.6-35B-A3B/metax/20261104-qwen36-mx59-pr1067-verification-001/optimize/pr1067-hardware-001.md) |
 | Attention 调 splits 后延迟或答案变化 | 固定 Q/K/V、页映射、采样参数和噪声，比较输出、logits、top-p 集合及首个分叉 token。归约顺序改变时，微测胜出仍要过模型精度。 | Qwen3-VL 在历史同契约下，split=1 的两轮 GPQA 均为 131/198，split=16 的两轮均为 120/198，低于当轮 64% 门槛。单个窗口复现了候选集合从 2 变 1，不能据此解释全部错题或选定其他模型的 splits。[固定 splits 对照](../../../../models/Qwen3-VL-30B-A3B-Instruct/metax/20261024-qwen3vl-metax-fixed-splits/optimize/op-001-fixed-kvcache-splits.md) |
 
 ## ATen 派发、布局与整数位宽

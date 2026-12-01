@@ -1,9 +1,13 @@
 import importlib.util
 from pathlib import Path
+import sys
 import tempfile
 import unittest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+import case_records
 spec = importlib.util.spec_from_file_location('records', ROOT / 'scripts/check-project-records.py')
 records = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(records)
@@ -65,6 +69,55 @@ class RecordsTest(unittest.TestCase):
             found = records.process_files(root, ['scripts/validated-entry'])
             self.assertNotIn('scripts/validated-entry', found)
             self.assertIn('scripts/temporary-entry', found)
+
+    def _case(self, root, *, scope, extra_state=None, docs=()):
+        case = root / 'models/model/platform/case-001'
+        identity = dict(case_id='case-001', model='model', platform='platform', host='host-1',
+                        baseline_id='anchor-001', topology='TP8:device0-device7')
+        remote = {'scope': scope}
+        if scope == 'remote':
+            remote.update(work_root='/public-flash/user/work', authorized_by='user',
+                          authorized_at='2026-11-23')
+        case_records.init_case(case, identity, remote=remote)
+        if extra_state:
+            for stage in case_records.STAGES:
+                path = case / stage / 'state.yml'
+                value = case_records.load(path)
+                value.update(extra_state)
+                path.write_text(yaml.safe_dump(value, allow_unicode=True, sort_keys=False))
+        for relative, text in docs:
+            target = case / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text)
+        return case
+
+    def test_local_only_case_may_not_reference_remote_paths(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            case = self._case(root, scope='local-only',
+                              docs=[('optimize/notes.md', 'artifacts live in /public-flash/user/work/x\n')])
+            errors, _ = records.check(root)
+            self.assertTrue(any('remote_scope: local-only' in s for s in errors))
+            (case / 'optimize/notes.md').unlink()
+            errors, _ = records.check(root)
+            self.assertFalse(any('remote_scope: local-only' in s for s in errors))
+
+    def test_remote_case_without_authorization_fails_to_load(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            case = self._case(root, scope='remote', extra_state={'remote_authorized_by': 'agent'})
+            errors, _ = records.check(root)
+            self.assertTrue(any('remote_authorized_by' in s for s in errors))
+            self.assertTrue(case.is_dir())
+
+    def test_inherited_remote_root_is_reported_for_user_confirmation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            self._case(root, scope='remote',
+                       extra_state={'remote_authorized_by': 'inherited',
+                                    'remote_inherited_from': 'case-000'})
+            _, warnings = records.check(root)
+            self.assertTrue(any('confirm with the user' in s for s in warnings))
 
 
 if __name__ == '__main__':

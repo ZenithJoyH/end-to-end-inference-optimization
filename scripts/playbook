@@ -12,4 +12,7 @@ fi
 cd "${repo_root}"
 export ANSIBLE_CONFIG="${repo_root}/ansible.cfg"
 export ANSIBLE_HOME="${repo_root}/.ansible"
+# Keep disposable SSH control sockets in the workspace for sandboxed runs.
+export ANSIBLE_SSH_CONTROL_PATH_DIR="${repo_root}/.ansible/cp"
+mkdir -p "${ANSIBLE_SSH_CONTROL_PATH_DIR}"
 exec "${binary}" "$@"

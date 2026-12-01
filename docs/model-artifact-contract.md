@@ -1,5 +1,18 @@
 # 模型优化产物契约
 
+[文档总导航](README.md)
+
+## 阅读导航
+
+- [结构化记录与人类文档](#结构化记录与人类文档)
+- [执行计划与验收记录](#执行计划与验收记录)
+- [三个目录](#三个目录)
+- [不进入模型目录的内容](#不进入模型目录的内容)
+- [一致性要求](#一致性要求)
+- [活跃任务过程材料的迁移](#活跃任务过程材料的迁移)
+- [新案例隔离与轻量维护（schema 4）](#新案例隔离与轻量维护schema-4)
+- [本地记录备份与恢复](#本地记录备份与恢复)
+
 本契约规定 `models/<model>/<platform>/<case-id>/`（旧案例兼容平台直属布局） 的长期记录方式。目标是让 Agent 能从一个稳定入口恢复当前状态，同时让人无需阅读运行脚本、原始回执或 trace 就能理解进展和结论。
 
 ## 结构化记录与人类文档
@@ -21,17 +34,11 @@
 先读平台导航、三个 `state.yml` 和 `optimize/README.md`，只在需要了解具体改动时读取相应
 `<experiment-id>.md`。后续模型优化不创建 `history/` 或其他逐轮子目录。
 
-## 执行分配与验收记录
+## 执行计划与验收记录
 
-按 [AGENTS.md 第 5.5 节](../AGENTS.md#55-主-agent-协调与-dsh-headless-执行)，主 Agent 在既有阶段总览或
-当前单点实验文档中记录执行前的工作单元、执行者、输入、预期产物、依赖、预算及验收标准。
-阶段结束时补充子 Agent 已交付和未完成项、主 Agent 直接执行的例外类别/原因/范围及验收结果，
-引用批准的外部控制产物和原生证据；不新增过程目录、独立业务账本或必填 YAML schema。
-纯本地规则维护可在当前任务说明中记录。既有实验不为补委派记录而重跑或改写历史事实。
+按 [AGENTS.md 第 5.5 节](../AGENTS.md#55-单-agent-执行与恢复)，在既有阶段总览或当前实验文档记录工作单元、责任人或工具、输入、预期产物、依赖、预算及验收标准。收束时记录已完成和未完成项、原生产物及验收结果，保留失败与证据缺口，沿用原业务账本。
 
-主 Agent 可维护本地记录和复核现有产物；生成这些事实所需的深入分析、统计、实现及测试必须委派，
-不能以更新 `state.yml` 或 README 为由自行完成。子 Agent 交付不会自动推进业务状态，仍须主 Agent
-核对实际 diff、执行路径、原始产物和原生门禁后作决定；失败及证据缺口如实保留。
+核对实际 diff、执行路径、原始产物和原生门禁后更新状态，纯本地规则维护可在当前任务说明记录。历史实验保留原事实及有效证据。
 
 ## 三个目录
 
@@ -86,7 +93,7 @@
 
 ## 不进入模型目录的内容
 
-以下内容默认保存在用户指定的远程 `<remote-workdir>/<case-id>/` 或其他外部证据位置：
+以下内容默认保存在用户给出或确认的远程 `<remote-workdir>/<case-id>/` 或其他外部证据位置（远端工作目录是用户授权项，Agent 不得自行选择或新建；未获授权时只引用用户既有位置，案例记 `remote_scope: local-only`）：
 
 - 启动、停止、传输、采集、修复和临时 benchmark 脚本；
 - 模型专用 `.py`、Ansible 执行文件、源码快照和实验 patch；
@@ -109,7 +116,7 @@
 
 `docs/process-artifact-inventory.json` 是 2026-09-21 审查时的既有路径清单，不是新增文件的白名单生成器。
 这些文件仅获准暂留以保护活跃任务和唯一证据，每次验证均报告待迁移数量；不得自动追加清单掩盖新材料。
-新任务的命令、脚本、配置和原始结果直接进入用户指定的远端 case 目录。
+新任务的命令、脚本、配置和原始结果直接进入用户给出或确认的远端 case 目录；未获用户授权前不得先把它们放进自选的远端位置。
 
 目录校验会递归检查 `scripts/`，不依赖日期、模型名前缀或目录深度来识别过程材料。只有
 `public_script_files` 中逐项列出的、经过项目级设计和测试的公共入口不会被当成过程文件；新增公共工具
@@ -130,7 +137,11 @@
 .venv/bin/python scripts/case_records.py init \
   --root models/Example/ppu/case-001 --case-id case-001 \
   --model Example --platform ppu --host HOST-01 \
-  --baseline-id anchor-001 --topology 'TP8:device0-device7'
+  --baseline-id anchor-001 --topology 'TP8:device0-device7' \
+  --remote-scope remote \
+  --remote-work-root /public-flash/USER/example \
+  --remote-authorized-by user --remote-authorized-at 2026-11-23
+# 用户未给出远端目录时改为 --remote-scope local-only（不得自行决定远端根）
 .venv/bin/python scripts/case_records.py summary \
   --state models/Example/ppu/case-001/optimize/state.yml
 .venv/bin/python scripts/case_records.py render \
@@ -138,7 +149,7 @@
   --output models/Example/ppu/case-001/optimize/README.md
 ```
 
-初始化拒绝覆盖目录。schema 4 使用 `identity` 保存上述六项身份，`stage` 标识阶段，
+初始化拒绝覆盖目录，并要求显式声明远端决定：`--remote-scope remote` 时必须给出用户提供的 `--remote-work-root`、`--remote-authorized-by`（`user`/`inherited`）和授权日期；`local-only` 表示本案例不写远端。schema 4 使用 `identity` 保存上述六项身份，`stage` 标识阶段，
 `current` 只放当前状态/候选/下一步；实验详情按稳定 ID 写入 `experiments`，指标放入 `metrics`。
 保留本文要求的环境、门禁与外部证据字段，初始化空模板不代表这些事实已核验。例如：
 
@@ -172,6 +183,14 @@ metrics:
 `render` 仅更新 `<!-- e2e:summary:start -->` 到 `<!-- e2e:summary:end -->` 的状态、实验索引
 和指标表，保留区块外的人工说明与决定。生成表不替代必要的假设、优化方向、失败分析和
 人工交接记录。旧 README 缺少该标记时拒绝覆盖，先人工审阅并添加一个有序空区块后再使用。
+
+### 拓扑探索的跨案例关联
+
+按 [SOP A1.1](performance-optimization-sop.md#a11-拓扑探索)，静态筛选、局部校准与离线拓扑变体复用现有优化点记录，细节放外部证据，不为每个组合建模型目录。启动独立整模服务前（包括缩减 E2E 筛选），不同 TP/PP/DP/EP 分组、设备集合或正式 rank 映射分别建立稳定 case/anchor；不覆盖原案例 identity/current，不将跨拓扑测量写成同一 anchor 的累计软件收益。
+
+由发起探索的既有优化点及其 `state.yml` 条目索引候选 ID、对应 case/anchor/配置身份、静态/校准/整模证据范围、淘汰或入选理由与回退入口，README 同步摘要。各拓扑事实与原始结果只在所属案例维护，汇总引用其路径、run ID/SHA 与核验时间；不另建跨案例业务账本或必填 schema，也不迁移既有案例。纯静态研究尚未绑定运行案例时在当前任务说明记录，不虚构 Host/anchor 来初始化目录。
+
+固定预算/负载下的跨案例比较属于部署选择报告，按[实验契约](experiment-contract.md#拓扑探索的比较与记录按需)限定结论，不冒充单案例正式验收通过。选定拓扑后沿用该拓扑所属案例已建立的 anchor 继续 C2/D0，不以入选为由重置分母；其正式精度和最终四场景须有对应身份的实际证据。
 
 ## 本地记录备份与恢复
 

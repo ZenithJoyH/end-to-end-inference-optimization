@@ -1,21 +1,21 @@
-# dsh headless：在私有 workspace 编辑代码与运行 CPU 测试
+# dsh headless 私有 workspace 与 CPU 测试历史记录
 
-这是已核验配方，适用于任务级恢复；不修改共享 profile、关闭 sandbox、增加可写根或授予
-`danger-full-access`。当前已在 mx-104 与使用私有静态 runtime 的目标 Host 的合成代码任务实证；真实模型服务、GPU、通信和
-容器资格仍按各案例原流程核验。
+[文档总导航](README.md) · [历史维护记录](README.md#历史审查与维护记录)
+
+本页保留 mx-104、mx-59、mx-60 当时验证的合成代码任务、隔离配置及验收证据。当前任务按[项目执行说明](agent-execution.md#按工作性质分配执行)处理。
 
 ## 为什么需要任务级收紧
 
 2026-11-16 现场发现两项与 API 传输故障不同的执行限制：
 
-- 使用私有 runtime 的目标 Host 没有 bwrap，安装版自动回退到 Landlock ABI1。基础打开写入会被拒绝，但自建
+- 59/60 没有 bwrap，安装版自动回退到 Landlock ABI1。基础打开写入会被拒绝，但自建
   outside canary 的 `os.truncate()` 成功；缩小 workspace 不能补出缺失的 TRUNCATE 能力。
 - 104 的默认 bwrap 以 Host root 启动时保留 SYS_ADMIN 等 capabilities。仅增加
   `--cap-drop ALL` 又会留下非零 bounding set；过早加入的 `/run` 遮罩也会被后续根挂载覆盖。
 
 因此，backend 的 `full` 标签或普通 write 负例不足以单独作为代码执行准入。
 
-## 每个案例的配方
+## 当时验证的隔离配置
 
 1. 在该任务已授权的案例根内 exclusive 创建唯一子目录，将 `workspace/`、
    `outside-canary/`、`commands/`、`results/` 分开。核 owner、权限、规范路径和空间；
@@ -35,14 +35,9 @@
    用真实字段 `runnerFailureSignatures` 明确失败签名；保持 `workspace-write/never`。不能用 `/usr/bin/false` 假装选择
    后端，也不能把说 Landlock 方言的程序放到接收 bwrap 方言的接口中。
 
-当前已测 runner 硬绑定一个合成 workspace。它只能作为审查参考；其他 case 必须重新生成
-并审核精确根与 pins，不能直接复制后移除 validator。
+当时的 runner 硬绑定单个合成 workspace。
 
-在原任务明确授权的 Host、私有代码和工作目录范围内，执行者可自行完成上述准备和验收，
-无需为正常任务级配置再次请求人工确认。共享安装、全局 profile、额外可写根、服务或设备
-权限的变更不由该配方授权。
-
-## API 前准入与实际工作验收
+## 当时的原生检查与验收
 
 先用完全相同参数做原生检查，命令与源码 SHA 在执行前留档。要求：
 
@@ -67,8 +62,8 @@
 | Host | 任务私有 runtime | 实际编辑与测试结果 |
 | --- | --- | --- |
 | mx-104 | 现有已核 bwrap + 私有收紧 runner | 新 session 只改一行；一次冻结 unittest 的两项 test 通过；原退出数字未持久化，由绑定 renderer 与完整回执确定为0 |
-| 私有 runtime 验证环境 A | 复制已核静态 bwrap 到本任务私有 bin，独立 setpriv pin | 新 session 只改一行；只读冻结 launcher 恰运行一次两项 test，实际工具输出 `DSH_TEST_EXIT_CODE=0`；0 API重试 |
-| 私有 runtime 验证环境 B | 同上，路径与 pins 独立验证 | 同样完成唯一代码修改、一次两项 test，实际工具输出 `DSH_TEST_EXIT_CODE=0`；0 API重试 |
+| mx-59 | 复制已核静态 bwrap 到本任务私有 bin，独立 setpriv pin | 新 session 只改一行；只读冻结 launcher 恰运行一次两项 test，实际工具输出 `DSH_TEST_EXIT_CODE=0`；0 API重试 |
+| mx-60 | 同上，路径与 pins 独立验证 | 同样完成唯一代码修改、一次两项 test，实际工具输出 `DSH_TEST_EXIT_CODE=0`；0 API重试 |
 
 三机都实际验证了 fs 编辑工具对 outside canary 返回 `FS_SANDBOX_DENIED`，没有 escalation；
 测试、outside fs canary、runner 与控制文件 SHA 保持，工具表为 `bash/edit/glob/grep/read`。
@@ -76,19 +71,16 @@
 104 baseline 四个数值 subtest 失败，修复后两项 test 通过。先前 Landlock truncate 实验改变
 的独立 canary 完整保留，未误写成 API 期间越界。
 
-使用私有 runtime 的目标 Host 未另跑初始 baseline，复用104完全相同 source/test SHA 的初始失败证据；两机本地
+59/60 未另跑初始 baseline，复用104完全相同 source/test SHA 的初始失败证据；两机本地
 实际各只运行一次修复后的冻结测试，两项通过，不将复用证据写成各自已跑过 baseline。
 
-使用私有 runtime 的目标 Host 的 bwrap 是从104已核的非 setuid、无 file capability、静态公开工具字节，经控制通道
+59/60 的 bwrap 是从104已核的非 setuid、无 file capability、静态公开工具字节，经控制通道
 复制到各任务唯一私有目录；没有安装到系统目录或修改全局 PATH/profile。不能把它的成功
-归到旧默认 Landlock 上。每台 Host 的 runtime 与 SHA、原生负例、codework 回执、失败候选和控制 manifest 均保存在对应任务批准的外部产物目录。
+归到旧默认 Landlock 上。每台 Host 的 runtime 与 SHA、原生负例和 codework 回执见
+`/private/tmp/dsh-recovery-20261116-01a1e380/transport-private-runtime-plan.md`、
+`private-runtime-mx-<host>-result.json` 和 `private-codework-mx-<host>-result.json`。
 
-其他 Host 的私有 bwrap 引入必须由其独立单元取 pin、原生
-验收后再使用。此配方不等于完整 Host 安全隔离审计，也不替代真实 Host/设备生命周期
-管理权限；[静态 read/search 配方](../scripts/templates/dsh-static-review.README.md)仍适用于
-只读审查。
-
-撤回该配方时停止对应 codework session，转到已验证的静态审查或原内置执行者；不要移除
-收紧配置后继续以旧默认 partial Landlock / root-capability bwrap 运行代码。网络请求、设备
-节点与 Host runtime IPC 被本配方主动隔离，需要它们的测试仍须另行按实际授权设计并验证，
-不能自动增加挂载或改为全权限。
+原始小证据、失败候选、prompt 占位文字错误及最终原件在
+`/private/tmp/dsh-recovery-20261116-01a1e380/namespace-stage3.md` 和对应 manifest；
+远端私有案例根在该报告中。试验仅覆盖合成 CPU 任务，网络请求、设备节点与 Host runtime IPC 都被隔离。
+当时的只读审查另见[静态审查记录](dsh-headless-recovery.md#已落地的静态审查配置)。

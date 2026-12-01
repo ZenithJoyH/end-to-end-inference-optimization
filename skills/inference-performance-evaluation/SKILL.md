@@ -102,6 +102,10 @@ If prefix caching is the explicit optimization variable, require a separate cont
 
 ## Execute and validate
 
+For deployment-topology selection, use [SOP A1.1](../../docs/performance-optimization-sop.md#a11-拓扑探索) and the [project Skill mapping](../../docs/skills-project-contract.md#拓扑探索与-skill-衔接). Collect repeated same-workload baseline facts under each topology's real case/service identity and the frozen reference-topology drift/retest plan. The existing diagnostic baseline entry can omit a comparison contract as documented there; satisfy applicable D6 accuracy requirements separately before running. Do not fabricate unchanged candidate/revert roles or invoke the software comparator to certify a cross-topology deployment report. Raw-fact runs without a comparison contract cannot be upgraded retrospectively to a contracted comparison/formal run.
+
+The steps below validate raw facts in every measurement; B/C/revert comparison and formal-lifecycle requirements apply only to real eligible comparisons, not as a prerequisite to collecting topology baseline facts. Within-topology software optimization and final acceptance retain their original contracts, roles, accuracy bindings and scenario scope. Multi-replica or sustained-load claims require a supported real whole-service load/aggregation path; absent capability remains unmeasured, not an implied new runner feature.
+
 1. Generate and inspect the dry-run command before sending requests.
 2. Use the maintained entry that matches the engine and purpose:
    - `evaluation/performance/vllm_perf.py` for parameterized vLLM measurements.
@@ -114,7 +118,7 @@ If prefix caching is the explicit optimization variable, require a separate cont
 
 Stop and keep `incomplete` when the client is the bottleneck, the service identity or prefix-cache state is unproven, workloads differ, results are partial, warmup is unstable, repetitions are insufficient, or revert drift prevents attribution. Do not cherry-pick successful rounds or scenarios.
 
-When performance evidence cannot localize a decision-relevant bottleneck, return the unresolved attribution to the coordinator for C5 reuse/deduplication before requesting any missing profiling. Do not automatically open another collection or benchmark cycle. Keep all profiler-on timings outside the comparison. The coordinator reuses valid/in-flight covering results under D7 or assigns only the remaining measurement scope.
+When performance evidence cannot localize a decision-relevant bottleneck, record the unresolved attribution at the original decision point and apply C5 reuse/deduplication before requesting any missing profiling. Do not automatically open another collection or benchmark cycle. Keep all profiler-on timings outside the comparison. The current Agent reuses valid or in-flight covering results under D7 and measures only the remaining scope.
 
 ## Formal performance measurement
 

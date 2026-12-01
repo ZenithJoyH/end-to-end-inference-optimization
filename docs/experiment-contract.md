@@ -1,5 +1,15 @@
 # 实验契约与记录格式
 
+[文档总导航](README.md)
+
+## 阅读导航
+
+- [1. Workload 和可比性](#1-workload-和可比性)
+- [2. 指标和决策](#2-指标和决策)
+- [3. 实验记录最小字段](#3-实验记录最小字段)
+- [4. 最终报告](#4-最终报告)
+- [项目范围冻结与人工变更](#项目范围冻结与人工变更)
+
 本文件维护 workload 可比性、指标决策、实验 schema 和报告字段，供 AGENTS 与 SOP 共同引用。未知指标保持 `null`；历史记录不自动升级为符合新规则。
 
 新案例同时记录 `policy_version`、`policy_date`、`acceptance_scope`（`formal|performance_only|diagnostic`）、`accuracy_status` 和 `performance_status`。用户暂缓正式精度时使用 `performance_only` 并引用明确指示；不得因此填写正式门禁 passed。
@@ -82,6 +92,17 @@ TTFT 和 TPOT/ITL 是客户端可见代理指标，不自动等于纯 Prefill �
 当 milestone 达到任务预冻结的显著提升阈值，或当前场景主要瓶颈发生迁移时，可以触发只覆盖当前目标场景的中间 `formal`。该场景达到完成条件后切换下一目标。最终 formal 才覆盖全部四场景。中间和最终 formal 使用相同的可比性与证据要求，但归档位置和结论生命周期不同：中间结果进入 `optimize/`，最终组合结果进入 `acceptance/`。
 
 若以上维度本身就是预先声明的主要变量，例如 cache 开关、graph 模式或服务并行配置，可以进行受控 A/B；其余条件固定，明确新增资源、语义及 SLO 取舍。不同卡数/硬件的容量或成本研究单列，不称为同硬件的软件加速比。该规则不扩大权重、量化、共享环境等修改授权。
+
+### 拓扑探索的比较与记录（按需）
+
+按 [SOP A1.1](performance-optimization-sop.md#a11-拓扑探索)在现有实验记录中声明以下口径，不新增 runner 必填字段或测量模式：
+
+- **比较问题与变量**：固定硬件预算的部署方案比较，或不同卡数/硬件的容量成本研究；列出候选 TP/PP/DP/EP、实际 rank/group/设备/节点/NUMA/NIC 映射及去重后的总设备数。并行分解/分组可作为一个主要变量，必要联动配置及原因逐项声明；其他模型/软件、精度、缓存、workload 与资源条件固定。拓扑导致的 shape、batch/KV 工作点差异是需分析的结果，不能伪装成固定不变。
+- **三层证据**：静态假设、来源/版本、每 rank 显存分账与预计瓶颈；校准 shape/消息量/group、方法/工具、窗口、冷/热与重复、误差及模型修正；端到端各轮原生结果、主/守护指标、正确性/graph/精度状态。估算、局部实测和整模实测分列；标明候选的筛选/校准/整模验证范围及晋级/停止条件，未知值为 `null`，不借静态排序填写实测通过。
+- **全服务负载**：多副本比较按同一总 workload、负载模式和客户端计时口径覆盖全部副本，记录分流、每副本实际负载/完成量与资源竞争；固定并发时不能把原总并发再分配给每个副本。容量扫描使用相同 offered-load 点与 SLO 定义，汇总全服务同时满足 SLO 的 goodput、失败和队列，不能简单乘副本数或平均各副本 P99。
+- **身份与结论**：每个独立整模拓扑按[产物契约](model-artifact-contract.md#拓扑探索的跨案例关联)绑定各自 case/anchor、配置/服务身份与原始证据，原记录只关联比较结果。相同硬件预算且拓扑为预声明变量时，可报告部署方案差异及有明确分母的比值；不计作原拓扑案例内累计软件加速。不同硬件/卡数单列成本容量研究。纯部署选择采各拓扑的重复基线，并预冻结参考拓扑复测/顺序/漂移规则，不构造无改动 candidate/revert；拓扑内真实软件变更才执行其 baseline/candidate/revert 对照。结论限于列出的已测候选和负载，保留未测、失败、淘汰及精度/正式范围未完成项。
+
+沿用 D0 的任务/资源/预算记录与 D6/D7 的服务晋级和最终验收。部署选择不要求每个被淘汰拓扑先完成最终四场景；对选定拓扑声明正式完成时，低成本校准和缩减 E2E 不替代正式四场景，已有同身份同范围回执直接复用。跨案例部署汇总不是原生 `project_scope` 正式通过：原生比较器/验收器仅使用其 schema 实际支持的声明变量和身份；当前稳定拓扑/硬件变化不能用任意 `variable_paths` 绕过，不支持的跨拓扑比较以绑定原始结果的报告呈现，不改字段伪造同身份或工具 passed。
 
 ### 负载模式与结论范围
 
@@ -291,8 +312,12 @@ target:
   weight_revision: ""
   platform: ""
   host: ""
-  remote_work_root: ""  # 用户提供的目标 Host 绝对路径；未提供则为空
+  remote_scope: local-only  # remote | local-only；必须显式声明，Agent 不得自行填 remote
+  remote_work_root: ""  # 仅由用户给出或确认的目标 Host 绝对路径；未提供/未继承时为空
   remote_case_dir: ""  # remote_work_root 下唯一的 case-id 子目录
+  remote_authorized_by: ""  # user | inherited；remote_scope=remote 时必填
+  remote_inherited_from: ""  # 仅 inherited：来源案例 id 或记录路径
+  remote_authorized_at: ""  # YYYY-MM-DD：用户给出或确认该根的日期
   remote_workspace_evidence: ""  # 规范路径、owner/权限、空间及符号链接检查
   source_container_name: ""
   optimization_container_name: ""
@@ -479,7 +504,7 @@ notes: ""
 工程复核：Plugin/算子规范、ATen/融合 API 归属、多模型/多平台影响、最终补丁验证、pr_readiness、跨仓库依赖与未测项
 候选结果：同条件多轮对比、统计口径和不确定性；容量结论附负载曲线与 SLO
 正确性：sanity、正式评测、异常回复和超时
-精度环境：目标机器 / 评测容器 / `flageval-llmeval:v1` 镜像身份 / `llmrun.py` 与配置校验值 / GPQA 198 题完整性
+精度环境：服务身份 / FlagEval region、user_id 和回执 / 用户确认的 base_model_name、gen_kwargs 与数据集范围 / 分数、样本覆盖及原生 gate 状态
 稳定性与资源：显存、利用率、错误和长稳
 结论：保留、回退、未证实或阻塞
 风险与限制：未覆盖场景和不可比项

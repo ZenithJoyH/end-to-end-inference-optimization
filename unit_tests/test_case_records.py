@@ -20,14 +20,103 @@ class CaseRecordsTests(unittest.TestCase):
         self.case = self.root / 'case-tp8'
         self.identity = dict(case_id='case-tp8', model='model', platform='ppu', host='host',
                              baseline_id='anchor-001', topology='TP8:device0-device7')
-        records.init_case(self.case, self.identity)
+        self.remote = {'scope': 'local-only'}
+        records.init_case(self.case, self.identity, remote=self.remote)
 
     def test_cases_are_separate_and_init_never_overwrites(self):
-        with self.assertRaises(FileExistsError): records.init_case(self.case, self.identity)
+        with self.assertRaises(FileExistsError):
+            records.init_case(self.case, self.identity, remote=self.remote)
         other = self.root / 'case-tp16'
-        records.init_case(other, dict(self.identity, case_id='case-tp16', topology='TP16'))
+        records.init_case(other, dict(self.identity, case_id='case-tp16', topology='TP16'),
+                          remote=self.remote)
         self.assertNotEqual(records.summary(self.case / 'optimize/state.yml')['identity'],
                             records.summary(other / 'optimize/state.yml')['identity'])
+
+
+    def test_remote_workdir_is_a_user_decision_never_an_agent_default(self):
+        identity = dict(self.identity, case_id='case-nodefault')
+        case = self.root / 'case-nodefault'
+        with self.assertRaises(TypeError):
+            records.init_case(case, identity)  # the remote decision cannot be omitted
+        with self.assertRaisesRegex(ValueError, 'explicit scope'):
+            records.init_case(case, identity, remote={})
+        with self.assertRaisesRegex(ValueError, 'remote_authorized_by'):
+            records.init_case(case, identity, remote={'scope': 'remote',
+                                                      'work_root': '/public-flash/user/work'})
+        for bad_root in ('/public-flash', '/public-flash/user', '/public-flash/models/M',
+                         '/home/user', '/root', 'relative/dir', '/public-flash/user/~/x',
+                         '/public-flash/user/work/'):
+            with self.assertRaises(ValueError, msg=bad_root):
+                records.init_case(case, identity, remote={'scope': 'remote', 'work_root': bad_root,
+                                                          'authorized_by': 'user'})
+        self.assertFalse(case.exists())
+
+    def test_explicit_remote_scope_and_authorization_are_recorded(self):
+        identity = dict(self.identity, case_id='case-remote')
+        case = self.root / 'case-remote'
+        records.init_case(case, identity, remote={'scope': 'remote',
+                                                  'work_root': '/public-flash/user/work',
+                                                  'authorized_by': 'user',
+                                                  'authorized_at': '2026-11-23'})
+        for stage in records.STAGES:
+            value = records.load(case / stage / 'state.yml')
+            self.assertEqual(value['remote_scope'], 'remote')
+            self.assertEqual(value['remote_work_root'], '/public-flash/user/work')
+            self.assertEqual(value['remote_authorized_by'], 'user')
+            self.assertEqual(value['remote_authorized_at'], '2026-11-23')
+            self.assertEqual(value['remote_policy_version'], records.RECORDS_POLICY_VERSION)
+        local = self.root / 'case-local'
+        records.init_case(local, dict(identity, case_id='case-local'), remote={'scope': 'local-only'})
+        self.assertIsNone(records.load(local / 'optimize/state.yml')['remote_work_root'])
+
+    def test_policy_records_reject_unauthorized_or_inconsistent_remote_blocks(self):
+        path = self.case / 'optimize/state.yml'
+        base = records.load(path)
+        base.update(remote_policy_version=2, remote_scope='remote',
+                    remote_work_root='/public-flash/user/work',
+                    remote_authorized_by='user', remote_authorized_at='2026-11-23')
+        for missing in ('remote_authorized_by', 'remote_authorized_at'):
+            value = dict(base)
+            value.pop(missing)
+            path.write_text(yaml.safe_dump(value))
+            with self.assertRaisesRegex(ValueError, missing):
+                records.load(path)
+        path.write_text(yaml.safe_dump({**base, 'remote_authorized_by': 'agent'}))
+        with self.assertRaisesRegex(ValueError, 'remote_authorized_by'):
+            records.load(path)
+        path.write_text(yaml.safe_dump({**base, 'remote_authorized_by': 'inherited'}))
+        with self.assertRaisesRegex(ValueError, 'remote_inherited_from'):
+            records.load(path)
+        inherited = {**base, 'remote_authorized_by': 'inherited',
+                     'remote_inherited_from': 'case-tp8'}
+        path.write_text(yaml.safe_dump(inherited))
+        problems, warnings = records.validate_remote(records.load(path))
+        self.assertEqual(problems, [])
+        self.assertTrue(any('confirm with the user' in message for message in warnings))
+        path.write_text(yaml.safe_dump({**base, 'remote_authorized_by': 'user',
+                                        'remote_case_dir': '/public-flash/user/other'}))
+        with self.assertRaisesRegex(ValueError, 'remote_case_dir must live under'):
+            records.load(path)
+        path.write_text(yaml.safe_dump({**base, 'remote_authorized_by': 'user',
+                                        'remote_scope': 'local-only'}))
+        with self.assertRaisesRegex(ValueError, 'local-only requires remote_work_root: null'):
+            records.load(path)
+
+    def test_legacy_records_only_warn_about_missing_authorization_provenance(self):
+        path = self.case / 'optimize/state.yml'
+        value = records.load(path)
+        value.pop('remote_policy_version', None)
+        value.pop('remote_scope', None)
+        value['remote_work_root'] = '/public-flash/user/work'
+        path.write_text(yaml.safe_dump(value))
+        problems, warnings = records.validate_remote(records.load(path))
+        self.assertEqual(problems, [])
+        self.assertTrue(any('user-authorization provenance' in message for message in warnings))
+        # A legacy record the user has confirmed keeps its existing root without a warning.
+        value.update(remote_authorized_by='user', remote_authorized_at='2026-11-23')
+        path.write_text(yaml.safe_dump(value))
+        problems, warnings = records.validate_remote(records.load(path))
+        self.assertEqual((problems, warnings), ([], []))
 
     def test_renderer_preserves_manual_prose_and_requires_managed_boundaries(self):
         state = self.case / 'optimize/state.yml'

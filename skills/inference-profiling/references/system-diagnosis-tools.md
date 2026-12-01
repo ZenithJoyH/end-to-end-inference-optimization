@@ -11,9 +11,9 @@
 
 只有新采集才核授权 Host/独立优化容器与实际资源：PID attach/线程采样核目标 namespace 的 PID/TID/角色，关联 Host↔容器映射、启动时间和采后身份；NIC-only 核接口/namespace，metrics-only 核 endpoint/服务身份，均不要求一个无关活 PID。不能把两 namespace 的同号 PID 当同进程，不导出完整 argv/environ 或密钥。工具/权限/挂载门禁按实际操作核验，离线复用不重做运行预检。
 
-下面各 recipe 是**单独派发的一个操作正文**，不能把多个采样块盲拼成同一任务。每次由原协调者按 C5 查已有/在途覆盖，发放原任务实际剩余额度和本操作额度；采集、工具退出、导出/解析、身份复核与回收都计入预算。采样窗口必须预留结束/回收时间，不能换 recipe/新目录就把 remaining 重置。以下检查仅做入场核算，**不是自动 deadline 控制器**；完整操作由已核原任务监督按额度约束，缺少安全有界退出/回收能力时返回缺口，不擅造跨工具 timeout 接口。后续解析是另一个有界只读操作，先复用数据，绝不顺带重采。
+下面各 recipe 是**单个有界操作正文**，不能把多个采样块盲拼成同一任务。每次由原当前 Agent按 C5 查已有/在途覆盖，发放原任务实际剩余额度和本操作额度；采集、工具退出、导出/解析、身份复核与回收都计入预算。采样窗口必须预留结束/回收时间，不能换 recipe/新目录就把 remaining 重置。以下检查仅做入场核算，**不是自动 deadline 控制器**；完整操作由已核原任务监督按额度约束，缺少安全有界退出/回收能力时返回缺口，不擅造跨工具 timeout 接口。后续解析是另一个有界只读操作，先复用数据，绝不顺带重采。
 
-执行前把准确配置、下列轻量包络与**一个**选定 recipe 保存到唯一 `commands/` 文件，先 `bash -n` 再派发。占位符现场替换，不 `source` 未审配置；`operation_cap_s` 及 `remaining_budget_s` 必须来自同一原任务的本次分配，不是新预算。
+执行前把准确配置、下列轻量包络与**一个**选定 recipe 保存到唯一 `commands/` 文件，先 `bash -n` 再执行。占位符现场替换，不 `source` 未审配置；`operation_cap_s` 及 `remaining_budget_s` 必须来自同一原任务的本次分配，不是新预算。
 
 ```bash
 set -euo pipefail
@@ -65,7 +65,7 @@ fi
 
 只发现本操作实际用到的工具：`command -v TOOL`、实际版本/帮助，例如 `pidstat -V`/`pidstat --help`、`py-spy --version`/`py-spy record --help`、`perf --version`/`perf record -h`、`perf report -h`、`curl --version`/`curl --help all`。帮助用非零显示用法时单独留其原码/内容，不用 `|| true` 掩盖采集失败。工具/权限/符号不足就保留已有有效 scope 与缺口，不安装、sudo、改 ptrace/perf/sysctl、增加容器权限或开全局探针。
 
-每操作的 start/end、实际样本/计数窗口和身份分别解释；先 pidstat 20秒再 cgroup 20秒不是同窗因果。确需联合窗口时由协调者派一份有界操作：before counters→一次选定采样→after counters，复用同一报告，不重复 sleep/采样或默认同时 attach 多 profiler。单次 capture 可服务多个诊断分支，按原身份映射覆盖，只补其剩余缺口。
+每操作的 start/end、实际样本/计数窗口和身份分别解释；先 pidstat 20秒再 cgroup 20秒不是同窗因果。确需联合窗口时由当前 Agent派一份有界操作：before counters→一次选定采样→after counters，复用同一报告，不重复 sleep/采样或默认同时 attach 多 profiler。单次 capture 可服务多个诊断分支，按原身份映射覆盖，只补其剩余缺口。
 
 <a id="cpu"></a>
 ## 2. CPU：先线程区间统计，再选择一种调用栈
@@ -108,7 +108,7 @@ printf '%q ' "${cmd[@]}" > "$rout/record.command"
 "${cmd[@]}" > "$rout/stdout.txt" 2> "$rout/stderr.txt"
 ```
 
-采集操作到此结束。已有有效/部分 perf.data 需要解释时，另派有界离线操作（包络中 PID 留空），读取已核文件，不重跑 record；record 非零不自动否定其中全部样本，report 失败也不反推需要重新采样：
+采集操作到此结束。已有有效/部分 perf.data 需要解释时，另行安排有界离线操作（包络中 PID 留空），读取已核文件，不重跑 record；record 非零不自动否定其中全部样本，report 失败也不反推需要重新采样：
 
 ```bash
 perf_data='/REPLACE/verified/existing-perf.data'
@@ -189,7 +189,7 @@ fi
 
 仅在两份 `cpu.stat` 均有效且同一组身份时执行 delta；缺文件时交缺口，不把 `.gap` 填零。对可见父组同样计算，报告实际覆盖层级；不可见祖先保留限制。v2 `cpu.max` 的 quota/period 是容量约束，不是本窗口实际 CPU；`nr_throttled`/`throttled_usec` 增量只说明对应统计范围的节流，不能直接相加成请求延迟，字段/祖先口径随内核核实。结合 effective cpuset、线程区间统计及进度判断容器受限，不能看全机空闲就排除它。
 
-NUMA先读允许核/内存节点及已安装 `lscpu --extended=CPU,NODE,SOCKET,CORE`、`numactl --show`、`numastat -p "$target_pid"`（各自先核帮助与权限）。`numactl --show` 仅描述运行它的进程策略，不替代目标 PID 的策略；目标策略需目标进程/启动或已核 `/proc/<pid>/numa_maps` 证据。远端节点分配不证明关键路径损失；资源放置实验由协调者在任务私有启动/分配内另派，不修改全局设置。
+NUMA先读允许核/内存节点及已安装 `lscpu --extended=CPU,NODE,SOCKET,CORE`、`numactl --show`、`numastat -p "$target_pid"`（各自先核帮助与权限）。`numactl --show` 仅描述运行它的进程策略，不替代目标 PID 的策略；目标策略需目标进程/启动或已核 `/proc/<pid>/numa_maps` 证据。远端节点分配不证明关键路径损失；资源放置实验由当前 Agent在任务私有启动/分配内另行安排，不修改全局设置。
 
 <a id="timeline"></a>
 ## 4. 主机提交与设备时间线
@@ -211,7 +211,7 @@ printf '%q ' "${cmd[@]}" > "$rout/command.txt"
 <a id="communication"></a>
 ## 5. 通信：先关联服务操作，再决定原生 probe
 
-1. 从已核 service/worker配置及现有启动/通信报告取实际库版本、backend/transport、组成员、设备/NIC路径，配置声明与实际命中分开。只截取对应group/时段，不默认全局 debug；首次开通信日志若需重启由协调者另派生命周期操作。
+1. 从已核 service/worker配置及现有启动/通信报告取实际库版本、backend/transport、组成员、设备/NIC路径，配置声明与实际命中分开。只截取对应group/时段，不默认全局 debug；首次开通信日志若需重启由当前 Agent另行核定并执行生命周期操作。
 2. 在同组、同逻辑 step/collective序号及 dtype/shape/peer/字节范围，关联输入 ready、host enqueue、设备开始/完成、consumer等待。使用已有source-event位置与本地 elapsed；无clock对齐不相减跨host时间戳。晚到转CPU/rank，不能直接把 collective长归网络。
 3. 低成本同窗口链路读数：先确认目标 NIC 的真实 namespace/名称/设备归属，再读下列快照；不是默认遍历全部网卡。
 
@@ -271,7 +271,7 @@ date -u +%FT%TZ > "$rout/scrape.utc"
 
 先核metric help/type/labels与当前版本，选择已知属于目标服务/模型的 Running/Waiting、到达/完成/失败counter、排队/调度时间、input/output token与长度分布、batch占用；保存原快照，提取时保留单位和标签。趋势用已核时间边界的两次快照，先复用已有，再按原预算只补缺的一端，不重做其他采样；counter取有效delta，gauge比较变化，histogram按桶语义分析，不能对累计值直接当区间耗时。无服务字段则交缺口，不编造监控指标名。
 
-客户端慢/流式成批时按同request ID关联客户端发送/首包/末包与网关接入、engine准入/首token/输出事件；先排除客户端连接池/CPU与代理缓冲/慢客户端背压。跨clock不可直接做精确分段。队列持续上升且到达高于完成支持过载假设；还需排除客户端限速与长度差异。已有证据可直接提出一个准入/batching实验；负载扫描另由性能Skill在授权预算内派发，不由抓metrics顺带启动。
+客户端慢/流式成批时按同request ID关联客户端发送/首包/末包与网关接入、engine准入/首token/输出事件；先排除客户端连接池/CPU与代理缓冲/慢客户端背压。跨clock不可直接做精确分段。队列持续上升且到达高于完成支持过载假设；还需排除客户端限速与长度差异。已有证据可直接提出一个准入/batching实验；负载扫描另由性能Skill在授权预算内执行，不由抓metrics顺带启动。
 
 <a id="kv-graph"></a>
 ## 8. KV、抢占、graph 与重新编译
@@ -285,13 +285,13 @@ date -u +%FT%TZ > "$rout/scrape.utc"
 
 设备库存/健康按 inventory 平台选择 `nvidia-smi`、`npu-smi info`、`ppu-smi`、`mx-smi`、`hy-smi`/`hy-smi --showpids` 或 `mthreads-gmi`；只查询已授权设备，当前工具不支持精确范围时先说明输出范围，不扫描别的Host。先核实际版本/帮助，不跨厂商fallback。按同窗口核设备频率/功率/温度、显存与已知使用者、链路错误；单点利用率不是阶段峰值或根因。
 
-主机内存/I/O问题优先复用现成资源报告。需要目标PID区间证据且工具支持时，用CPU节的同样留档方式执行 `pidstat -r -d -p "$target_pid" 1 "$window_s"`，查看major/minor faults、RSS及进程I/O；进程I/O不等于物理磁盘占用，minor fault也不等于从磁盘读页。系统压力/共享NIC/编译负载仅作同窗口上下文，不能把别的进程成本归给服务。发现共享竞争交协调者分配/串行测量，不停止无关任务或清共享cache。
+主机内存/I/O问题优先复用现成资源报告。需要目标PID区间证据且工具支持时，用CPU节的同样留档方式执行 `pidstat -r -d -p "$target_pid" 1 "$window_s"`，查看major/minor faults、RSS及进程I/O；进程I/O不等于物理磁盘占用，minor fault也不等于从磁盘读页。系统压力/共享NIC/编译负载仅作同窗口上下文，不能把别的进程成本归给服务。发现共享竞争交当前 Agent分配/串行测量，不停止无关任务或清共享cache。
 
 <a id="return"></a>
 ## 10. 解释、停止与回到排序
 
 每次交回：问题/原假设与反例、所选最低成本方法、实际输入/命令/窗口/版本、各报告有效性与覆盖（和结论充分性分开）、支持/反对/unknown、关键路径/暴露等待及新增成本或待测项、产物路径/SHA、预算消耗/停止与重开条件。权限/工具/符号/关键字段不足、报告无新增决策价值或预算耗尽就停止同缺口升级，保留部分有效证据；不无限换工具重采。
 
-协调者在同一 C2/规划点明确该结果使哪项CPU/通信/rank/调度/KV/graph候选采纳、降级或暂缓，选择首个单变量实验与跨阶段守护。已有证据足够可以直接实验；报告归档不等于消费，采集完成不自动触发新benchmark。实现/局部筛选、批次集成和正式精度/性能仍按D0/D6/D7，不能用CPU降低、collective更短或rank更匀代替无profiler服务净收益。
+当前 Agent在同一 C2/规划点明确该结果使哪项CPU/通信/rank/调度/KV/graph候选采纳、降级或暂缓，选择首个单变量实验与跨阶段守护。已有证据足够可以直接实验；报告归档不等于消费，采集完成不自动触发新benchmark。实现/局部筛选、批次集成和正式精度/性能仍按D0/D6/D7，不能用CPU降低、collective更短或rank更匀代替无profiler服务净收益。
 
 命令语法核对入口：[sysstat pidstat 源手册](https://github.com/sysstat/sysstat/blob/master/man/pidstat.1)、[py-spy配置源码](https://github.com/benfred/py-spy/blob/master/src/config.rs)、[Linux perf record](https://github.com/torvalds/linux/blob/master/tools/perf/Documentation/perf-record.txt)、[perf report](https://github.com/torvalds/linux/blob/master/tools/perf/Documentation/perf-report.txt)、[cgroup v2](https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html)、[proc](https://docs.kernel.org/filesystems/proc.html)、[curl](https://curl.se/docs/manpage.html)。这些不是目标版本能力/权限证明，执行前仍以安装版帮助和实际报告为准。

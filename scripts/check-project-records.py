@@ -11,6 +11,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import case_records
 
 
+REMOTE_REFERENCE = re.compile(r'(?<![\w.])(?:/public-flash|/mnt/nfs|/data)/[A-Za-z0-9._/-]{2,}')
+
+
 def load_state(path):
     return case_records.load(path)
 
@@ -53,11 +56,16 @@ def process_files(root, public_scripts=()):
 def check(root):
     errors, warnings = [], []
     identities = {}
+    policy_cases = {}
     for path in sorted((root / 'models').rglob('state.yml')):
         if path.parent.name not in ('baseline', 'optimize', 'acceptance') or 'history' in path.parts:
             continue
         try:
             state = load_state(path)
+            _, remote_warnings = case_records.validate_remote(state)
+            warnings.extend(f'{path}: {message}' for message in remote_warnings)
+            if path.parent.name == 'optimize' and state.get('remote_policy_version') is not None:
+                policy_cases[str(path.parent.parent)] = state
             if state['schema_version'] == 4:
                 identity = state['identity']
                 if identity['case_id'] != path.parent.parent.name or state['stage'] != path.parent.name:
@@ -83,6 +91,22 @@ def check(root):
                     errors.append(f'{readme}: missing point link {name}')
         except (OSError, ValueError, TypeError, KeyError, yaml.YAMLError) as exc:
             errors.append(f'{path}: {exc}')
+    for case_root, state in policy_cases.items():
+        if state.get('remote_scope') == 'local-only':
+            for doc in sorted(Path(case_root).rglob('*.md')):
+                if 'history' in doc.parts:
+                    continue
+                match = REMOTE_REFERENCE.search(doc.read_text(errors='ignore'))
+                if match:
+                    errors.append(f'{doc}: references remote path {match.group(0)} but the record declares '
+                                  'remote_scope: local-only; obtain a user-authorized remote_work_root first')
+        elif state.get('remote_scope') == 'remote':
+            remote_root = (state.get('remote_work_root') or '').rstrip('/')
+            for row in state.get('experiments') or []:
+                evidence = row.get('evidence')
+                if isinstance(evidence, str) and evidence.startswith('/') and remote_root                         and not evidence.startswith(remote_root + '/'):
+                    warnings.append(f'{case_root}: {row.get("experiment_id")} evidence outside the declared '
+                                    f'remote_work_root: {evidence}')
     for root_case in identities:
         for stage in case_records.STAGES:
             for name in ('state.yml', 'README.md'):

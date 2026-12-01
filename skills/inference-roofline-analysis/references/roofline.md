@@ -30,7 +30,7 @@ TTFT、TPOT/ITL 包含的排队、调度和网络成本另列，不能直接代�
 ## 2. 按问题检查证据，明确能力与补证需求
 
 按当前问题检查已有证据：时间线及经核验的服务/依赖事件可解释设备关键路径、主机间隙、通信及重叠；
-代表性 kernel/graph/range 的硬件计数器解释受限资源，实际 shape/算法与设备计时也可形成有边界估算。不是每个问题都需要两类证据齐备；仅有 CPU/等待证据且 Roofline 不会改变方向时，向协调者返回不适用原因和系统诊断分支，不强制补设备数据。
+代表性 kernel/graph/range 的硬件计数器解释受限资源，实际 shape/算法与设备计时也可形成有边界估算。不是每个问题都需要两类证据齐备；仅有 CPU/等待证据且 Roofline 不会改变方向时，向当前 Agent返回不适用原因和系统诊断分支，不强制补设备数据。
 以下采集说明用于定义交给 Profiling Skill 的补证任务，不意味着本分析 Skill 可自行重启服务、启动 workload 或采集。
 保留原始报告、导出数据、过滤条件、工具版本、命令和采集范围；抽样热点的结果不得标成全阶段覆盖。
 
@@ -73,7 +73,7 @@ ncu --target-processes all --nvtx --nvtx-include "decode/" \
 
 按任务预算进一步限定 kernel/launch/range，验证子进程、rank、graph 覆盖和实际命中。
 Tensor Core kernel 要选择安装版本支持且与该精度匹配的 Tensor Roofline section；普通 FP32/FP64 图不能代替它。
-示例不提供任意运行中服务的自动接管或重启能力，服务调整仍按原有委派与生命周期规则执行。
+示例不提供任意运行中服务的自动接管或重启能力，服务调整仍按原有授权与生命周期规则执行。
 
 其他平台先核实厂商工具、芯片和当前安装版本支持的计数器/范围/导出方式，建立同语义映射。
 不把 NVIDIA 指标名、NVTX 或 CUDA replay 参数直接移植到 MetaX、PPU、Ascend、Hygon、Moore Threads。
@@ -82,10 +82,10 @@ Tensor Core kernel 要选择安装版本支持且与该精度匹配的 Tensor Ro
 可用 shape 估算 FLOPs、最低流量与设备计时提出候选，但标记 `estimated`；无法确定的项留 `unknown/incomplete`。
 缺口只限制相应归因/效率声明，不阻止依据独立有效证据开展已授权实验；既有正确性与性能验收要求保持有效。
 
-仅缺计数器时保留已有有效时间线（如有），由主协调者派发 Profiling 的 native report 补证分支；不重新运行 trace runner 来满足 counter 请求。没有时间线时用原生报告的 workload/range/call 身份绑定局部分析，不要求不存在的 timeline ID。
+仅缺计数器时保留已有有效时间线（如有），由当前 Agent执行 Profiling 的 native report 补证分支；不重新运行 trace runner 来满足 counter 请求。没有时间线时用原生报告的 workload/range/call 身份绑定局部分析，不要求不存在的 timeline ID。
 原生报告的指标/单位、调用范围、rank/shape、计时、graph/backend 与采集条件由 Profiling 核验，Roofline 消费其结果并判断当前问题的覆盖充分性，不为补齐全部字段重新采集；与旧时间线的关联仅在其存在时适用。
 相同或覆盖该需求的任务在途时引用原任务回收点；已确认能力缺口或补证无新增有效数据时返回有边界结论与重新打开条件。
-去重、局部失效和原调用返回点统一见 [SOP C5](../../../docs/performance-optimization-sop.md#c5-用-roofline-连接瓶颈证据与下一步实验)，按问题/绑定/范围/缺口匹配而非文件名或 Skill 名；没有可消除缺口或改变待定决策的新证据/前提时，不重开相同已耗尽请求。补证结果交回协调者，不直接触发新 benchmark 或下一 Skill，不因交接启动第二份采集或重置总预算。
+去重、局部失效和原调用返回点统一见 [SOP C5](../../../docs/performance-optimization-sop.md#c5-用-roofline-连接瓶颈证据与下一步实验)，按问题/绑定/范围/缺口匹配而非文件名或 Skill 名；没有可消除缺口或改变待定决策的新证据/前提时，不重开相同已耗尽请求。补证结果交回当前 Agent，不直接触发新 benchmark 或下一 Skill，不因交接启动第二份采集或重置总预算。
 
 ## 3. 统一 FLOPs、流量、时间和屋顶的口径
 
@@ -235,17 +235,17 @@ TTFT/ITL 的尾部百分位、开放负载排队、goodput 和持续吞吐不直
 | 热点 `I < I_ridge`、HBM 接近屋顶且位于关键路径 | 减少冗余 copy/KV 搬运（`framework`）；已有更少流量实现（`operator/replace`）；融合/复用（`operator/improve`） | 固定 shape 只改一项；检查 `Q` 是否下降、完整调用是否变快；守护临时内存、数值和 Mixed ITL |
 | GEMM `I > I_ridge`、计算管线接近对应屋顶 | 比较已有 backend（`operator/replace`）；减少无效工作、布局或 tile 改善（`operator/improve`） | 固定 dtype/shape 对比完整调用，核验有用/执行 FLOPs、实际命中及转换成本；守护 Decode |
 | 计算和 HBM 都低，kernel 内等待高 | 并行度、依赖链、L2/shared、指令吞吐与访存并发（`operator/improve`） | 只变一个资源/布局参数，用 occupancy/stall/分层计数检验；不能直接断言 HBM 已跑满 |
-| kernel 内效率高，但阶段有明显空隙或无效 padding | 先由协调者按系统诊断区分 CPU 工作/等待、graph、调度/batch 与执行组织（`framework`） | 对已有证据支持的机制只改一项，核验间隙/有效 token 与原始 shape；不从设备空隙直接断言 CPU 热点，守护 KV 容量、TTFT/ITL |
+| kernel 内效率高，但阶段有明显空隙或无效 padding | 由当前 Agent按系统诊断区分 CPU 工作/等待、graph、调度/batch 与执行组织（`framework`） | 对已有证据支持的机制只改一项，核验间隙/有效 token 与原始 shape；不从设备空隙直接断言 CPU 热点，守护 KV 容量、TTFT/ITL |
 | HBM 字节随上下文显著增长，Attention 成为关键路径热点 | KV 访问 backend（`operator/replace`）或布局/融合（`operator/improve`） | 固定上下文、batch、KV dtype 比较完整调用；量化需独立数值/精度验证，不默认修改权重或 tokenizer |
-| 慢 rank、collective 或通信组织支配关键路径 | 返回协调者按系统诊断区分晚到 CPU/工作量偏斜、传输与重叠；证据支持后才选通信组织/布局（`framework`）或 collective 替换（`operator/replace`） | 同组/迭代绑定工作量、消息与时钟边界，不用 HBM 图解释通信；保持授权资源预算，只对已支持机制隔离一项改变 |
+| 慢 rank、collective 或通信组织支配关键路径 | 返回当前 Agent按系统诊断区分晚到 CPU/工作量偏斜、传输与重叠；证据支持后才选通信组织/布局（`framework`）或 collective 替换（`operator/replace`） | 同组/迭代绑定工作量、消息与时钟边界，不用 HBM 图解释通信；保持授权资源预算，只对已支持机制隔离一项改变 |
 | 仅 Mixed 中 Decode ITL 恶化 | chunk、token 预算或调度（`framework`） | 固定混合到达序列只扫一项；共同看 TTFT、ITL、吞吐和排队，不能只优化阶段均值 |
 
 每个方向至少保留一种竞争解释。按关键路径贡献、可消除比例、生产 shape 命中率、证据强度、成本和风险排序。
 大 batch 改善权重复用可能恶化单请求时延、KV 容量或排队；短输入/缓存前缀后的 Prefill 也可能像 Decode。
-算子方案返回主协调者，由其复用已有算子任务或另派 `$key-operator-opt` 并检查 SOP C4 的编译器能力候选；不从子分析反向重启调用者。框架与算子组合拆成关联实验，不相加收益。
+当前 Agent 根据算子方案复用已有实验或调用 `$key-operator-opt` 并检查 SOP C4 的编译器能力候选；不因单项分析另行重启原工作流。框架与算子组合拆成关联实验，不相加收益。
 先验证数值/dispatch 与目标 graph capture、至少两次 replay，再按既有精度触发规则和无 profiler 性能 Skill 晋级。
 比较包含转换、临时张量、同步、通信与 dispatch 的完整成本，阶段专项必须回到当前目标 Mixed 验证并守护另一阶段。
-保留改动后先复用当前有效证据检查热点迁移；仅有决策相关采集缺口且有可比旧证据时建议 `reprofile`，否则只建议必要的 `capture` 并标记比较边界。由协调者派发并在原规划点更新 Roofline 假设、证据缺口和下一轮排名。
+保留改动后先复用当前有效证据检查热点迁移；仅有决策相关采集缺口且有可比旧证据时建议 `reprofile`，否则只建议必要的 `capture` 并标记比较边界。由当前 Agent 安排执行并在原规划点更新 Roofline 假设、证据缺口和下一轮排名。
 
 ## 6. 测量扰动和落盘要求
 

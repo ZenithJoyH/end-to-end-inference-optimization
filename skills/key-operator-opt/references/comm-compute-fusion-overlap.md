@@ -4,7 +4,7 @@
 
 ## 1. 触发与机制分类
 
-若通信长或跨 rank 等待可能由 CPU 提交迟、quota/NUMA、rank 工作量偏斜或上游 producer 慢造成，先用已有证据区分 arrival skew；collective 长不等于传输慢。只有未解决且会改变候选的该类问题，才由协调者复用 Profiling [CPU/通信/rank 分支](../../inference-profiling/references/system-bottlenecks.md)，而不是先加 stream 或融合。kernel 内预取等无关分支或已有足够排除证据时不新增 CPU/rank 诊断。缺少精确关键路径时保留假设和上界，可提出小证伪实验，不能编造收益。
+若通信长或跨 rank 等待可能由 CPU 提交迟、quota/NUMA、rank 工作量偏斜或上游 producer 慢造成，先用已有证据区分 arrival skew；collective 长不等于传输慢。只有未解决且会改变候选的该类问题，才由当前 Agent复用 Profiling [CPU/通信/rank 分支](../../inference-profiling/references/system-bottlenecks.md)，而不是先加 stream 或融合。kernel 内预取等无关分支或已有足够排除证据时不新增 CPU/rank 诊断。缺少精确关键路径时保留假设和上界，可提出小证伪实验，不能编造收益。
 
 | 机制 | 匹配信号与改善机制 | 分类与首个单变量实验 |
 |---|---|---|
@@ -48,7 +48,7 @@ NVIDIA 的 [NCCL stream 语义](https://docs.nvidia.com/deeplearning/nccl/archiv
 
 **入选前补齐。** 快速部分通过后，才对入选实现补齐适用的多 rank/group、真实 shape 分布、dtype/layout、边界/非整分尾块、空 token/空专家、alias/workspace 与 fallback 行为。以独立 oracle 比较最终消费结果及必要中间状态，覆盖归约顺序、累加精度、量化 scale/舍入、routing/permutation/权重等原契约；不能只验证通信字节相同。适用 graph 完成 capture 和至少两次变输入 replay，核验 flags 重置、buffer 生命周期、真实路径和无漏算/旧数据。绑定未失效的成功局部检查可复用，不每个 tile 重跑完整矩阵。
 
-现有证据足够就直接筛选。仅对会改变选择的能力、时间或多 rank 覆盖缺口，向原协调者返回最小诊断请求；按 C5 复用已有/在途/不可用证据及原预算。无须每 trial 新 trace、完整硬件计数器或 Roofline；不可用项保留 unknown 和重开条件，不自行开第二轮采集/规划。
+现有证据足够就直接筛选。仅对会改变选择的能力、时间或多 rank 覆盖缺口，向原当前 Agent返回最小诊断请求；按 C5 复用已有/在途/不可用证据及原预算。无须每 trial 新 trace、完整硬件计数器或 Roofline；不可用项保留 unknown 和重开条件，不自行开第二轮采集/规划。
 
 ## 4. 条件性首试示例
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Case-scoped local records, compact views and portable backups; no remote IO."""
 import argparse
+from datetime import date
 import hashlib
 import json
 import math
@@ -13,6 +14,19 @@ import yaml
 STAGES = ('baseline', 'optimize', 'acceptance')
 IDENTITY_FIELDS = ('case_id', 'model', 'platform', 'host', 'baseline_id', 'topology')
 START, END = '<!-- e2e:summary:start -->', '<!-- e2e:summary:end -->'
+
+# A remote working directory is a user authorization, never an agent choice. Records
+# stamped with this policy version must declare either a user-provided/inherited root
+# with provenance, or an explicit local-only scope.
+RECORDS_POLICY_VERSION = 2
+REMOTE_SCOPES = ('remote', 'local-only')
+REMOTE_ROOT_SOURCES = ('user', 'inherited')
+REMOTE_DENY_ROOTS = frozenset({'/', '/root', '/home', '/Users', '/public-flash',
+                               '/public-flash/jinghao', '/mnt', '/mnt/nfs', '/mnt/nfs/users',
+                               '/data', '/opt', '/tmp', '/share', '/shared'})
+REMOTE_HOME_ROOT = re.compile(r'^/(?:home|Users)/[^/]+$')
+REMOTE_WEIGHT_ROOT = re.compile(r'^/public-flash/models/[^/]+$')
+REMOTE_DATE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 
 
 class UniqueLoader(yaml.SafeLoader):
@@ -30,6 +44,114 @@ def mapping(loader, node, deep=False):
 
 
 UniqueLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, mapping)
+
+
+def remote_path_problem(path, label='remote_work_root'):
+    """Return why a path cannot be a remote task root, or None when it is acceptable."""
+    if not isinstance(path, str) or not path.strip():
+        return f'{label} must be a nonempty absolute path string'
+    if not path.startswith('/'):
+        return f'{label} must be absolute: {path!r}'
+    if any(ch in path for ch in ('~', '$', '*', '?', '[', ']', '{', '}')):
+        return f'{label} must not contain ~, environment variables or globs: {path!r}'
+    parts = PurePosixPath(path).parts
+    normalized = '/' + '/'.join(parts[1:]) if len(parts) > 1 else '/'
+    if any(part in ('.', '..', '') for part in parts[1:]):
+        return f'{label} must not contain . or .. segments: {path!r}'
+    if normalized != path:
+        return f'{label} must be a normalized path without trailing or duplicate separators: {path!r}'
+    if normalized in REMOTE_DENY_ROOTS:
+        return f'{label} is too broad to be a task directory: {normalized}'
+    if REMOTE_HOME_ROOT.match(normalized):
+        return f'{label} must name a task workspace, not a home directory root: {normalized}'
+    if REMOTE_WEIGHT_ROOT.match(normalized):
+        return f'{label} must not be a model weight root: {normalized}'
+    if normalized.startswith('/public-flash/') and len(parts) < 4:
+        return f'{label} under /public-flash must stay below the user workspace: {normalized}'
+    return None
+
+
+def validate_remote(state):
+    """Validate the remote-workdir declaration of a record.
+
+    Returns (problems, warnings). Problems make a policy-versioned record invalid; warnings
+    flag legacy records and inherited roots that still need an explicit user confirmation.
+    """
+    problems, warnings = [], []
+    policy = state.get('remote_policy_version')
+    if policy is None:
+        # Legacy records are never migrated implicitly: they may keep a remote root, but a root
+        # without provenance still needs an explicit user confirmation before the next write.
+        if 'remote_work_root' in state:
+            source = state.get('remote_authorized_by')
+            if source not in REMOTE_ROOT_SOURCES or not isinstance(state.get('remote_authorized_at'), str):
+                warnings.append('legacy record declares remote_work_root without user-authorization '
+                                'provenance; confirm the root with the user before the next remote write')
+            elif source == 'inherited':
+                warnings.append('legacy record inherits its remote root; confirm with the user before '
+                                'creating new remote directories')
+        return problems, warnings
+    if type(policy) is not int or policy < RECORDS_POLICY_VERSION:
+        return [f'remote_policy_version must be an integer >= {RECORDS_POLICY_VERSION}'], warnings
+    scope = state.get('remote_scope')
+    if scope not in REMOTE_SCOPES:
+        return ['remote_policy_version 2 requires remote_scope: remote|local-only; the agent may not '
+                'leave the remote decision implicit'], warnings
+    root = state.get('remote_work_root')
+    if scope == 'local-only':
+        if root not in (None, ''):
+            problems.append('remote_scope local-only requires remote_work_root: null')
+        return problems, warnings
+    problem = remote_path_problem(root)
+    if problem:
+        return problems + [problem], warnings
+    source = state.get('remote_authorized_by')
+    if source not in REMOTE_ROOT_SOURCES:
+        problems.append('remote_work_root requires remote_authorized_by: user|inherited; an agent may '
+                        'not choose a remote working directory on its own')
+    elif source == 'inherited':
+        origin = state.get('remote_inherited_from')
+        if not isinstance(origin, str) or not origin.strip():
+            problems.append('remote_authorized_by: inherited requires remote_inherited_from '
+                            '(origin case id or record path)')
+        else:
+            warnings.append(f'remote root inherited from {origin}; confirm with the user before '
+                            'creating new remote directories')
+    authorized_at = state.get('remote_authorized_at')
+    if not isinstance(authorized_at, str) or not REMOTE_DATE.match(authorized_at):
+        problems.append('remote_work_root requires remote_authorized_at: YYYY-MM-DD')
+    case_dir = state.get('remote_case_dir')
+    if case_dir not in (None, ''):
+        problem = remote_path_problem(case_dir, 'remote_case_dir')
+        if problem:
+            problems.append(problem)
+        elif case_dir == root:
+            problems.append('remote_case_dir must be a case subdirectory, not the work root itself')
+        elif not case_dir.startswith(root.rstrip('/') + '/'):
+            problems.append(f'remote_case_dir must live under remote_work_root: {case_dir}')
+    if state.get('remote_root_verified') is True and not isinstance(state.get('remote_verified_at'), str):
+        problems.append('remote_root_verified requires remote_verified_at')
+    return problems, warnings
+
+
+def remote_declaration(remote, authorized_at=None):
+    """Build and validate the policy block written into every stage of a new case."""
+    if not isinstance(remote, dict) or remote.get('scope') not in REMOTE_SCOPES:
+        raise ValueError("remote declaration requires an explicit scope: remote|local-only")
+    value = {'remote_policy_version': RECORDS_POLICY_VERSION, 'remote_scope': remote['scope']}
+    if remote['scope'] == 'local-only':
+        value['remote_work_root'] = None
+        return value
+    value['remote_work_root'] = remote.get('work_root')
+    value['remote_authorized_by'] = remote.get('authorized_by')
+    if remote.get('inherited_from'):
+        value['remote_inherited_from'] = remote['inherited_from']
+    value['remote_authorized_at'] = (authorized_at or remote.get('authorized_at')
+                                     or date.today().isoformat())
+    problems, _ = validate_remote(value)
+    if problems:
+        raise ValueError('; '.join(problems))
+    return value
 
 
 def load(path):
@@ -63,10 +185,14 @@ def load(path):
             if 'value' not in row or (number is not None and
                     (type(number) not in (int, float) or not math.isfinite(number))):
                 raise ValueError('metric value must be finite or explicitly null')
+        problems, _ = validate_remote(value)
+        if problems:
+            raise ValueError('remote declaration invalid: ' + '; '.join(problems))
     return value
 
 
-def init_case(directory, identity):
+def init_case(directory, identity, *, remote):
+    """Create a new case. The remote working directory is a user decision and cannot be omitted."""
     directory = Path(directory)
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}', identity['case_id']):
         raise ValueError('case-id must be a safe directory identifier')
@@ -74,6 +200,7 @@ def init_case(directory, identity):
         raise ValueError('root directory basename must equal case-id')
     if any(not isinstance(identity.get(k), str) or not identity[k].strip() for k in IDENTITY_FIELDS):
         raise ValueError('all identity fields are required, including explicit topology')
+    declaration = remote_declaration(remote)
     directory.mkdir(parents=True, exist_ok=False)
     for stage in STAGES:
         folder = directory / stage
@@ -81,6 +208,7 @@ def init_case(directory, identity):
         value = {'schema_version': 4, 'identity': identity, 'stage': stage,
                  'current': {'status': 'not_run', 'candidate': None, 'next_action': None},
                  'experiments': [], 'metrics': []}
+        value.update(declaration)
         (folder / 'state.yml').write_text(yaml.safe_dump(value, allow_unicode=True, sort_keys=False))
         (folder / 'README.md').write_text(f'# {identity["case_id"]} / {stage}\n\n{START}\n{END}\n')
         render(folder / 'state.yml', folder / 'README.md')
@@ -285,6 +413,14 @@ def main():
     init.add_argument('--root', required=True, type=Path)
     for name in IDENTITY_FIELDS:
         init.add_argument('--' + name.replace('_', '-'), required=True)
+    init.add_argument('--remote-scope', required=True, choices=REMOTE_SCOPES,
+                      help='remote: the user gave/confirmed a root; local-only: no remote writes this case')
+    init.add_argument('--remote-work-root',
+                      help='absolute path the USER specified or confirmed on the target host')
+    init.add_argument('--remote-authorized-by', choices=REMOTE_ROOT_SOURCES,
+                      help='user: given for this task; inherited: a root the user already authorized')
+    init.add_argument('--remote-inherited-from', help='origin case id or record path for an inherited root')
+    init.add_argument('--remote-authorized-at', help='YYYY-MM-DD when the user authorized the root')
     for operation in ('summary', 'render'):
         sub = commands.add_parser(operation)
         sub.add_argument('--state', required=True, type=Path)
@@ -302,7 +438,11 @@ def main():
     args = p.parse_args()
     try:
         if args.operation == 'init':
-            init_case(args.root, {k: getattr(args, k) for k in IDENTITY_FIELDS})
+            init_case(args.root, {k: getattr(args, k) for k in IDENTITY_FIELDS},
+                      remote={'scope': args.remote_scope, 'work_root': args.remote_work_root,
+                              'authorized_by': args.remote_authorized_by,
+                              'inherited_from': args.remote_inherited_from,
+                              'authorized_at': args.remote_authorized_at})
             result = {'created': str(args.root)}
         elif args.operation == 'summary': result = summary(args.state, full=args.full)
         elif args.operation == 'detail': result = read_detail(args.state, args.pointer)

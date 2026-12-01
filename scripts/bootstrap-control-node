@@ -3,9 +3,8 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 venv_dir="${repo_root}/.venv"
-# Prefer system Python; the Codex runtime path stays as a fallback so the same
-# script works in Codex environments. dsh environments normally use system
-# Python or an explicit PYTHON_BIN.
+# Prefer system Python and keep the bundled Codex runtime as a fallback.
+# Set PYTHON_BIN to select an interpreter explicitly.
 codex_python="${HOME}/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3"
 python_bin="${PYTHON_BIN:-}"
 
