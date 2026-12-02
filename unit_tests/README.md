@@ -39,3 +39,7 @@ PYTHONPYCACHEPREFIX=/tmp/e2e-eval-pycache \
 它们使用合成时间线、显式分页/shape、临时本地索引和 help 快照，覆盖跨 rank/跨流长尾、
 未知边界与裁剪、审阅等级、hybrid KV 组/块对齐、算法计算量及离线 flag 识别。
 这些测试不联网、不启动服务；工具报告均为诊断 sidecar，不能替代原生精度或性能验收。
+
+`test_case_decisions.py`、`test_paired_statistics.py`、`test_optimization_replay.py` 分别覆盖
+原文/SHA/边界保留、精确配对区间和原生冻结/顺序检查、历史任务包隔离与双臂逐题判断。
+回放测试使用固定答案，统计测试使用合成测量，不证明 Agent 效能或设备性能收益。

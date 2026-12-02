@@ -2,6 +2,9 @@
 
 [项目首页](../README.md) · [文档总导航](../docs/README.md) · [技能索引](../skills/README.md)
 
+工具与流程版本的离线评估见[历史案例回放](../docs/optimization-learning.md#3-历史案例回放)。
+它与模型精度/性能验收分开，使用 `scripts/optimization_replay.py` 和公开的开发题集。
+
 正式流程和例外边界由 [SOP](../docs/performance-optimization-sop.md) 管理。配置字段、可比性和记录格式见 [实验契约](../docs/experiment-contract.md)。本页维护实际命令，不重复定义验收政策。
 
 当前 Agent 按 [AGENTS.md 第 5.5 节](../AGENTS.md#55-单-agent-执行与恢复)及 [Skills 项目契约](../docs/skills-project-contract.md#skill-方法与执行边界)编写评测配置、取证和定位故障。授权、输入和前置门禁确认后，使用现成评测、profiling 与原生校验工具核验结果。人工产物经相同入口验证后复用。

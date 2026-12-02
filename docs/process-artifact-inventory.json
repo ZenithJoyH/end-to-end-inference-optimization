@@ -18,6 +18,7 @@
     "scripts/health-check",
     "scripts/inventory",
     "scripts/launch_receipt.py",
+    "scripts/optimization_replay.py",
     "scripts/playbook",
     "scripts/project_gates.py",
     "scripts/runtime_evidence.py",

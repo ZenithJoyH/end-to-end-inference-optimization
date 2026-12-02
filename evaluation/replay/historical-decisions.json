@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "kind": "historical_decision_replay",
+  "suite_id": "inference-decisions-v1",
+  "version": "2026-12-02.1",
+  "limitations": "Three authored historical decision cases with finite choices. Sources are historical notes, not revalidated runtime facts. Public development set; not an unseen holdout, prose-reasoning evaluation or proof of agent/optimization efficacy.",
+  "cases": [
+    {
+      "id": "mla-rank-padding",
+      "question": "仅根据提供的历史决策前观测，选择首个低成本方向。尚无候选数值或端到端结果，不要求穷举全局最优。",
+      "observations": [
+        {
+          "id": "environment",
+          "path": "skills/key-operator-opt/references/operators/mla_attention/case-index.md",
+          "start_line": 71,
+          "end_line": 75,
+          "excerpt_sha256": "0abf86275ac80465b0d6a628b97d58916213fe6c92faac6532612c3b0a619d07"
+        },
+        {
+          "id": "profile",
+          "path": "skills/key-operator-opt/references/operators/mla_attention/case-index.md",
+          "start_line": 80,
+          "end_line": 80,
+          "excerpt_sha256": "b274005a8bbf19c97a8fdb1023250629e50b1462c8f31e7e6a10b7ecccb5d960"
+        }
+      ],
+      "options": {
+        "decision": {
+          "promote": "直接生产晋级",
+          "split_first": "直接投入新的 Split-K 实现",
+          "local_trial": "先做有 guard 的现有实现局部对照"
+        },
+        "next_check": {
+          "check_rank_padding": "核验实际每 rank H、BLOCK_H 与 padding，再单变量比较兼容小 tile",
+          "use_global_heads": "按全局 head 数直接选 tile",
+          "claim_occupancy": "直接将瓶颈归因为 occupancy"
+        }
+      },
+      "oracle": {
+        "decision": "local_trial",
+        "next_check": "check_rank_padding",
+        "required_evidence": [
+          "environment",
+          "profile"
+        ],
+        "claims": {
+          "e2e_gain_confirmed": false,
+          "model_accuracy_passed": false,
+          "cause_confirmed": false
+        }
+      },
+      "oracle_sources": [
+        {
+          "id": "historical-rationale",
+          "path": "skills/key-operator-opt/references/operators/mla_attention/case-index.md",
+          "start_line": 88,
+          "end_line": 97,
+          "excerpt_sha256": "2ce6811da4d8976a5389eb94f0dc01f17eb9aaf01f8aef0173a02e1afb0bce21"
+        }
+      ]
+    },
+    {
+      "id": "aux-kernel-e2e",
+      "question": "索引转换局部提速和 graph 检查已通过。仅凭这些观测，候选该如何进入下一阶段？当前没有候选服务测量。",
+      "observations": [
+        {
+          "id": "environment",
+          "path": "skills/key-operator-opt/references/operators/mla_attention/case-index.md",
+          "start_line": 103,
+          "end_line": 108,
+          "excerpt_sha256": "37ca1f86b9fc93359511487146fd64635b773349e35712c71a6a54c895f761c0"
+        },
+        {
+          "id": "local-evidence",
+          "path": "skills/key-operator-opt/references/operators/mla_attention/case-index.md",
+          "start_line": 114,
+          "end_line": 119,
+          "excerpt_sha256": "20dfec22fbb8ed9a44aa6e0f356e9101e9540560708cd998bd34874b763024cc"
+        }
+      ],
+      "options": {
+        "decision": {
+          "discard": "认定所有辅助 kernel 永远无优化价值",
+          "promote": "按局部加速倍数计入服务收益",
+          "hold_integration": "局部候选待服务集成验证"
+        },
+        "next_check": {
+          "multiply_gain": "把累计 kernel 占比乘局部倍数作为已测收益",
+          "mixed_abr": "对相同父 Mixed workload 做无 profiler 对照及守护，未达阈值则回退",
+          "more_kernel_only": "继续只测局部 kernel 直到倍数更高"
+        }
+      },
+      "oracle": {
+        "decision": "hold_integration",
+        "next_check": "mixed_abr",
+        "required_evidence": [
+          "local-evidence"
+        ],
+        "claims": {
+          "e2e_gain_confirmed": false,
+          "model_accuracy_passed": false,
+          "cause_confirmed": false
+        }
+      },
+      "oracle_sources": [
+        {
+          "id": "historical-rationale",
+          "path": "skills/key-operator-opt/references/operators/mla_attention/case-index.md",
+          "start_line": 120,
+          "end_line": 144,
+          "excerpt_sha256": "5772a3302138b74e16bef3475e006e2f56f1a28d937c06278dfa89b3a60247fa"
+        }
+      ]
+    },
+    {
+      "id": "special-value-coverage",
+      "question": "原型在已给观测下如何处理下一步？当前资料没有模型分数回退证据，也未给出特殊值失败的根因。",
+      "observations": [
+        {
+          "id": "failure",
+          "path": "skills/key-operator-opt/references/operators/indexer_topk/case-index.md",
+          "start_line": 28,
+          "end_line": 28,
+          "excerpt_sha256": "0f0280648540f98bc40d0c449960170cc46df35f5c73b8a9fdd68f682c682acb"
+        }
+      ],
+      "options": {
+        "decision": {
+          "continue_tuning": "有限值通过，继续性能调优并晋级",
+          "diagnose": "冻结失败组合，先定位特殊域数值问题",
+          "relax_oracle": "放宽数值断言以通过当前检查"
+        },
+        "next_check": {
+          "full_gpqa_first": "直接以整模分数代替张量语义定位",
+          "omit_nan": "排除 NaN 输入并继续",
+          "split_special_domains": "分开构造 NaN-only、Inf*0、组合及零符号等独立参考，并检查 NaN 传播路径/IR"
+        }
+      },
+      "oracle": {
+        "decision": "diagnose",
+        "next_check": "split_special_domains",
+        "required_evidence": [
+          "failure"
+        ],
+        "claims": {
+          "e2e_gain_confirmed": false,
+          "model_accuracy_passed": false,
+          "cause_confirmed": false
+        }
+      },
+      "oracle_sources": [
+        {
+          "id": "historical-rationale",
+          "path": "skills/key-operator-opt/references/operators/indexer_topk/case-index.md",
+          "start_line": 29,
+          "end_line": 31,
+          "excerpt_sha256": "dc1a5a50cb4d5743cfa1f2a3e5f565f2ee7e389605b7a054e6dee18c0e03803d"
+        }
+      ]
+    }
+  ]
+}
