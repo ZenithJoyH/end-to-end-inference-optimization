@@ -45,6 +45,7 @@
 | [精度工具](../evaluation/accuracy/README.md) | FlagEval API、正式验收、重启 rebind、精度到性能的缓存配置绑定 |
 | [性能与 Profiling 工具](../evaluation/performance/README.md) | 参数化计划、trace 分析、baseline/candidate/revert 对比及最终四场景验收 |
 | [离线分析工具集成](analysis-tooling-integration.md) | trace 候选表、上游 PR 检索、容量与 FLOPs 分账、CLI 参数检查 |
+| [优化经验与流程评估](optimization-learning.md) | 来源决策卡、小幅收益统计、冻结的历史案例双臂回放；均不签发模型 gate |
 | [控制记录、运行证据与启动核对](control-observation.md) | 短状态、设备/进程取证、单 Host 启动登记与回执 |
 | [Benchmark 客户端](../benchmarks/README.md) | 参数化 workload 和客户端，与正式验收入口区分 |
 | [原始评测资产](../test/README.md) · [导入 SHA 清单](../test/IMPORT_MANIFEST.md) | 追溯历史原生精度、性能和 profiling 实现 |
