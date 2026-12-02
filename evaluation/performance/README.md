@@ -1,5 +1,9 @@
 # 性能工具
 
+小幅收益的可选[统计报告](../../docs/optimization-learning.md#2-小幅收益统计报告)使用
+`paired_statistics.py` 重验已有原生比较，不改变 verdict；新实验可在计划中预冻结 `paired_design`，
+由原 runner 保存设计与执行窗口。没有预声明配对的历史结果只作非配对描述。
+
 端到端优化任务由 [推理性能评测技能](../../skills/inference-performance-evaluation/SKILL.md) 选择 baseline、targeted、checkpoint 或 formal 无 profiler 测量，由 [推理 Profiling 技能](../../skills/inference-profiling/SKILL.md) 选择 capture、analyze 或 reprofile 诊断；本目录仍是实际命令、能力边界和工具语义的唯一维护位置。
 
 | 工具 | 用途与范围 |

@@ -10,6 +10,7 @@ import shlex
 import shutil
 from statistics import median
 import subprocess
+import time
 from urllib.parse import urlparse
 
 
@@ -83,10 +84,15 @@ def validate_project_case(case, generation):
 
 def normalize_plan(data):
     """Return the schema 1 effective plan; reject unsupported semantics early."""
-    _object(data, ("schema_version", "target", "generation", "measurement", "cases"),
+    _object(data, ("schema_version", "target", "generation", "measurement", "cases", "paired_design"),
             ("schema_version", "target", "cases"), "plan")
     if type(data["schema_version"]) is not int or data["schema_version"] != 1:
         raise ValueError("unsupported performance plan schema_version")
+    if 'paired_design' in data:
+        ref = data['paired_design']
+        _object(ref, ('path', 'sha256'), ('path', 'sha256'), 'paired_design')
+        if not isinstance(ref['path'], str) or not Path(ref['path']).is_absolute() or not isinstance(ref['sha256'], str) or not re.fullmatch(r'[0-9a-f]{64}', ref['sha256']):
+            raise ValueError('paired_design requires an absolute artifact path and SHA256')
     target = dict(data["target"]) if isinstance(data["target"], dict) else data["target"]
     target_keys = ("model", "tokenizer", "host", "port", "endpoint")
     _object(target, (*target_keys, "trust_remote_code"), target_keys, "target")
@@ -180,8 +186,11 @@ def normalize_plan(data):
             raise ValueError("derived round seed exceeds the client's uint32 seed range")
         validate_project_case(case, generation)
         cases.append(case)
-    return {"schema_version": 1, "target": target, "generation": generation,
-            "measurement": measurement, "cases": cases}
+    result = {"schema_version": 1, "target": target, "generation": generation,
+              "measurement": measurement, "cases": cases}
+    if 'paired_design' in data:
+        result['paired_design'] = dict(data['paired_design'])
+    return result
 
 
 def load_plan(path):
@@ -438,6 +447,13 @@ def execute_plan(args):
     if args.comparison_contract:
         source_refs["comparison_contract"] = artifact(args.comparison_contract)
     from compare_performance import checked, check_project_plan, identity_digest, service_identity, validate_contract
+    if 'paired_design' in plan:
+        from paired_statistics import validate_design, design_role
+        ref = plan['paired_design']
+        design = validate_design(read_json(checked(ref)))
+        if args.role != 'revert' and design_role(design, args.run_id) != args.role:
+            raise ValueError('run ID/role is absent from the frozen paired design')
+        source_refs['paired_design'] = dict(ref)
     comparison = validate_contract(read_json(args.comparison_contract)) if args.comparison_contract else None
     identity = service_identity(service, comparison)
     runtime_refs = [{"path": path, "sha256": digest}
@@ -469,6 +485,8 @@ def execute_plan(args):
               "artifacts": {}, "input_artifacts": source_refs, "rounds": [], "errors": [],
               "warmup_check": {}, "inputs_verified_before": True, "inputs_verified_after": False}
     record_path = directory / "run-record.json"
+    if 'paired_design' in plan:
+        record['execution_window'] = {'started_unix_ns': time.time_ns()}
     all_refs = [*source_refs.values(), *runtime_refs]
     try:
         record["artifacts"]["plan"] = _write_new(directory / "effective-plan.json", plan)
@@ -571,5 +589,7 @@ def execute_plan(args):
             record["status"] = "failed"
             record["inputs_verified_after"] = False
             record["errors"].append(str(exc))
+        if 'execution_window' in record:
+            record['execution_window']['finished_unix_ns'] = time.time_ns()
         _write_new(record_path, record)
     return record_path

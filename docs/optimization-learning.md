@@ -36,3 +36,53 @@ python3 scripts/case_decisions.py \
 不等式、版本兼容或硬件能力。query 的空格分词采用 AND，失败卡不被过滤。
 排名先比较条件提及数，再比较问题词命中；不按历史加速倍数排序。
 `--output` 可写入新的外部 JSON，拒绝覆盖。结果不是当前状态快照。
+
+## 2. 小幅收益统计报告
+
+`evaluation/performance/paired_statistics.py` 使用现有 `compare_performance.compare` 重验
+三臂原件、身份、契约、波动及漂移，并保留原始 verdict。`incomplete` 输入不能获得统计结论；
+合法的 `failed` 比较仍可作描述，不能被区间改写为通过。报告生成后再次重验原件。
+
+```bash
+python3 evaluation/performance/paired_statistics.py \
+  --contract /external/comparison.json \
+  --run-record /external/baseline-01/run-record.json \
+  --run-record /external/candidate-01/run-record.json \
+  --run-record /external/revert-01/run-record.json \
+  --output /external/new-statistics.json
+```
+
+重复传入契约要求的全部 run-record。既有未配对数据输出 `described_unpaired`，只展示
+原比较和独立进程中位数，不按数组位置配对，也不补造区间。`report_only=true` 始终成立。
+
+### 新实验声明配对
+
+测量前保存外部设计文件，例如：
+
+```json
+{
+  "schema_version": 1,
+  "kind": "paired_process_design",
+  "independence_basis": "各对使用独立服务实例；独占设备与主机资源；同规则进程内预热",
+  "pairs": [
+    {"id": "p1", "order": "AB", "baseline": "baseline-01", "candidate": "candidate-01"},
+    {"id": "p2", "order": "BA", "baseline": "baseline-02", "candidate": "candidate-02"}
+  ]
+}
+```
+
+以该文件绝对路径和实际 SHA256，在性能计划顶层增加
+`"paired_design": {"path": "/external/pair-design.json", "sha256": "实际64位SHA256"}`。
+所有角色使用相同设计引用；原 runner 在请求前校验 run ID/role、复制冻结设计，运行期间核验 SHA，
+并记录执行的 UTC Unix 纳秒起止时间。服务启停仍由原流程负责，本工具不启动测量。
+
+按设计执行 A1、B1、B2、A2……，各对 AB/BA 交替。配对是进程级，每个服务实例只能贡献
+一个 B/C 样本，样本为该进程全部正式轮次中位数。重试不得静默替换设计中的样本。
+回退角色仍按原契约采集，不进入 B/C 区间。报告检查全部预定 B/C 样本、独立实例、冻结回执、
+起止窗口与顺序；旧记录没有回执时不追认配对。时间窗检查不证明资源独占。
+
+每对计算吞吐 `C/B` 或延迟 `B/C`，以精确二项分布反演中位加速比的次序统计量区间。
+95% 区间至少需要 6 对；2 对可完成工程比较，统计状态仍为 `insufficient_pairs`。
+阈值来自原契约，保留 `above/below/straddles/unreachable`，不影响原生 verdict。
+区间假设各对独立、来自连续分布，不能消除争用、系统性偏差或多候选筛选偏差，也不是总体请求 P99 区间。
+保留全部进程和逐对值；零值指标不能计算比值时保持 incomplete。

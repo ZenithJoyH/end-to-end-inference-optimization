@@ -297,6 +297,18 @@ def check_run(path, contract_ref, contract):
         raise ValueError("run did not freeze this comparison contract before measurement")
     verified(refs["comparison_contract"])
     plan = performance_plan.load_plan(verified(refs["plan"]))
+    if 'paired_design' in plan:
+        from paired_statistics import validate_design, design_role
+        pairing_ref = plan['paired_design']
+        design = validate_design(read_json(verified(pairing_ref)))
+        if record.get('input_artifacts', {}).get('paired_design') != pairing_ref:
+            raise ValueError('paired design was not frozen before measurement')
+        snapshot = refs.get('paired_design')
+        if not isinstance(snapshot, dict) or snapshot.get('sha256') != pairing_ref['sha256']:
+            raise ValueError('paired design snapshot missing or mismatched')
+        verified(snapshot)
+        if record['role'] != 'revert' and design_role(design, record['run_id']) != record['role']:
+            raise ValueError('run ID/role differs from the frozen paired design')
     service = read_json(verified(refs["service"]))
     performance_plan._check_service(service, plan["target"])
     identity = service_identity(service, contract)
